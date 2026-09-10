@@ -1,0 +1,98 @@
+#pragma once
+
+#include <array>
+#include <cstdint>
+#include <map>
+#include <string>
+#include <vector>
+
+namespace prototype
+{
+constexpr int ChunkSize = 8;
+constexpr int ChunkRadius = 5;
+constexpr std::int64_t WorldLimit = 1000000000000LL;
+struct Position
+{
+    std::int64_t cx = 0, cy = 0;
+    float x = 3.5f, y = 5.5f;
+    void Normalize();
+};
+Position Place(std::int64_t cx,std::int64_t cy,float x,float y);
+float Distance(const Position& a,const Position& b);
+std::uint64_t WorldHash(std::int64_t x,std::int64_t y);
+
+struct LifeRecord
+{
+    float walking = 0, running = 0, resting = 0; // Seconds, comparable units.
+    std::array<float,3> emotions = {{0,0,0}};
+    int Mood() const;
+    int Pattern() const;
+};
+struct Echo
+{
+    Position birth;
+    LifeRecord inherited;
+    unsigned int conversations = 0;
+    int lastChoice = -1;
+};
+enum class Prop { None, Tree, Rock, Ruin };
+struct Tile { Prop prop = Prop::None; float tone = 1.f; };
+struct Chunk
+{
+    bool refuge = false;
+    std::array<Tile,ChunkSize*ChunkSize> tiles;
+};
+
+// Fixed, inspectable Korean dialogue for the first prototype. AI integration is
+// deliberately deferred; this context is the future provider boundary.
+struct DialogueContext
+{
+    bool guide = true;
+    int mood = 0, pattern = 0, previousChoice = -1;
+    unsigned int conversations = 0;
+    std::size_t echoCount = 0;
+    int mysteryStage = 0;
+};
+std::wstring LocalDialogue(const DialogueContext& context,int choice);
+
+class PrototypeWorld
+{
+public:
+    using ChunkKey = std::pair<std::int64_t,std::int64_t>;
+    Position player;
+    LifeRecord life;
+    std::vector<Echo> echoes;
+    std::map<ChunkKey,Chunk> chunks;
+    float health = 100.f, deathEffect = 0.f;
+    double clock = 0;
+    int feeling = 0, mysteryStage = 0;
+    unsigned int guideConversations = 0;
+    int guideChoice = -1;
+    bool dialogueOpen = false;
+    std::wstring dialogueName, dialogueText;
+    std::wstring notice = L"불씨지기에게 다가가 F로 이야기해 보세요.";
+    std::wstring storageError;
+
+    void InitializeStorage();
+    void Load();
+    bool Save();
+    void Stream();
+    void Update(float dt,float screenX,float screenY,bool running,bool resting);
+    void Die();
+    void Interact();
+    void Choose(int choice);
+    void CloseDialogue() { dialogueOpen = false; }
+    bool Blocked(Position pos) const;
+    float NearestFire() const;
+    Position EchoPosition(std::size_t index) const;
+    Position GuidePosition() const { return Place(0,0,5.2f,4.5f); }
+    bool SaveEnabled() const { return saveEnabled; }
+
+private:
+    std::wstring savePath;
+    bool saveEnabled = false;
+    float autosave = 0.f;
+    int speaker = -1; // -1 guide, otherwise an index in echoes.
+    DialogueContext Context() const;
+};
+}
