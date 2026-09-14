@@ -11,8 +11,7 @@ but WITHOUT ANY WARRANTY.
 #include "stdafx.h"
 #include "Prototype.h"
 
-int main(int argc, char **argv)
+int main(int argc, char** argv)
 {
     return RunPrototype(argc, argv);
 }
-
