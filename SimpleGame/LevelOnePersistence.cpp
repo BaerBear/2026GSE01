@@ -1,0 +1,103 @@
+#include "LevelOne.h"
+#include "PrototypeWorld.h"
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <istream>
+#include <ostream>
+#include <queue>
+
+namespace prototype
+{
+    namespace
+    {
+        void WritePoint(std::ostream& out, const Position& p)
+        {
+            out << p.cx << ' ' << p.cy << ' ' << p.x << ' ' << p.y << ' ';
+        }
+
+        bool ReadPoint(std::istream& in, Position& p)
+        {
+            return bool(in >> p.cx >> p.cy >> p.x >> p.y) && p.cx >= -2 && p.cx <= 2 &&
+                   p.cy >= -2 && p.cy <= 2 && std::isfinite(p.x) && std::isfinite(p.y) &&
+                   p.x >= 0 && p.x < ChunkSize && p.y >= 0 && p.y < ChunkSize;
+        }
+
+        bool Bounded(float value, float maximum)
+        {
+            return std::isfinite(value) && value >= 0 && value <= maximum;
+        }
+    }
+
+    void LevelOne::Write(std::ostream& out) const
+    {
+        out << "LEVEL_ONE_1\n"
+            << seed << ' ' << sequence << ' ' << level << ' ' << experience << ' ' << weapon << ' '
+            << kills << ' ' << collected << ' ' << bossDefeated << ' ' << bossActive << ' '
+            << autoAttack << ' ' << shotCooldown << ' ' << invulnerable << ' ' << magnetTime
+            << '\n';
+        out << enemies.size() << '\n';
+        for (const auto& enemy : enemies)
+        {
+            WritePoint(out, enemy.WorldPosition());
+            WritePoint(out, enemy.strike);
+            out << enemy.boss << ' ' << enemy.health << ' ' << enemy.maximumHealth << ' '
+                << enemy.cooldown << ' ' << enemy.warning << '\n';
+        }
+        out << drops.size() << '\n';
+        for (const auto& drop : drops)
+        {
+            WritePoint(out, drop.WorldPosition());
+            out << int(drop.kind) << ' ' << drop.value << '\n';
+        }
+    }
+
+    bool LevelOne::Read(std::istream& in)
+    {
+        std::string tag;
+        if (!(in >> tag) || tag != "LEVEL_ONE_1" ||
+            !(in >> seed >> sequence >> level >> experience >> weapon >> kills >> collected >>
+              bossDefeated >> bossActive >> autoAttack >> shotCooldown >> invulnerable >>
+              magnetTime))
+            return false;
+        if (level < 1 || level > 30 || weapon < 0 || weapon > 20 || experience < 0 ||
+            experience >= ExperienceNeeded() || kills < 0 || kills > 1000000 || collected < 0 ||
+            collected > 1000000 || !Bounded(shotCooldown, 2) || !Bounded(invulnerable, 2) ||
+            !Bounded(magnetTime, 60))
+            return false;
+        std::size_t count = 0;
+        int bosses = 0;
+        if (!(in >> count) || count > 11)
+            return false;
+        enemies.clear();
+        for (std::size_t i = 0; i < count; ++i)
+        {
+            Enemy enemy;
+            if (!ReadPoint(in, enemy.position) || !ReadPoint(in, enemy.strike) ||
+                !(in >> enemy.boss >> enemy.health >> enemy.maximumHealth >> enemy.cooldown >>
+                  enemy.warning) ||
+                !Bounded(enemy.health, enemy.boss ? 620.f : 32.f) || enemy.health <= 0 ||
+                enemy.maximumHealth != (enemy.boss ? 620.f : 32.f) || !Bounded(enemy.cooldown, 3) ||
+                !Bounded(enemy.warning, 1.1f))
+                return false;
+            bosses += enemy.boss ? 1 : 0;
+            enemies.push_back(enemy);
+        }
+        if (bosses != (bossActive ? 1 : 0) || ((bossActive || bossDefeated) && kills < 12))
+            return false;
+        if (!(in >> count) || count > 516)
+            return false;
+        drops.clear();
+        for (std::size_t i = 0; i < count; ++i)
+        {
+            Loot drop;
+            int kind = 0;
+            if (!ReadPoint(in, drop.position) || !(in >> kind >> drop.value) || kind < 0 ||
+                kind > 3 || drop.value <= 0 || drop.value > 1000000)
+                return false;
+            drop.kind = static_cast<DropKind>(kind);
+            drops.push_back(drop);
+        }
+        return true;
+    }
+}

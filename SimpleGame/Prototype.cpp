@@ -3,6 +3,7 @@
 #define NOMINMAX
 #endif
 #include "Prototype.h"
+#include "FrameProfiler.h"
 #include "SceneCanvas.h"
 #include "PostProcessor.h"
 #include "PrototypeWorld.h"
@@ -49,9 +50,11 @@ namespace prototype
             Vec2 Project(Position position) const
             {
                 const double dx =
-                    double(position.cx - world.player.cx) * ChunkSize + position.x - world.player.x;
+                    double(position.cx - world.Player().WorldPosition().cx) * ChunkSize +
+                    position.x - world.Player().WorldPosition().x;
                 const double dy =
-                    double(position.cy - world.player.cy) * ChunkSize + position.y - world.player.y;
+                    double(position.cy - world.Player().WorldPosition().cy) * ChunkSize +
+                    position.y - world.Player().WorldPosition().y;
                 return {640.0f + float(dx - dy) * 24 * zoom, 398.0f + float(dx + dy) * 12 * zoom};
             }
 
@@ -247,148 +250,167 @@ namespace prototype
                     canvas.Oval({p.x, p.y + 2 * s}, 3 * s, 1.5f * s, Ink(215, 193, 133));
             }
 
+            void DrawGround(const SceneryActor& actor, Position position)
+            {
+                const auto p = Project(position);
+                const bool road = actor.road;
+                const float fade = std::max(
+                    .45f, 1.0f - Distance(position, world.Player().WorldPosition()) * .016f);
+                const Color ground =
+                    Dim(road ? Ink(65, 65, 54) : Ink(43, 57, 54), actor.tone * fade);
+                canvas.Quad({p.x, p.y - 12 * zoom},
+                            {p.x + 24 * zoom, p.y},
+                            {p.x, p.y + 12 * zoom},
+                            {p.x - 24 * zoom, p.y},
+                            ground);
+                const auto hash = actor.variation;
+                if (hash % 3 == 0)
+                    canvas.Line({p.x - 6 * zoom, p.y + 2 * zoom},
+                                {p.x + 7 * zoom, p.y - 2 * zoom},
+                                zoom,
+                                Dim(ground, .75f));
+                if (!road && hash % 4 == 0)
+                {
+                    canvas.Line(
+                        {p.x, p.y}, {p.x - 3 * zoom, p.y - 5 * zoom}, zoom, Ink(59, 70, 59, .7f));
+                    canvas.Line(
+                        {p.x, p.y}, {p.x + 2 * zoom, p.y - 7 * zoom}, zoom, Ink(63, 75, 63, .7f));
+                }
+            }
+
+            void DrawShot(const Projectile& shot, Position position)
+            {
+                const auto p = Project(position);
+                Position tail = position;
+                tail.x -= shot.dx * .32f;
+                tail.y -= shot.dy * .32f;
+                const auto t = Project(tail);
+                const auto color = Light(Ink(120, 217, 245), 4);
+                canvas.Line({t.x, t.y - 17 * zoom}, {p.x, p.y - 17 * zoom}, 3 * zoom, color);
+                canvas.Oval({p.x, p.y - 17 * zoom}, 3 * zoom, 3 * zoom, color);
+            }
+
+            void DrawScenery(const SceneryActor& actor, Position position)
+            {
+                const auto p = Project(position);
+                switch (actor.kind)
+                {
+                case SceneryKind::Tree:
+                    Tree(p, actor.variation % 3 == 0);
+                    break;
+                case SceneryKind::Rock:
+                    Rock(p);
+                    break;
+                case SceneryKind::Ruin:
+                    Ruin(p);
+                    break;
+                case SceneryKind::Fire:
+                    Fire(p);
+                    break;
+                case SceneryKind::Grave:
+                    Grave(p);
+                    break;
+                case SceneryKind::Guide:
+                    Person(p, Ink(137, 113, 71), false, true);
+                    break;
+                case SceneryKind::Echo:
+                    Person(p,
+                           Dim(MoodColor(world.echoes[actor.record].inherited.Mood()), .65f),
+                           false);
+                    break;
+                default:
+                    break;
+                }
+            }
+
             void DrawWorld()
             {
                 struct DrawItem
                 {
+                    const Actor* actor;
+                    Position position;
                     float depth;
-                    std::function<void()> draw;
                 };
 
-                std::vector<DrawItem> items;
-                for (const auto& entry : world.chunks)
-                {
-                    const auto cx = entry.first.first, cy = entry.first.second;
-                    for (int y = 0; y < ChunkSize; ++y)
-                        for (int x = 0; x < ChunkSize; ++x)
-                        {
-                            const auto position = Place(cx, cy, x + .5f, y + .5f);
-                            const auto p = Project(position);
-                            if (!OnScreen(p))
-                                continue;
-                            const Tile tile = entry.second.tiles[y * ChunkSize + x];
-                            const bool road = x == 3 || x == 4 || y == 3 || y == 4;
-                            const float fade =
-                                std::max(.45f, 1.0f - Distance(position, world.player) * .016f);
-                            const Color ground =
-                                Dim(road ? Ink(65, 65, 54) : Ink(43, 57, 54), tile.tone * fade);
-                            canvas.Quad({p.x, p.y - 12 * zoom},
-                                        {p.x + 24 * zoom, p.y},
-                                        {p.x, p.y + 12 * zoom},
-                                        {p.x - 24 * zoom, p.y},
-                                        ground);
-                            const auto hash = WorldHash(cx * ChunkSize + x, cy * ChunkSize + y);
-                            if (hash % 3 == 0)
-                                canvas.Line({p.x - 6 * zoom, p.y + 2 * zoom},
-                                            {p.x + 7 * zoom, p.y - 2 * zoom},
-                                            zoom,
-                                            Dim(ground, .75f));
-                            if (!road && hash % 4 == 0)
-                            {
-                                canvas.Line({p.x, p.y},
-                                            {p.x - 3 * zoom, p.y - 5 * zoom},
-                                            zoom,
-                                            Ink(59, 70, 59, .7f));
-                                canvas.Line({p.x, p.y},
-                                            {p.x + 2 * zoom, p.y - 7 * zoom},
-                                            zoom,
-                                            Ink(63, 75, 63, .7f));
-                            }
-                            if (tile.prop == Prop::Tree)
-                                items.push_back({p.y,
-                                                 [=]
-                                                 {
-                                                     Tree(p, hash % 3 == 0);
-                                                 }});
-                            if (tile.prop == Prop::Rock)
-                                items.push_back({p.y,
-                                                 [=]
-                                                 {
-                                                     Rock(p);
-                                                 }});
-                            if (tile.prop == Prop::Ruin)
-                                items.push_back({p.y,
-                                                 [=]
-                                                 {
-                                                     Ruin(p);
-                                                 }});
-                        }
-                    if (entry.second.refuge)
+                std::vector<DrawItem> groundEffects, objects, shots;
+                world.Scene().VisitVisible(
+                    [&](const Actor& actor, const Position& position)
                     {
-                        const auto p = Project(Place(cx, cy, 4.5f, 4.5f));
-                        if (OnScreen(p))
-                            items.push_back({p.y,
-                                             [=]
-                                             {
-                                                 Fire(p);
-                                             }});
-                    }
-                }
-                DrawCombatGround();
-                for (const auto& enemy : world.combat.enemies)
+                        const auto p = Project(position);
+                        const auto scenery = dynamic_cast<const SceneryActor*>(&actor);
+                        if (scenery && scenery->kind == SceneryKind::Ground)
+                        {
+                            if (OnScreen(p))
+                                DrawGround(*scenery, position);
+                            return;
+                        }
+                        if (dynamic_cast<const Loot*>(&actor) ||
+                            (scenery && (scenery->kind == SceneryKind::Altar ||
+                                         scenery->kind == SceneryKind::Camp)))
+                        {
+                            if (OnScreen(p))
+                                groundEffects.push_back({&actor, position, p.y});
+                        }
+                        else if (dynamic_cast<const Projectile*>(&actor))
+                        {
+                            if (OnScreen(p))
+                                shots.push_back({&actor, position, p.y});
+                        }
+                        else if (dynamic_cast<const Enemy*>(&actor) ||
+                                 dynamic_cast<const PlayerActor*>(&actor) || scenery)
+                        {
+                            if (OnScreen(p))
+                                objects.push_back(
+                                    {&actor,
+                                     position,
+                                     p.y - (scenery && scenery->kind == SceneryKind::Grave ? .1f
+                                                                                           : 0)});
+                        }
+                    });
+                for (const auto& item : groundEffects)
                 {
-                    const auto p = Project(enemy.position);
-                    if (OnScreen(p))
-                        items.push_back({p.y,
-                                         [this, enemy]
-                                         {
-                                             DrawEnemy(enemy);
-                                         }});
+                    if (auto drop = dynamic_cast<const Loot*>(item.actor))
+                        DrawDrop(*drop, item.position);
+                    else
+                        DrawLandmark(static_cast<const SceneryActor&>(*item.actor), item.position);
                 }
-                for (size_t i = 0; i < world.echoes.size(); ++i)
-                {
-                    if (Distance(world.echoes[i].birth, world.player) > 35)
-                        continue;
-                    const auto grave = Project(world.echoes[i].birth),
-                               p = Project(world.EchoPosition(i));
-                    const auto color = Dim(MoodColor(world.echoes[i].inherited.Mood()), .65f);
-                    items.push_back({grave.y - .1f,
-                                     [=]
-                                     {
-                                         Grave(grave);
-                                     }});
-                    items.push_back({p.y,
-                                     [=]
-                                     {
-                                         Person(p, color, false);
-                                     }});
-                }
-                const auto guide = Project(world.GuidePosition());
-                if (OnScreen(guide))
-                    items.push_back({guide.y,
-                                     [=]
-                                     {
-                                         Person(guide, Ink(137, 113, 71), false, true);
-                                     }});
-                const auto player = Project(world.player);
-                items.push_back(
-                    {player.y,
-                     [=]
-                     {
-                         const bool flash =
-                             world.combat.invulnerable > 0 && int(world.clock * 14) % 2 == 0;
-                         Person(player, flash ? Ink(215, 217, 188) : Ink(98, 128, 128), true);
-                     }});
-                std::stable_sort(items.begin(),
-                                 items.end(),
+                if (world.Scene().Visible(world.Player().Id()) && showRange &&
+                    LevelOne::InRegion(world.Player().WorldPosition()))
+                    WorldRing(world.Scene().WorldPosition(world.Player().Id()),
+                              world.combat.AttackRange(),
+                              Ink(109, 181, 192, .23f));
+                for (const auto& item : objects)
+                    if (auto enemy = dynamic_cast<const Enemy*>(item.actor))
+                        DrawWarning(*enemy);
+                std::stable_sort(objects.begin(),
+                                 objects.end(),
                                  [](const DrawItem& a, const DrawItem& b)
                                  {
                                      return a.depth < b.depth;
                                  });
-                for (const auto& item : items)
-                    item.draw();
-                for (const auto& shot : world.combat.projectiles)
+                for (const auto& item : objects)
                 {
-                    const auto p = Project(shot.position);
-                    Position tail = shot.position;
-                    tail.x -= shot.dx * .32f;
-                    tail.y -= shot.dy * .32f;
-                    const auto t = Project(tail);
-                    const auto color = Light(Ink(120, 217, 245), 4);
-                    canvas.Line({t.x, t.y - 17 * zoom}, {p.x, p.y - 17 * zoom}, 3 * zoom, color);
-                    canvas.Oval({p.x, p.y - 17 * zoom}, 3 * zoom, 3 * zoom, color);
+                    if (auto enemy = dynamic_cast<const Enemy*>(item.actor))
+                        DrawEnemy(*enemy, item.position);
+                    else if (dynamic_cast<const PlayerActor*>(item.actor))
+                    {
+                        const bool flash =
+                            world.combat.invulnerable > 0 && int(world.clock * 14) % 2 == 0;
+                        Person(Project(item.position),
+                               flash ? Ink(215, 217, 188) : Ink(98, 128, 128),
+                               true);
+                    }
+                    else
+                        DrawScenery(static_cast<const SceneryActor&>(*item.actor), item.position);
                 }
-                // Slow drifting ash; fixed screen overlay, independent of world generation.
+                for (const auto& item : shots)
+                    DrawShot(static_cast<const Projectile&>(*item.actor), item.position);
+                DrawScreenLayer(ScreenLayer::Atmosphere);
+            }
+
+            void DrawAtmosphere()
+            {
+                // Screen-space particles are a single effect, not individual world objects.
                 for (int i = 0; i < 36; ++i)
                 {
                     const float t = float(std::fmod(world.clock, 1000.0));
@@ -408,85 +430,79 @@ namespace prototype
                             width);
             }
 
-            void DrawCombatGround()
+            void DrawLandmark(const SceneryActor& actor, Position position)
             {
-                if (Distance(world.player, LevelOne::Camp()) < 30)
-                    WorldRing(LevelOne::Camp(), 3.3f, Ink(164, 186, 114, .35f));
-                const auto altar = Project(LevelOne::Altar());
-                if (OnScreen(altar))
+                if (actor.kind == SceneryKind::Camp)
                 {
-                    const bool unlocked = world.combat.kills >= 12;
-                    canvas.Oval(altar, 35 * zoom, 18 * zoom, Ink(37, 38, 43));
-                    WorldRing(LevelOne::Altar(),
-                              1.1f,
-                              unlocked ? Light(Ink(189, 86, 104), 2) : Ink(104, 98, 88),
-                              2);
-                    canvas.Line({altar.x - 15 * zoom, altar.y},
-                                {altar.x + 15 * zoom, altar.y},
-                                2 * zoom,
-                                Ink(159, 103, 100));
-                    canvas.Line({altar.x, altar.y - 8 * zoom},
-                                {altar.x, altar.y + 8 * zoom},
-                                2 * zoom,
-                                Ink(159, 103, 100));
+                    WorldRing(position, 3.3f, Ink(164, 186, 114, .35f));
+                    return;
                 }
-                if (showRange && LevelOne::InRegion(world.player))
-                    WorldRing(world.player, world.combat.AttackRange(), Ink(109, 181, 192, .23f));
-                for (const auto& drop : world.combat.drops)
-                {
-                    const auto p = Project(drop.position);
-                    if (!OnScreen(p))
-                        continue;
-                    Color color = Ink(131, 185, 249);
-                    if (drop.kind == DropKind::Weapon)
-                        color = Ink(249, 193, 86);
-                    if (drop.kind == DropKind::Healing)
-                        color = Ink(232, 95, 102);
-                    if (drop.kind == DropKind::Magnet)
-                        color = Ink(158, 244, 172);
-                    color = Light(color, 1.5f);
-                    const float bob = float(std::sin(world.clock * 3)) * 2;
-                    const float y = p.y - (7 + bob) * zoom;
-                    canvas.Quad({p.x, y - 5 * zoom},
-                                {p.x + 4 * zoom, y},
-                                {p.x, y + 5 * zoom},
-                                {p.x - 4 * zoom, y},
-                                color);
-                    if (drop.kind == DropKind::Healing)
-                    {
-                        canvas.Line(
-                            {p.x - 3 * zoom, y}, {p.x + 3 * zoom, y}, zoom, Ink(255, 240, 223));
-                        canvas.Line(
-                            {p.x, y - 3 * zoom}, {p.x, y + 3 * zoom}, zoom, Ink(255, 240, 223));
-                    }
-                    if (drop.kind == DropKind::Weapon)
-                        canvas.Line({p.x - 5 * zoom, y + 6 * zoom},
-                                    {p.x + 5 * zoom, y - 6 * zoom},
-                                    2 * zoom,
-                                    color);
-                    if (drop.kind == DropKind::Magnet)
-                        WorldRing(drop.position, .26f, color);
-                }
-                for (const auto& enemy : world.combat.enemies)
-                {
-                    if (enemy.warning <= 0)
-                        continue;
-                    const float radius = enemy.boss ? 2.2f : .9f;
-                    const auto p = Project(enemy.strike);
-                    canvas.Oval(
-                        p, radius * 33.94f * zoom, radius * 16.97f * zoom, Ink(215, 54, 61, .16f));
-                    WorldRing(enemy.strike, radius, Light(Ink(237, 80, 70), 1.4f), 2);
-                    const float progress = 1.f - enemy.warning / (enemy.boss ? 1.1f : .5f);
-                    WorldRing(enemy.strike,
-                              radius * (std::max)(.05f, progress),
-                              Ink(255, 180, 100, .8f),
-                              2);
-                }
+                const auto altar = Project(position);
+                const bool unlocked = world.combat.kills >= 12;
+                canvas.Oval(altar, 35 * zoom, 18 * zoom, Ink(37, 38, 43));
+                WorldRing(
+                    position, 1.1f, unlocked ? Light(Ink(189, 86, 104), 2) : Ink(104, 98, 88), 2);
+                canvas.Line({altar.x - 15 * zoom, altar.y},
+                            {altar.x + 15 * zoom, altar.y},
+                            2 * zoom,
+                            Ink(159, 103, 100));
+                canvas.Line({altar.x, altar.y - 8 * zoom},
+                            {altar.x, altar.y + 8 * zoom},
+                            2 * zoom,
+                            Ink(159, 103, 100));
             }
 
-            void DrawEnemy(const Enemy& enemy)
+            void DrawDrop(const Loot& drop, Position position)
             {
-                const auto p = Project(enemy.position);
+                const auto p = Project(position);
+                if (!OnScreen(p))
+                    return;
+                Color color = Ink(131, 185, 249);
+                if (drop.kind == DropKind::Weapon)
+                    color = Ink(249, 193, 86);
+                if (drop.kind == DropKind::Healing)
+                    color = Ink(232, 95, 102);
+                if (drop.kind == DropKind::Magnet)
+                    color = Ink(158, 244, 172);
+                color = Light(color, 1.5f);
+                const float bob = float(std::sin(world.clock * 3)) * 2;
+                const float y = p.y - (7 + bob) * zoom;
+                canvas.Quad({p.x, y - 5 * zoom},
+                            {p.x + 4 * zoom, y},
+                            {p.x, y + 5 * zoom},
+                            {p.x - 4 * zoom, y},
+                            color);
+                if (drop.kind == DropKind::Healing)
+                {
+                    canvas.Line({p.x - 3 * zoom, y}, {p.x + 3 * zoom, y}, zoom, Ink(255, 240, 223));
+                    canvas.Line({p.x, y - 3 * zoom}, {p.x, y + 3 * zoom}, zoom, Ink(255, 240, 223));
+                }
+                if (drop.kind == DropKind::Weapon)
+                    canvas.Line({p.x - 5 * zoom, y + 6 * zoom},
+                                {p.x + 5 * zoom, y - 6 * zoom},
+                                2 * zoom,
+                                color);
+                if (drop.kind == DropKind::Magnet)
+                    WorldRing(position, .26f, color);
+            }
+
+            void DrawWarning(const Enemy& enemy)
+            {
+                if (enemy.warning <= 0)
+                    return;
+                const float radius = enemy.boss ? 2.2f : .9f;
+                const auto p = Project(enemy.strike);
+                canvas.Oval(
+                    p, radius * 33.94f * zoom, radius * 16.97f * zoom, Ink(215, 54, 61, .16f));
+                WorldRing(enemy.strike, radius, Light(Ink(237, 80, 70), 1.4f), 2);
+                const float progress = 1.f - enemy.warning / (enemy.boss ? 1.1f : .5f);
+                WorldRing(
+                    enemy.strike, radius * (std::max)(.05f, progress), Ink(255, 180, 100, .8f), 2);
+            }
+
+            void DrawEnemy(const Enemy& enemy, Position position)
+            {
+                const auto p = Project(position);
                 const float size = (enemy.boss ? 2.1f : 1.f) * zoom;
                 const Color cloak = enemy.flash > 0 ? Ink(248, 225, 174)
                                     : enemy.boss    ? Ink(118, 63, 77)
@@ -586,7 +602,7 @@ namespace prototype
                 {
                     Panel(420, 145, 534, 74);
                     canvas.Text(437, 155, fight.Objective(), 16, Ink(228, 204, 161), 497);
-                    if (!LevelOne::InRegion(world.player))
+                    if (!LevelOne::InRegion(world.Player().WorldPosition()))
                         canvas.Text(437,
                                     194,
                                     L"파밍 구역 밖 · 지역 (0, 0)으로 돌아가세요",
@@ -599,14 +615,14 @@ namespace prototype
                         std::wstring direction = altar.x > 660   ? L"오른쪽"
                                                  : altar.x < 620 ? L"왼쪽"
                                                                  : L"정면";
-                        canvas.Text(
-                            437,
-                            194,
-                            L"제단: 화면 " + direction + L" · 거리 " +
-                                std::to_wstring(int(Distance(world.player, LevelOne::Altar()))),
-                            12,
-                            Ink(181, 155, 175),
-                            495);
+                        canvas.Text(437,
+                                    194,
+                                    L"제단: 화면 " + direction + L" · 거리 " +
+                                        std::to_wstring(int(Distance(world.Player().WorldPosition(),
+                                                                     LevelOne::Altar()))),
+                                    12,
+                                    Ink(181, 155, 175),
+                                    495);
                     }
                     for (const auto& enemy : fight.enemies)
                     {
@@ -630,27 +646,47 @@ namespace prototype
                 }
             }
 
+            void DrawScreenLayer(ScreenLayer layer)
+            {
+                for (const auto& entry : world.Scene().OfType(std::type_index(typeid(ScreenActor))))
+                {
+                    const auto& actor = static_cast<const ScreenActor&>(*entry.second);
+                    if (actor.layer != layer || !world.Scene().Visible(actor.Id()))
+                        continue;
+                    if (layer == ScreenLayer::Atmosphere)
+                        DrawAtmosphere();
+                    else
+                    {
+                        DrawLabels();
+                        DrawUI();
+                    }
+                }
+            }
+
             void DrawLabels()
             {
-                const auto guide = Project(world.GuidePosition());
-                if (Distance(world.GuidePosition(), world.player) < 5)
-                    canvas.Text(guide.x - 51,
-                                guide.y - 65 * zoom,
-                                L"세라 · 불씨지기",
-                                14,
-                                Ink(213, 196, 148),
-                                150);
-                for (size_t i = 0; i < world.echoes.size(); ++i)
-                    if (Distance(world.echoes[i].birth, world.player) < 5)
+                world.Scene().VisitVisible(
+                    [&](const Actor& actor, const Position& position)
                     {
-                        const auto p = Project(world.EchoPosition(i));
-                        canvas.Text(p.x - 38,
-                                    p.y - 61 * zoom,
-                                    L"계승자 " + std::to_wstring(i + 1),
-                                    14,
-                                    MoodColor(world.echoes[i].inherited.Mood()),
-                                    180);
-                    }
+                        const auto npc = dynamic_cast<const SceneryActor*>(&actor);
+                        if (!npc || Distance(position, world.Player().WorldPosition()) >= 5)
+                            return;
+                        const auto p = Project(position);
+                        if (npc->kind == SceneryKind::Guide)
+                            canvas.Text(p.x - 51,
+                                        p.y - 65 * zoom,
+                                        L"세라 · 불씨지기",
+                                        14,
+                                        Ink(213, 196, 148),
+                                        150);
+                        else if (npc->kind == SceneryKind::Echo)
+                            canvas.Text(p.x - 38,
+                                        p.y - 61 * zoom,
+                                        L"계승자 " + std::to_wstring(npc->record + 1),
+                                        14,
+                                        MoodColor(world.echoes[npc->record].inherited.Mood()),
+                                        180);
+                    });
             }
 
             void Panel(float x, float y, float w, float h)
@@ -705,7 +741,7 @@ namespace prototype
                             true);
                 canvas.Text(1000,
                             72,
-                            L"체력  " + std::to_wstring(int(world.health)) + L" / " +
+                            L"체력  " + std::to_wstring(int(world.Player().health)) + L" / " +
                                 std::to_wstring(int(world.combat.MaximumHealth())),
                             14,
                             Ink(174, 181, 166),
@@ -713,7 +749,7 @@ namespace prototype
                 canvas.Rect(1000, 98, 230, 5, Ink(44, 57, 58));
                 canvas.Rect(1000,
                             98,
-                            230 * world.health / world.combat.MaximumHealth(),
+                            230 * world.Player().health / world.combat.MaximumHealth(),
                             5,
                             Ink(215, 160, 90));
                 canvas.Text(1000,
@@ -773,9 +809,9 @@ namespace prototype
                                 330);
                     canvas.Text(50,
                                 309,
-                                L"지역 (" + std::to_wstring(world.player.cx) + L", " +
-                                    std::to_wstring(world.player.cy) + L") · 활성 청크 " +
-                                    std::to_wstring(world.chunks.size()),
+                                L"지역 (" + std::to_wstring(world.Player().WorldPosition().cx) +
+                                    L", " + std::to_wstring(world.Player().WorldPosition().cy) +
+                                    L") · 활성 청크 " + std::to_wstring(world.chunks.size()),
                                 14,
                                 Ink(139, 158, 154),
                                 330);
@@ -793,7 +829,8 @@ namespace prototype
                                     445,
                                     L"마지막 죽음: 지역 (" + std::to_wstring(last.birth.cx) +
                                         L", " + std::to_wstring(last.birth.cy) + L") · 거리 " +
-                                        std::to_wstring(int(Distance(last.birth, world.player))),
+                                        std::to_wstring(int(
+                                            Distance(last.birth, world.Player().WorldPosition()))),
                                     14,
                                     Ink(141, 169, 174),
                                     330);
@@ -851,6 +888,7 @@ namespace prototype
 
             void Display()
             {
+                FrameProfiler::Get().BeginFrame();
                 // Flush every batch before changing targets; UI and names stay outside the effects.
                 canvas.Flush();
                 const bool hdr = post.BeginScene();
@@ -861,10 +899,10 @@ namespace prototype
                 if (hdr)
                     post.Composite();
                 canvas.SetLinearOutput(false);
-                DrawLabels();
-                DrawUI();
+                DrawScreenLayer(ScreenLayer::Interface);
                 canvas.Flush();
                 glutSwapBuffers();
+                FrameProfiler::Get().EndFrame();
             }
 
             void Tick()
@@ -966,6 +1004,8 @@ int RunPrototype(int argc, char** argv)
     using namespace prototype;
     if (argc > 1 && std::string(argv[1]) == "--check-level1")
         return RunLevelOneChecks();
+    if (argc > 1 && std::string(argv[1]) == "--check-scenegraph")
+        return RunSceneGraphChecks();
     glutInit(&argc, argv);
     glutInitContextVersion(3, 3);
     glutInitContextProfile(GLUT_CORE_PROFILE);
@@ -1012,9 +1052,9 @@ int RunPrototype(int argc, char** argv)
     app->world.InitializeStorage();
     app->world.Load();
     app->world.Stream();
-    if (!app->world.CanOccupy(app->world.player))
+    if (!app->world.CanOccupy(app->world.Player().WorldPosition()))
     {
-        app->world.player = Position{};
+        app->world.Player().SetWorldPosition(Position{});
         app->world.Stream();
         app->world.notice = L"저장 위치가 장애물과 겹쳐 시작 모닥불로 이동했습니다.";
     }
@@ -1062,6 +1102,7 @@ int RunPrototype(int argc, char** argv)
             if (app)
             {
                 app->visible = state == GLUT_VISIBLE;
+                FrameProfiler::Get().Reset();
                 app->keys.fill(false);
             }
         });

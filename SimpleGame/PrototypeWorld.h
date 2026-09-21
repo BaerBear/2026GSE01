@@ -61,12 +61,32 @@ namespace prototype
     {
     public:
         using ChunkKey = std::pair<std::int64_t, std::int64_t>;
-        Position player;
         LevelOne combat;
+
+        PlayerActor& Player()
+        {
+            return combat.Player();
+        }
+
+        const PlayerActor& Player() const
+        {
+            return combat.Player();
+        }
+
+        SceneGraph& Scene()
+        {
+            return combat.Scene();
+        }
+
+        const SceneGraph& Scene() const
+        {
+            return combat.Scene();
+        }
+
         LifeRecord life;
         std::vector<Echo> echoes;
         std::map<ChunkKey, Chunk> chunks;
-        float health = 100.f, deathEffect = 0.f;
+        float deathEffect = 0.f;
         double clock = 0;
         int feeling = 0, mysteryStage = 0;
         unsigned int guideConversations = 0;
@@ -81,6 +101,8 @@ namespace prototype
         void Load();
         bool Save();
         void Stream();
+        void SyncScene();
+        void RefreshCollision();
         void Update(float dt, float screenX, float screenY, bool running, bool resting);
         void Die();
         void Interact();
@@ -96,10 +118,7 @@ namespace prototype
         float NearestFire() const;
         Position EchoPosition(std::size_t index) const;
 
-        Position GuidePosition() const
-        {
-            return Place(0, 0, 5.2f, 4.5f);
-        }
+        Position GuidePosition() const;
 
         bool SaveEnabled() const
         {
@@ -107,6 +126,11 @@ namespace prototype
         }
 
     private:
+        std::map<ChunkKey, ActorId> chunkActors;
+        std::map<std::size_t, ActorId> echoActors;
+        ActorId guideActor = 0;
+        std::map<ChunkKey, std::array<bool, ChunkSize * ChunkSize>> collision;
+        Position EchoWanderPosition(std::size_t index) const;
         std::wstring savePath;
         bool saveEnabled = false;
         float autosave = 0.f;

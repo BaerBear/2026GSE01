@@ -17,13 +17,6 @@ namespace prototype
 {
     namespace
     {
-        std::uint64_t Mix(std::uint64_t v)
-        {
-            v += 0x9e3779b97f4a7c15ULL;
-            v = (v ^ (v >> 30)) * 0xbf58476d1ce4e5b9ULL;
-            v = (v ^ (v >> 27)) * 0x94d049bb133111ebULL;
-            return v ^ (v >> 31);
-        }
 
         bool Refuge(std::int64_t x, std::int64_t y)
         {
@@ -102,52 +95,6 @@ namespace prototype
         }
     }
 
-    std::uint64_t WorldHash(std::int64_t x, std::int64_t y)
-    {
-        return Mix(static_cast<std::uint64_t>(x) ^ Mix(static_cast<std::uint64_t>(y)) ^ 2026ULL);
-    }
-
-    void Position::Normalize()
-    {
-        while (x < 0)
-        {
-            x += ChunkSize;
-            --cx;
-        }
-        while (y < 0)
-        {
-            y += ChunkSize;
-            --cy;
-        }
-        while (x >= ChunkSize)
-        {
-            x -= ChunkSize;
-            ++cx;
-        }
-        while (y >= ChunkSize)
-        {
-            y -= ChunkSize;
-            ++cy;
-        }
-    }
-
-    Position Place(std::int64_t cx, std::int64_t cy, float x, float y)
-    {
-        Position p;
-        p.cx = cx;
-        p.cy = cy;
-        p.x = x;
-        p.y = y;
-        return p;
-    }
-
-    float Distance(const Position& a, const Position& b)
-    {
-        double x = double(a.cx - b.cx) * ChunkSize + a.x - b.x;
-        double y = double(a.cy - b.cy) * ChunkSize + a.y - b.y;
-        return float(std::sqrt(x * x + y * y));
-    }
-
     int LifeRecord::Mood() const
     {
         return int(std::max_element(emotions.begin(), emotions.end()) - emotions.begin());
@@ -164,8 +111,8 @@ namespace prototype
     {
         for (auto it = chunks.begin(); it != chunks.end();)
         {
-            if (std::abs(it->first.first - player.cx) > ChunkRadius ||
-                std::abs(it->first.second - player.cy) > ChunkRadius)
+            if (std::abs(it->first.first - Player().WorldPosition().cx) > ChunkRadius ||
+                std::abs(it->first.second - Player().WorldPosition().cy) > ChunkRadius)
                 it = chunks.erase(it);
             else
                 ++it;
@@ -173,7 +120,7 @@ namespace prototype
         for (int dy = -ChunkRadius; dy <= ChunkRadius; ++dy)
             for (int dx = -ChunkRadius; dx <= ChunkRadius; ++dx)
             {
-                ChunkKey key(player.cx + dx, player.cy + dy);
+                ChunkKey key(Player().WorldPosition().cx + dx, Player().WorldPosition().cy + dy);
                 if (chunks.count(key))
                     continue;
                 Chunk chunk;
@@ -203,6 +150,8 @@ namespace prototype
                 EnsureConnected(chunk);
                 chunks.emplace(key, chunk);
             }
+        SyncScene();
+        RefreshCollision();
         combat.RestoreActors(*this);
     }
 
@@ -214,6 +163,9 @@ namespace prototype
         auto it = chunks.find({p.cx, p.cy});
         if (it == chunks.end())
             return true;
+        const auto solids = collision.find({p.cx, p.cy});
+        if (solids != collision.end())
+            return solids->second[int(p.y) * ChunkSize + int(p.x)];
         return it->second.tiles[int(p.y) * ChunkSize + int(p.x)].prop != Prop::None;
     }
 
@@ -234,16 +186,17 @@ namespace prototype
     float PrototypeWorld::NearestFire() const
     {
         float distance = 1000.f;
-        for (const auto& entry : chunks)
-            if (entry.second.refuge)
+        for (const auto& entry : Scene().OfType(std::type_index(typeid(SceneryActor))))
+        {
+            const auto& actor = static_cast<const SceneryActor&>(*entry.second);
+            if (actor.kind == SceneryKind::Fire && Scene().Enabled(actor.Id()))
                 distance =
-                    (std::min)(distance,
-                               Distance(player,
-                                        Place(entry.first.first, entry.first.second, 4.5f, 4.5f)));
+                    (std::min)(distance, Distance(Player().WorldPosition(), actor.WorldPosition()));
+        }
         return distance;
     }
 
-    Position PrototypeWorld::EchoPosition(std::size_t index) const
+    Position PrototypeWorld::EchoWanderPosition(std::size_t index) const
     {
         const Echo& echo = echoes[index];
         Position p = echo.birth;
@@ -271,8 +224,10 @@ namespace prototype
     void PrototypeWorld::Update(float dt, float sx, float sy, bool running, bool resting)
     {
         deathEffect = (std::max)(0.f, deathEffect - dt);
-        if (dialogueOpen || deathEffect > 0)
+        if (dialogueOpen || deathEffect > 0 || !Scene().Enabled(Player().Id()))
             return;
+        Scene().Update(dt);
+        RefreshCollision();
         clock += dt;
         if (sx != 0 || sy != 0)
         {
@@ -280,21 +235,21 @@ namespace prototype
             float speed = running ? 3.8f : 2.1f;
             dx = dx / len * speed * dt;
             dy = dy / len * speed * dt;
-            Position before = player, candidate = player;
+            Position before = Player().WorldPosition(), candidate = Player().WorldPosition();
             candidate.x += dx;
             if (CanOccupy(candidate))
             {
                 candidate.Normalize();
-                player = candidate;
+                Player().SetWorldPosition(candidate);
             }
-            candidate = player;
+            candidate = Player().WorldPosition();
             candidate.y += dy;
             if (CanOccupy(candidate))
             {
                 candidate.Normalize();
-                player = candidate;
+                Player().SetWorldPosition(candidate);
             }
-            if (Distance(before, player) > .001f)
+            if (Distance(before, Player().WorldPosition()) > .001f)
             {
                 if (running)
                     life.running += dt;
@@ -307,12 +262,12 @@ namespace prototype
         if (resting && fire < 2.5f && sx == 0 && sy == 0)
         {
             life.resting += dt;
-            health = (std::min)(combat.MaximumHealth(), health + 12 * dt);
+            Player().health = (std::min)(combat.MaximumHealth(), Player().health + 12 * dt);
         }
-        else if (fire > 5.f && !LevelOne::InRegion(player))
-            health = (std::max)(0.f, health - dt * .55f);
+        else if (fire > 5.f && !LevelOne::InRegion(Player().WorldPosition()))
+            Player().health = (std::max)(0.f, Player().health - dt * .55f);
         life.emotions[feeling] += dt;
-        if (health <= 0)
+        if (Player().health <= 0)
         {
             Die();
             return;
@@ -331,13 +286,13 @@ namespace prototype
         if (deathEffect > 0 || dialogueOpen)
             return;
         Echo echo;
-        echo.birth = player;
+        echo.birth = Player().WorldPosition();
         echo.inherited = life;
         echoes.push_back(echo);
-        player = Position();
+        Player().SetWorldPosition(Position());
         life = LifeRecord();
         combat.OnDeath();
-        health = combat.MaximumHealth();
+        Player().health = combat.MaximumHealth();
         feeling = 0;
         deathEffect = 2.5f;
         if (echoes.size() >= 2 && mysteryStage == 0)
@@ -422,24 +377,26 @@ namespace prototype
         }
         if (combat.Interact(*this))
             return;
-        if (mysteryStage > 0 && Distance(player, Place(0, 0, 6.5f, 2.5f)) < 1.5f)
+        if (mysteryStage > 0 && Distance(Player().WorldPosition(), Place(0, 0, 6.5f, 2.5f)) < 1.5f)
         {
             mysteryStage = 2;
             notice = L"단서 기록: 탑의 문양과 묘표의 문양이 일치한다. 세라에게 돌아가자.";
             Save();
             return;
         }
-        float nearest = Distance(player, GuidePosition());
+        float nearest = 2.2f;
         speaker = -1;
-        for (std::size_t i = 0; i < echoes.size(); ++i)
+        for (const auto& entry : Scene().OfType(std::type_index(typeid(SceneryActor))))
         {
-            if (Distance(player, echoes[i].birth) > 4)
+            const auto& npc = static_cast<const SceneryActor&>(*entry.second);
+            if ((npc.kind != SceneryKind::Guide && npc.kind != SceneryKind::Echo) ||
+                !Scene().Enabled(npc.Id()))
                 continue;
-            float d = Distance(player, EchoPosition(i));
-            if (d < nearest)
+            const float distance = Distance(Player().WorldPosition(), npc.WorldPosition());
+            if (distance < nearest)
             {
-                nearest = d;
-                speaker = static_cast<int>(i);
+                nearest = distance;
+                speaker = npc.kind == SceneryKind::Guide ? -1 : static_cast<int>(npc.record);
             }
         }
         if (nearest < 2.2f)
@@ -455,7 +412,7 @@ namespace prototype
             Save();
             return;
         }
-        if (mysteryStage > 0 && Distance(player, Place(0, 0, 6.5f, 2.5f)) < 2.5f)
+        if (mysteryStage > 0 && Distance(Player().WorldPosition(), Place(0, 0, 6.5f, 2.5f)) < 2.5f)
         {
             mysteryStage = 2;
             notice = L"단서 기록: 탑의 문양과 묘표의 문양이 일치한다. 세라에게 돌아가자.";
@@ -514,9 +471,9 @@ namespace prototype
         std::wstring temporary = savePath + L".tmp";
         std::ofstream out(temporary.c_str(), std::ios::binary | std::ios::trunc);
         out << std::setprecision(17) << "GSE_KO_PROTO_2\n";
-        WritePosition(out, player);
-        out << health << ' ' << feeling << ' ' << mysteryStage << ' ' << guideConversations << ' '
-            << guideChoice << ' ' << clock << '\n';
+        WritePosition(out, Player().WorldPosition());
+        out << Player().health << ' ' << feeling << ' ' << mysteryStage << ' ' << guideConversations
+            << ' ' << guideChoice << ' ' << clock << '\n';
         WriteLife(out, life);
         out << echoes.size() << '\n';
         for (const Echo& echo : echoes)
@@ -618,11 +575,16 @@ namespace prototype
             saveEnabled = false;
             storageError = L"기존 저장 백업에 실패해 저장을 중단했습니다. 쓰기 권한을 확인하세요.";
         }
-        player = p;
         combat = std::move(loadedCombat);
+        Player().SetWorldPosition(p);
+        chunkActors.clear();
+        echoActors.clear();
+        guideActor = 0;
+        chunks.clear();
+        collision.clear();
         life = l;
         echoes.swap(loaded);
-        health = hp;
+        Player().health = hp;
         feeling = mood;
         mysteryStage = stage;
         guideConversations = conversations;

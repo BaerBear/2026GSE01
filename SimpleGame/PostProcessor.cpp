@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "PostProcessor.h"
+#include "FrameProfiler.h"
 #include "ShaderLoader.h"
 #include <iostream>
 
@@ -101,6 +102,7 @@ namespace prototype
         FloatUniform(filterProgram, "threshold", settings.bloomThreshold);
         FloatUniform(filterProgram, "knee", settings.bloomKnee);
         glDrawArrays(GL_TRIANGLES, 0, 3);
+        FrameProfiler::Get().CountDrawCall();
     }
 
     void PostProcessor::Composite()
@@ -150,6 +152,7 @@ namespace prototype
                      "edgeBlurStrength",
                      settings.edgeBlur ? settings.edgeBlurStrength : 0);
         glDrawArrays(GL_TRIANGLES, 0, 3);
+        FrameProfiler::Get().CountDrawCall();
         for (int i = 2; i >= 0; --i)
         {
             glActiveTexture(GL_TEXTURE0 + i);

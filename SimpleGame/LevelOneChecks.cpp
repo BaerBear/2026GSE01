@@ -55,8 +55,8 @@ int RunLevelOneChecks()
         }
         for (int i = 0; i < 1600; ++i)
             connected = connected && (!world.CanOccupy(point(i)) || visited[i]);
-        connected =
-            connected && world.CanOccupy(LevelOne::Altar()) && world.CanOccupy(world.player);
+        connected = connected && world.CanOccupy(LevelOne::Altar()) &&
+                    world.CanOccupy(world.Player().position);
     }
     check(connected, "32 seeds: every walkable level-one tile connects to camp and altar");
 
@@ -67,7 +67,7 @@ int RunLevelOneChecks()
     auto collect = [&world](DropKind kind, int amount)
     {
         Loot drop;
-        drop.position = world.player;
+        drop.position = world.Player().position;
         drop.kind = kind;
         drop.value = amount;
         world.combat.drops.push_back(drop);
@@ -81,17 +81,17 @@ int RunLevelOneChecks()
           "soul pickup increases level and all growth stats");
     collect(DropKind::Weapon, 1);
     check(world.combat.weapon == 1 && world.combat.Damage() == 21, "weapon pickup improves damage");
-    world.health = 50;
+    world.Player().health = 50;
     collect(DropKind::Healing, 30);
-    check(world.health == 80, "healing pickup restores health");
-    world.health = world.combat.MaximumHealth();
+    check(world.Player().health == 80, "healing pickup restores health");
+    world.Player().health = world.combat.MaximumHealth();
     collect(DropKind::Healing, 30);
     check(!world.combat.drops.empty(), "healing is not wasted at full health");
     collect(DropKind::Magnet, 10);
     check(world.combat.magnetTime > 9 && world.combat.PickupRange() == 12,
           "magnet expands attraction range");
 
-    world.player = Place(1, 0, 3.5f, 4.5f);
+    world.Player().position = Place(1, 0, 3.5f, 4.5f);
     world.combat.enemies.clear();
     world.combat.autoAttack = true;
     Enemy target;
@@ -103,10 +103,22 @@ int RunLevelOneChecks()
           "nearest visible enemy in range triggers automatic fire");
     world.combat.projectiles.clear();
     world.combat.shotCooldown = 0;
-    world.chunks[{1, 0}].tiles[4 * ChunkSize + 5].prop = Prop::Rock;
+    auto& wall = world.Scene().Create<SceneryActor>(0);
+    wall.kind = SceneryKind::Rock;
+    wall.position = Place(1, 0, 5.5f, 4.5f);
+    const auto wallId = wall.Id();
+    world.RefreshCollision();
+    check(world.Blocked(wall.WorldPosition()), "graph-owned obstacle participates in collision");
+    wall.enabled = false;
+    world.RefreshCollision();
+    check(!world.Blocked(wall.WorldPosition()), "disabled obstacle is removed from collision");
+    wall.enabled = true;
+    world.RefreshCollision();
     world.combat.Update(world, .01f);
     check(world.combat.projectiles.empty(), "solid obstacle prevents automatic targeting");
-    world.chunks[{1, 0}].tiles[4 * ChunkSize + 5].prop = Prop::None;
+    world.Scene().Destroy(wallId);
+    world.Scene().FlushDestroyed();
+    world.RefreshCollision();
     world.combat.enemies[0].position = Place(2, 0, 4.5f, 4.5f);
     world.combat.Update(world, .01f);
     check(world.combat.projectiles.empty(), "out-of-range enemy does not trigger fire");
@@ -142,7 +154,7 @@ int RunLevelOneChecks()
     world.Die();
     world.Die();
     check(world.echoes.size() == 1 && world.combat.level == 2 && world.combat.weapon == 1 &&
-              world.combat.bossDefeated && world.health == world.combat.MaximumHealth(),
+              world.combat.bossDefeated && world.Player().health == world.combat.MaximumHealth(),
           "one death creates one heir and preserves growth and completion");
     std::cout << "Failures: " << failures << '\n';
     return failures == 0 ? 0 : 1;

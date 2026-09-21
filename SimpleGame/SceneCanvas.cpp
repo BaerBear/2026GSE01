@@ -1,5 +1,6 @@
 ﻿#include "stdafx.h"
 #include "SceneCanvas.h"
+#include "FrameProfiler.h"
 #include "ShaderLoader.h"
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -196,6 +197,7 @@ namespace prototype
             glBindTexture(GL_TEXTURE_2D, batch.texture);
             const MeshRange& mesh = meshes.Get(batch.mesh);
             glDrawArraysInstanced(GL_TRIANGLES, mesh.first, mesh.count, batch.count);
+            FrameProfiler::Get().CountDrawCall();
         }
         glBindVertexArray(0);
         instances.clear();

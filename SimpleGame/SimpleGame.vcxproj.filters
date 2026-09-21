@@ -21,6 +21,7 @@
     <Text Include="..\Docs\프로토타입_실행안내.txt" />
     <Text Include="..\Docs\레벨1_파밍_구현안내.txt" />
     <Text Include="..\Docs\렌더링_메시캐시_셰이더.txt" />
+    <Text Include="..\Docs\Actor_SceneGraph_구조.txt" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h">
@@ -36,7 +37,12 @@
     <ClInclude Include="PrototypeWorld.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="WorldPosition.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="LevelOne.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="Actor.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="SceneGraph.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="WorldActors.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="GameplayActors.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="SceneCanvas.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="FrameProfiler.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="MeshCache.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="ShaderLoader.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="PostProcessor.h"><Filter>헤더 파일</Filter></ClInclude>
@@ -54,8 +60,17 @@
     <ClCompile Include="Prototype.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="PrototypeWorld.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="LevelOne.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="Actor.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="WorldPosition.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="SceneGraph.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="WorldScene.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="LevelOneCombat.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="LevelOneNavigation.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="LevelOnePersistence.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="SceneGraphChecks.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="LevelOneChecks.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="SceneCanvas.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="FrameProfiler.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="MeshCache.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="ShaderLoader.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="PostProcessor.cpp"><Filter>소스 파일</Filter></ClCompile>

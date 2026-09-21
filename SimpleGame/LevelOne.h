@@ -1,6 +1,9 @@
 #pragma once
 
 #include "WorldPosition.h"
+#include "SceneGraph.h"
+#include "WorldActors.h"
+#include "GameplayActors.h"
 #include <iosfwd>
 #include <string>
 #include <vector>
@@ -9,46 +12,39 @@ namespace prototype
 {
     class PrototypeWorld;
 
-    enum class DropKind
-    {
-        Soul,
-        Weapon,
-        Healing,
-        Magnet
-    };
-
-    struct Enemy
-    {
-        Position position;
-        Position strike;
-        bool boss = false;
-        float health = 32;
-        float maximumHealth = 32;
-        float cooldown = 1;
-        float warning = 0;
-        float flash = 0;
-    };
-
-    struct Projectile
-    {
-        Position position;
-        float dx = 0;
-        float dy = 0;
-        float remaining = 0;
-        float damage = 0;
-    };
-
-    struct Loot
-    {
-        Position position;
-        DropKind kind = DropKind::Soul;
-        int value = 1;
-    };
-
     class LevelOne
     {
+    private:
+        std::shared_ptr<SceneGraph> scene = std::make_shared<SceneGraph>();
+        ActorId playerId = 0;
+
     public:
         LevelOne();
+        LevelOne(const LevelOne&) = delete;
+        LevelOne& operator=(const LevelOne&) = delete;
+        LevelOne(LevelOne&&) = default;
+        LevelOne& operator=(LevelOne&&) = default;
+
+        SceneGraph& Scene()
+        {
+            return *scene;
+        }
+
+        const SceneGraph& Scene() const
+        {
+            return *scene;
+        }
+
+        PlayerActor& Player()
+        {
+            return static_cast<PlayerActor&>(*scene->Find(playerId));
+        }
+
+        const PlayerActor& Player() const
+        {
+            return static_cast<const PlayerActor&>(*scene->Find(playerId));
+        }
+
         std::uint64_t seed = 0;
         std::uint64_t sequence = 0;
         int level = 1;
@@ -62,9 +58,9 @@ namespace prototype
         float shotCooldown = 0;
         float invulnerable = 0;
         float magnetTime = 0;
-        std::vector<Enemy> enemies;
-        std::vector<Projectile> projectiles;
-        std::vector<Loot> drops;
+        ActorCollection<Enemy> enemies{scene};
+        ActorCollection<Projectile> projectiles{scene};
+        ActorCollection<Loot> drops{scene};
 
         static Position Camp();
         static Position Altar();
