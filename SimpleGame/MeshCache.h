@@ -1,19 +1,11 @@
 #pragma once
 
 #include "Dependencies/glew.h"
+#include "MeshAsset.h"
 #include <array>
 
 namespace prototype
 {
-    enum class PrimitiveMesh
-    {
-        Triangle,
-        Quad,
-        Disc,
-        Ring,
-        Count
-    };
-
     struct MeshRange
     {
         GLint first = 0;
@@ -33,11 +25,6 @@ namespace prototype
         const MeshRange& Get(PrimitiveMesh mesh) const;
 
     private:
-        struct Vertex
-        {
-            float u, v, edge;
-        };
-
         GLuint buffer = 0;
         std::array<MeshRange, static_cast<std::size_t>(PrimitiveMesh::Count)> ranges{};
     };

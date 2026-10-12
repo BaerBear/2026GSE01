@@ -107,4 +107,59 @@ namespace prototype
             drop.SetWorldPosition(position);
         }
     }
+
+    void LevelOne::PrepareNavigation(const PrototypeWorld& world)
+    {
+        // One shared flood field: all enemies route around obstacles, never through them.
+        flow.fill(-1);
+        std::queue<int> frontier;
+        int start = Cell(world.Player().WorldPosition());
+        if (start >= 0)
+        {
+            flow[start] = 0;
+            frontier.push(start);
+        }
+        const int offsets[] = {-1, 1, -GridSize, GridSize};
+        while (!frontier.empty())
+        {
+            int current = frontier.front();
+            frontier.pop();
+            for (int offset : offsets)
+            {
+                int next = current + offset;
+                if (next < 0 || next >= GridSize * GridSize ||
+                    (offset == -1 && current % GridSize == 0) ||
+                    (offset == 1 && current % GridSize == GridSize - 1) || flow[next] >= 0)
+                    continue;
+                if (world.CanOccupy(Center(next)))
+                {
+                    flow[next] = flow[current] + 1;
+                    frontier.push(next);
+                }
+            }
+        }
+    }
+
+    Position LevelOne::ChaseTarget(const PrototypeWorld& world, Position from) const
+    {
+        const auto target = world.Player().WorldPosition();
+        if (Visible(world, from, target))
+            return target;
+        const int current = Cell(from);
+        if (current < 0 || flow[current] < 0)
+            return from;
+        int best = current;
+        const int offsets[] = {-1, 1, -GridSize, GridSize};
+        for (int offset : offsets)
+        {
+            const int next = current + offset;
+            if (next < 0 || next >= GridSize * GridSize ||
+                (offset == -1 && current % GridSize == 0) ||
+                (offset == 1 && current % GridSize == GridSize - 1))
+                continue;
+            if (flow[next] >= 0 && flow[next] < flow[best])
+                best = next;
+        }
+        return Center(best);
+    }
 }

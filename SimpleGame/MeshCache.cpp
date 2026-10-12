@@ -1,5 +1,14 @@
 #include "stdafx.h"
 #include "MeshCache.h"
+#include "RuntimeFiles.h"
+#include "PerformanceLog.h"
+#include "FrameProfiler.h"
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <fstream>
 #include <cmath>
 #include <iostream>
 #include <vector>
@@ -11,55 +20,64 @@ namespace prototype
         if (buffer)
             return true;
 
-        std::vector<Vertex> vertices;
-        auto begin = [&](PrimitiveMesh mesh)
+        MeshAsset asset;
+        std::string status = "cache_missing";
+        const auto directory = RuntimeDirectory(L"mesh_cache");
+        const auto path =
+            directory.empty() ? std::wstring() : directory + L"\\primitive_meshes_v1.bin";
+        bool loaded = false;
+        if (!path.empty())
         {
-            ranges[static_cast<std::size_t>(mesh)].first = static_cast<GLint>(vertices.size());
-        };
-        auto end = [&](PrimitiveMesh mesh)
-        {
-            auto& range = ranges[static_cast<std::size_t>(mesh)];
-            range.count = static_cast<GLsizei>(vertices.size()) - range.first;
-        };
-
-        begin(PrimitiveMesh::Triangle);
-        vertices.insert(vertices.end(), {{0, 0, 0}, {1, 0, 0}, {0, 1, 0}});
-        end(PrimitiveMesh::Triangle);
-
-        begin(PrimitiveMesh::Quad);
-        vertices.insert(vertices.end(),
-                        {{0, 0, 0}, {1, 0, 0}, {1, 1, 0}, {0, 0, 0}, {1, 1, 0}, {0, 1, 0}});
-        end(PrimitiveMesh::Quad);
-
-        begin(PrimitiveMesh::Disc);
-        for (int i = 0; i < 24; ++i)
-        {
-            const float a = i * 6.2831853f / 24;
-            const float b = (i + 1) * 6.2831853f / 24;
-            vertices.push_back({.5f, .5f, 0});
-            vertices.push_back({.5f + .5f * std::cos(a), .5f + .5f * std::sin(a), 0});
-            vertices.push_back({.5f + .5f * std::cos(b), .5f + .5f * std::sin(b), 0});
+            std::ifstream input(path.c_str(), std::ios::binary);
+            if (input)
+                loaded = asset.Read(input, status);
         }
-        end(PrimitiveMesh::Disc);
-
-        begin(PrimitiveMesh::Ring);
-        for (int i = 0; i < 64; ++i)
+        if (loaded)
         {
-            const float a = i * 6.2831853f / 64;
-            const float b = (i + 1) * 6.2831853f / 64;
-            Vertex ao = {.5f + .5f * std::cos(a), .5f + .5f * std::sin(a), 1};
-            Vertex ai = {ao.u, ao.v, -1};
-            Vertex bo = {.5f + .5f * std::cos(b), .5f + .5f * std::sin(b), 1};
-            Vertex bi = {bo.u, bo.v, -1};
-            vertices.insert(vertices.end(), {ao, bo, bi, ao, bi, ai});
+            FrameProfiler::Get().MeshLoaded();
+            PerformanceLog::Get().Event("mesh_cache disk_hit checksum=" +
+                                        std::to_string(asset.Checksum()));
         }
-        end(PrimitiveMesh::Ring);
+        else
+        {
+            asset = MeshAsset::Generate();
+            FrameProfiler::Get().MeshBuilt();
+            PerformanceLog::Get().Event("mesh_cache generated reason=" + status);
+            if (!asset.Valid())
+                return false;
+            if (!path.empty())
+            {
+                const auto temporary =
+                    path + L"." + std::to_wstring(GetCurrentProcessId()) + L".tmp";
+                std::ofstream output(temporary.c_str(), std::ios::binary | std::ios::trunc);
+                bool saved = asset.Write(output);
+                output.flush();
+                saved = saved && bool(output);
+                output.close();
+                saved = saved && !output.fail();
+                saved = saved && MoveFileExW(temporary.c_str(),
+                                             path.c_str(),
+                                             MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
+                if (!saved)
+                    DeleteFileW(temporary.c_str()); // Only this generated temporary cache.
+                PerformanceLog::Get().Event(saved ? "mesh_cache saved"
+                                                  : "mesh_cache save_failed_using_memory");
+            }
+            else
+                PerformanceLog::Get().Event("mesh_cache directory_unavailable_using_memory");
+        }
+        for (std::size_t i = 0; i < ranges.size(); ++i)
+        {
+            ranges[i].first = static_cast<GLint>(asset.ranges[i].first);
+            ranges[i].count = static_cast<GLsizei>(asset.ranges[i].count);
+        }
+        const auto& vertices = asset.vertices;
 
         glGenBuffers(1, &buffer);
         if (!buffer)
             return false;
         glBindBuffer(GL_ARRAY_BUFFER, buffer);
-        const auto bytes = static_cast<GLsizeiptr>(vertices.size() * sizeof(Vertex));
+        const auto bytes = static_cast<GLsizeiptr>(vertices.size() * sizeof(MeshVertex));
         glBufferData(GL_ARRAY_BUFFER, bytes, vertices.data(), GL_STATIC_DRAW);
         GLint uploaded = 0;
         glGetBufferParameteriv(GL_ARRAY_BUFFER, GL_BUFFER_SIZE, &uploaded);
@@ -69,6 +87,10 @@ namespace prototype
             Shutdown();
             return false;
         }
+        FrameProfiler::Get().StaticMeshUpload(static_cast<std::uint64_t>(bytes));
+        PerformanceLog::Get().Event("mesh_cache gpu_upload bytes=" + std::to_string(bytes) +
+                                    " vertices=" + std::to_string(vertices.size()) +
+                                    " buffers=1 types=4");
         return true;
     }
 
@@ -84,7 +106,7 @@ namespace prototype
     {
         glBindBuffer(GL_ARRAY_BUFFER, buffer);
         glEnableVertexAttribArray(0);
-        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), nullptr);
+        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(MeshVertex), nullptr);
         glVertexAttribDivisor(0, 0);
     }
 

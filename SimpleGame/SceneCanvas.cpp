@@ -1,6 +1,8 @@
 ﻿#include "stdafx.h"
 #include "SceneCanvas.h"
 #include "FrameProfiler.h"
+#include "PerformanceLog.h"
+#include "BatchPolicy.h"
 #include "ShaderLoader.h"
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -58,7 +60,7 @@ namespace prototype
         }
         glBindVertexArray(vao);
         meshes.BindVertexLayout();
-        for (GLuint attribute = 1; attribute <= 6; ++attribute)
+        for (GLuint attribute = 1; attribute <= 7; ++attribute)
         {
             glEnableVertexAttribArray(attribute);
             glVertexAttribDivisor(attribute, 1);
@@ -74,6 +76,7 @@ namespace prototype
         glUseProgram(program);
         glUniform1i(glGetUniformLocation(program, "image"), 0);
         linearLocation = glGetUniformLocation(program, "linearOutput");
+        unifiedLocation = glGetUniformLocation(program, "unifiedGeometry");
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         glDisable(GL_DEPTH_TEST);
@@ -102,12 +105,16 @@ namespace prototype
         white = instanceBuffer = vao = program = 0;
         instanceCapacity = 0;
         linearLocation = -1;
+        unifiedLocation = -1;
+        hasPreviousCommand = false;
         linearOutput = false;
         textFailed = false;
     }
 
     void SceneCanvas::Resize(int w, int h)
     {
+        PerformanceLog::Get().Event("viewport width=" + std::to_string(w) +
+                                    " height=" + std::to_string(h));
         w = (std::max)(1, w);
         h = (std::max)(1, h);
         float s = (std::min)(w / 1280.f, h / 800.f);
@@ -117,6 +124,7 @@ namespace prototype
 
     void SceneCanvas::Begin()
     {
+        hasPreviousCommand = false;
         glDisable(GL_FRAMEBUFFER_SRGB); // Explicit transfer functions, including sharp SDR UI.
         if (linearOutput)
             glClearColor(.001703f, .002322f, .003096f, 1.f);
@@ -131,8 +139,17 @@ namespace prototype
     {
         if (linearOutput == enabled)
             return;
-        Flush();
+        Flush(FlushReason::OutputMode);
         linearOutput = enabled;
+    }
+
+    void SceneCanvas::SetUnifiedBatching(bool enabled)
+    {
+        if (unifiedBatching == enabled)
+            return;
+        Flush(FlushReason::StrategyChange);
+        unifiedBatching = enabled;
+        PerformanceLog::Get().Event(enabled ? "batching unified" : "batching legacy");
     }
 
     void SceneCanvas::BindInstanceLayout(std::size_t first)
@@ -157,12 +174,30 @@ namespace prototype
                               GL_FALSE,
                               sizeof(Instance),
                               reinterpret_cast<void*>(base + offsetof(Instance, stroke)));
+        glVertexAttribPointer(7,
+                              1,
+                              GL_FLOAT,
+                              GL_FALSE,
+                              sizeof(Instance),
+                              reinterpret_cast<void*>(base + offsetof(Instance, shape)));
     }
 
     void SceneCanvas::Queue(PrimitiveMesh mesh, const Instance& instance, GLuint texture)
     {
-        // Merge only adjacent compatible draws. Never reorder alpha-blended objects.
-        if (!batches.empty() && batches.back().mesh == mesh && batches.back().texture == texture)
+        const bool legacyBatch =
+            !hasPreviousCommand || previousMesh != mesh || previousTexture != texture;
+        const bool textureBreak = !batches.empty() && batches.back().texture != texture;
+        const bool meshBreak =
+            !unifiedBatching && !batches.empty() && !textureBreak && batches.back().mesh != mesh;
+        FrameProfiler::Get().QueuePrimitive(
+            static_cast<unsigned>(mesh), texture != white, legacyBatch, textureBreak, meshBreak);
+        previousMesh = mesh;
+        previousTexture = texture;
+        hasPreviousCommand = true;
+        // A shared quad + per-instance shape preserves painter ordering without mesh barriers.
+        if (!batches.empty() &&
+            CanMergeDraws(
+                unifiedBatching, batches.back().mesh, batches.back().texture, mesh, texture))
         {
             ++batches.back().count;
         }
@@ -171,37 +206,50 @@ namespace prototype
             batches.push_back({mesh, texture, instances.size(), 1});
         }
         instances.push_back(instance);
+        instances.back().shape = float(mesh);
     }
 
-    void SceneCanvas::Flush()
+    void SceneCanvas::Flush(FlushReason reason)
     {
         if (instances.empty())
             return;
         glUseProgram(program);
         glActiveTexture(GL_TEXTURE0);
         glUniform1i(linearLocation, linearOutput ? 1 : 0);
+        glUniform1i(unifiedLocation, unifiedBatching ? 1 : 0);
         glBindVertexArray(vao);
         glBindBuffer(GL_ARRAY_BUFFER, instanceBuffer);
+        std::uint64_t growthBytes = 0;
         if (instances.size() > instanceCapacity)
         {
             instanceCapacity =
                 (std::max)(instances.size(), (std::max)(std::size_t(1024), instanceCapacity * 2));
             glBufferData(
                 GL_ARRAY_BUFFER, instanceCapacity * sizeof(Instance), nullptr, GL_STREAM_DRAW);
+            growthBytes = instanceCapacity * sizeof(Instance);
+            PerformanceLog::Get().Event("instance_buffer_grow bytes=" +
+                                        std::to_string(growthBytes));
         }
         // Geometry stays in MeshCache. Only per-draw transforms/colors are streamed.
         glBufferSubData(GL_ARRAY_BUFFER, 0, instances.size() * sizeof(Instance), instances.data());
+        FrameProfiler::Get().Flush(reason, instances.size() * sizeof(Instance), growthBytes);
         for (const auto& batch : batches)
         {
             BindInstanceLayout(batch.first);
             glBindTexture(GL_TEXTURE_2D, batch.texture);
-            const MeshRange& mesh = meshes.Get(batch.mesh);
+            const auto submittedMesh = unifiedBatching ? PrimitiveMesh::Quad : batch.mesh;
+            const MeshRange& mesh = meshes.Get(submittedMesh);
             glDrawArraysInstanced(GL_TRIANGLES, mesh.first, mesh.count, batch.count);
-            FrameProfiler::Get().CountDrawCall();
+            if (batch.texture == white)
+                FrameProfiler::Get().CountMeshDrawCall(static_cast<unsigned>(submittedMesh),
+                                                       batch.count);
+            else
+                FrameProfiler::Get().CountTextDrawCall(batch.count);
         }
         glBindVertexArray(0);
         instances.clear();
         batches.clear();
+        hasPreviousCommand = false;
     }
 
     void SceneCanvas::Triangle(Vec2 a, Vec2 b, Vec2 c, Color color)
@@ -342,6 +390,7 @@ namespace prototype
                          GL_RGBA,
                          GL_UNSIGNED_BYTE,
                          pixels.data());
+            FrameProfiler::Get().TextUpload(count);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -363,12 +412,14 @@ namespace prototype
             return;
         LabelKey key(text, size, maxWidth, bold);
         auto found = labels.find(key);
+        FrameProfiler::Get().CountTextRequest(found != labels.end());
         if (found == labels.end())
         {
-            Flush();
+            Flush(labels.size() >= 192 ? FlushReason::TextEviction : FlushReason::TextMiss);
             // Bounds GPU text memory even when HUD values and dialogue keep changing.
             if (labels.size() >= 192)
             {
+                FrameProfiler::Get().TextEvicted(labels.size());
                 for (const auto& entry : labels)
                     glDeleteTextures(1, &entry.second.texture);
                 labels.clear();

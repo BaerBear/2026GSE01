@@ -9,9 +9,15 @@ namespace
     {
     public:
         int ticks = 0;
+        prototype::UpdatePhase phase = prototype::UpdatePhase::Scene;
         std::function<void()> action;
 
-        void Update(float) override
+        prototype::UpdatePhase Phase() const override
+        {
+            return phase;
+        }
+
+        void Update(const prototype::ActorUpdateContext&) override
         {
             ++ticks;
             if (action)
@@ -51,10 +57,10 @@ int RunSceneGraphChecks()
         {
             ++visited;
         });
-    scene->Update(.01f);
+    scene->Update({.01f});
     check(visited == 0 && child.ticks == 1, "hidden parent hides subtree without stopping updates");
     parent.enabled = false;
-    scene->Update(.01f);
+    scene->Update({.01f});
     check(child.ticks == 1 && !scene->Enabled(child.Id()), "disabled parent stops child updates");
     parent.enabled = true;
     parent.visible = true;
@@ -64,21 +70,21 @@ int RunSceneGraphChecks()
         scene->Destroy(parentId);
         scene->FlushDestroyed();
     };
-    scene->Update(.01f);
+    scene->Update({.01f});
     check(!scene->Find(parentId) && !scene->Find(childId),
           "callback deletion is deferred and recursive");
     check(scene->OfType(std::type_index(typeid(Probe))).empty(),
           "recursive deletion cleans type index");
 
-    ActorCollection<Enemy> enemies(scene);
-    Enemy enemy;
+    ActorCollection<EnemyActor> enemies(scene);
+    EnemyActor enemy;
     enemy.position = Place(0, 0, 2, 3);
-    const auto id = enemies.push_back(enemy).Id();
+    const auto id = scene->Create<EnemyActor>(0, enemy).Id();
     check(enemies.size() == 1 && scene->Find(id) == &enemies[0],
           "typed view and graph share one actor");
     enemies[0].health = 0;
     enemies.RemoveIf(
-        [](const Enemy& value)
+        [](const EnemyActor& value)
         {
             return value.health <= 0;
         });
@@ -91,10 +97,27 @@ int RunSceneGraphChecks()
         if (!spawned)
             spawned = &scene->Create<Probe>(0);
     };
-    scene->Update(.01f);
+    scene->Update({.01f});
     check(spawned && spawned->ticks == 0, "actors created during update start next frame");
-    scene->Update(.01f);
+    scene->Update({.01f});
     check(spawned->ticks == 1, "new actor participates in subsequent graph traversal");
+    SceneGraph phased;
+    std::vector<int> execution;
+    auto& later = phased.Create<Probe>(0);
+    later.phase = UpdatePhase::Loot;
+    later.action = [&]
+    {
+        execution.push_back(2);
+    };
+    auto& earlier = phased.Create<Probe>(0);
+    earlier.phase = UpdatePhase::Player;
+    earlier.action = [&]
+    {
+        execution.push_back(1);
+    };
+    phased.Update({.01f});
+    check(execution == std::vector<int>({1, 2}) && earlier.ticks == 1 && later.ticks == 1,
+          "one graph update dispatches each actor once in declared phase order");
     std::cout << "Failures: " << failures << '\n';
     return failures == 0 ? 0 : 1;
 }

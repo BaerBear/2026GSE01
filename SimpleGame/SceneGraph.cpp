@@ -122,24 +122,39 @@ namespace prototype
             Remove(id);
     }
 
-    void SceneGraph::Update(float dt)
+    void SceneGraph::Update(const ActorUpdateContext& context)
     {
         // Snapshot IDs, not pointers: actors created during callbacks start next frame.
-        std::vector<ActorId> order;
+        struct UpdateEntry
+        {
+            ActorId id;
+            UpdatePhase phase;
+        };
+
+        std::vector<UpdateEntry> order;
         std::function<void(ActorId)> collect = [&](ActorId id)
         {
-            order.push_back(id);
+            order.push_back({id, Find(id)->Phase()});
             for (auto child : Find(id)->Children())
                 collect(child);
         };
         for (auto id : roots)
             collect(id);
+        // One polymorphic update loop. Stable phases keep simulation order independent of spawn IDs.
+        std::stable_sort(order.begin(),
+                         order.end(),
+                         [](const UpdateEntry& a, const UpdateEntry& b)
+                         {
+                             return a.phase < b.phase;
+                         });
         ++traversalDepth;
         try
         {
-            for (auto id : order)
-                if (Enabled(id))
-                    Find(id)->Update(dt);
+            for (const auto& entry : order)
+                if (Enabled(entry.id) &&
+                    (context.playerActive || entry.phase == UpdatePhase::Ambient ||
+                     entry.phase == UpdatePhase::Scene))
+                    Find(entry.id)->Update(context);
         }
         catch (...)
         {

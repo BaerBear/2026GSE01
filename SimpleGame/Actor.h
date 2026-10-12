@@ -1,6 +1,7 @@
 #pragma once
 
 #include "WorldPosition.h"
+#include "ActorUpdateContext.h"
 #include <string>
 #include <vector>
 
@@ -28,7 +29,8 @@ namespace prototype
         const std::vector<ActorId>& Children() const;
         Position WorldPosition() const;
         void SetWorldPosition(Position value);
-        virtual void Update(float dt);
+        virtual UpdatePhase Phase() const;
+        virtual void Update(const ActorUpdateContext& context);
 
     private:
         friend class SceneGraph;

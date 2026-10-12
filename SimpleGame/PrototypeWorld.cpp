@@ -107,6 +107,45 @@ namespace prototype
         return running > walking ? 2 : 1;
     }
 
+    Chunk PrototypeWorld::GenerateChunk(std::int64_t cx, std::int64_t cy) const
+    {
+        Chunk chunk;
+        const int town = SettlementWorld::TownAt(Place(cx, cy, 0, 0));
+        chunk.refuge = Refuge(cx, cy);
+        if (LevelOne::InRegion(Place(cx, cy, 0, 0)))
+            chunk.refuge = town >= 0;
+        for (int y = 0; y < ChunkSize; ++y)
+            for (int x = 0; x < ChunkSize; ++x)
+            {
+                const auto offset = static_cast<std::int64_t>(combat.seed % 1000000007ULL);
+                const auto hash =
+                    WorldHash(cx * ChunkSize + x + offset, cy * ChunkSize + y - offset);
+                Tile& tile = chunk.tiles[y * ChunkSize + x];
+                tile.tone = .86f + float(hash % 21) / 100.f;
+                const bool road = x == 3 || x == 4 || y == 3 || y == 4;
+                if (!road)
+                    tile.prop =
+                        hash % 11 == 0 ? Prop::Tree : (hash % 17 == 0 ? Prop::Rock : Prop::None);
+                if (chunk.refuge && x >= 2 && x <= 5 && y >= 2 && y <= 6)
+                    tile.prop = Prop::None;
+                if (chunk.refuge && x == 6 && y == 2)
+                    tile.prop = Prop::Ruin;
+                if (LevelOne::Reserved(Place(cx, cy, x + .5f, y + .5f)) &&
+                    !(cx == 0 && cy == 0 && x == 6 && y == 2))
+                    tile.prop = Prop::None;
+                if (town >= 0)
+                {
+                    tile.prop = Prop::None;
+                    if ((x == 1 && (y == 1 || y == 6)) || (x == 6 && y == 6))
+                        tile.prop = Prop::House;
+                    if (x == 6 && y == 2)
+                        tile.prop = Prop::Ruin;
+                }
+            }
+        EnsureConnected(chunk);
+        return chunk;
+    }
+
     void PrototypeWorld::Stream()
     {
         for (auto it = chunks.begin(); it != chunks.end();)
@@ -123,33 +162,9 @@ namespace prototype
                 ChunkKey key(Player().WorldPosition().cx + dx, Player().WorldPosition().cy + dy);
                 if (chunks.count(key))
                     continue;
-                Chunk chunk;
-                chunk.refuge = Refuge(key.first, key.second);
-                if (LevelOne::InRegion(Place(key.first, key.second, 0, 0)))
-                    chunk.refuge = key.first == 0 && key.second == 0;
-                for (int y = 0; y < ChunkSize; ++y)
-                    for (int x = 0; x < ChunkSize; ++x)
-                    {
-                        const auto offset = static_cast<std::int64_t>(combat.seed % 1000000007ULL);
-                        const auto hash = WorldHash(key.first * ChunkSize + x + offset,
-                                                    key.second * ChunkSize + y - offset);
-                        Tile& tile = chunk.tiles[y * ChunkSize + x];
-                        tile.tone = .86f + float(hash % 21) / 100.f;
-                        const bool road = x == 3 || x == 4 || y == 3 || y == 4;
-                        if (!road)
-                            tile.prop = hash % 11 == 0 ? Prop::Tree
-                                                       : (hash % 17 == 0 ? Prop::Rock : Prop::None);
-                        if (chunk.refuge && x >= 2 && x <= 5 && y >= 2 && y <= 6)
-                            tile.prop = Prop::None;
-                        if (chunk.refuge && x == 6 && y == 2)
-                            tile.prop = Prop::Ruin;
-                        if (LevelOne::Reserved(Place(key.first, key.second, x + .5f, y + .5f)) &&
-                            !(key.first == 0 && key.second == 0 && x == 6 && y == 2))
-                            tile.prop = Prop::None;
-                    }
-                EnsureConnected(chunk);
-                chunks.emplace(key, chunk);
+                chunks.emplace(key, GenerateChunk(key.first, key.second));
             }
+        society.Initialize(*this);
         SyncScene();
         RefreshCollision();
         combat.RestoreActors(*this);
@@ -196,83 +211,34 @@ namespace prototype
         return distance;
     }
 
-    Position PrototypeWorld::EchoWanderPosition(std::size_t index) const
-    {
-        const Echo& echo = echoes[index];
-        Position p = echo.birth;
-        int pattern = echo.inherited.Pattern();
-        float radius = pattern == 0 ? .2f : (pattern == 1 ? .85f : 1.3f);
-        float phase = float(
-            std::fmod(clock * (pattern == 2 ? .8 : .3) + double(index % 100) * 2.4, 6.2831853));
-        p.x += std::cos(phase) * radius;
-        p.y += std::sin(phase) * radius;
-        p.Normalize();
-        // Sweep from birth to avoid crossing an obstacle on a wandering arc.
-        float dx = float(p.cx - echo.birth.cx) * ChunkSize + p.x - echo.birth.x;
-        float dy = float(p.cy - echo.birth.cy) * ChunkSize + p.y - echo.birth.y;
-        for (int i = 1; i <= 10; ++i)
-        {
-            Position test = echo.birth;
-            test.x += dx * i / 10;
-            test.y += dy * i / 10;
-            if (Blocked(test))
-                return echo.birth;
-        }
-        return p;
-    }
-
     void PrototypeWorld::Update(float dt, float sx, float sy, bool running, bool resting)
     {
         deathEffect = (std::max)(0.f, deathEffect - dt);
-        if (dialogueOpen || deathEffect > 0 || !Scene().Enabled(Player().Id()))
+        if (!Scene().Enabled(Player().Id()))
             return;
-        Scene().Update(dt);
         RefreshCollision();
         clock += dt;
-        if (sx != 0 || sy != 0)
-        {
-            float dx = sx + sy, dy = sy - sx, len = std::sqrt(dx * dx + dy * dy);
-            float speed = running ? 3.8f : 2.1f;
-            dx = dx / len * speed * dt;
-            dy = dy / len * speed * dt;
-            Position before = Player().WorldPosition(), candidate = Player().WorldPosition();
-            candidate.x += dx;
-            if (CanOccupy(candidate))
-            {
-                candidate.Normalize();
-                Player().SetWorldPosition(candidate);
-            }
-            candidate = Player().WorldPosition();
-            candidate.y += dy;
-            if (CanOccupy(candidate))
-            {
-                candidate.Normalize();
-                Player().SetWorldPosition(candidate);
-            }
-            if (Distance(before, Player().WorldPosition()) > .001f)
-            {
-                if (running)
-                    life.running += dt;
-                else
-                    life.walking += dt;
-            }
-        }
-        Stream();
-        float fire = NearestFire();
-        if (resting && fire < 2.5f && sx == 0 && sy == 0)
-        {
-            life.resting += dt;
-            Player().health = (std::min)(combat.MaximumHealth(), Player().health + 12 * dt);
-        }
-        else if (fire > 5.f && !LevelOne::InRegion(Player().WorldPosition()))
-            Player().health = (std::max)(0.f, Player().health - dt * .55f);
-        life.emotions[feeling] += dt;
+        society.BeginTick(*this, dt);
+        const bool active = !dialogueOpen && deathEffect <= 0;
+        if (active)
+            combat.Update(*this, dt); // Level rules only; no per-type actor update loops.
+        else
+            combat.invulnerable = (std::max)(0.f, combat.invulnerable - dt);
+        ActorUpdateContext context;
+        context.dt = dt;
+        context.world = this;
+        context.screenX = sx;
+        context.screenY = sy;
+        context.running = running;
+        context.resting = resting;
+        context.playerActive = active;
+        Scene().Update(context);
         if (Player().health <= 0)
         {
             Die();
             return;
         }
-        combat.Update(*this, dt);
+        combat.SaveChanges(*this);
         autosave += dt;
         if (autosave >= 30.f)
         {
@@ -283,8 +249,9 @@ namespace prototype
 
     void PrototypeWorld::Die()
     {
-        if (deathEffect > 0 || dialogueOpen)
+        if (deathEffect > 0)
             return;
+        CloseDialogue();
         Echo echo;
         echo.birth = Player().WorldPosition();
         echo.inherited = life;
@@ -298,7 +265,8 @@ namespace prototype
         if (echoes.size() >= 2 && mysteryStage == 0)
             mysteryStage = 1;
         Stream();
-        notice = L"새 계승자가 태어났습니다. 묘표가 남은 곳으로 돌아가 보세요.";
+        notice =
+            L"새 계승자가 마을에서 독립된 삶을 시작했습니다. NPC와 사건 기록은 다음 삶에도 남습니다.";
         Save();
     }
 
@@ -377,32 +345,34 @@ namespace prototype
         }
         if (combat.Interact(*this))
             return;
+        if (society.Interact(*this))
+            return;
         if (mysteryStage > 0 && Distance(Player().WorldPosition(), Place(0, 0, 6.5f, 2.5f)) < 1.5f)
         {
             mysteryStage = 2;
-            notice = L"단서 기록: 탑의 문양과 묘표의 문양이 일치한다. 세라에게 돌아가자.";
+            notice = L"단서 기록: 탑의 문양과 묘표의 문양이 일치한다. 라우의 마을에 기록을 남기자.";
             Save();
             return;
         }
         float nearest = 2.2f;
         speaker = -1;
-        for (const auto& entry : Scene().OfType(std::type_index(typeid(SceneryActor))))
-        {
-            const auto& npc = static_cast<const SceneryActor&>(*entry.second);
-            if ((npc.kind != SceneryKind::Guide && npc.kind != SceneryKind::Echo) ||
-                !Scene().Enabled(npc.Id()))
-                continue;
-            const float distance = Distance(Player().WorldPosition(), npc.WorldPosition());
-            if (distance < nearest)
+        Scene().VisitVisible(
+            [&](const Actor& actor, const Position& position)
             {
-                nearest = distance;
-                speaker = npc.kind == SceneryKind::Guide ? -1 : static_cast<int>(npc.record);
-            }
-        }
+                const auto npc = dynamic_cast<const SceneryActor*>(&actor);
+                if (!npc || (npc->kind != SceneryKind::Guide && npc->kind != SceneryKind::Echo))
+                    return;
+                const float distance = Distance(Player().WorldPosition(), position);
+                if (distance < nearest)
+                {
+                    nearest = distance;
+                    speaker = npc->kind == SceneryKind::Guide ? -1 : static_cast<int>(npc->record);
+                }
+            });
         if (nearest < 2.2f)
         {
             dialogueName =
-                speaker < 0 ? L"세라 · 불씨지기" : L"계승자 " + std::to_wstring(speaker + 1);
+                speaker < 0 ? L"라우 · 모닥불지기" : L"계승자 " + std::to_wstring(speaker + 1);
             dialogueText = LocalDialogue(Context(), -1);
             dialogueOpen = true;
             if (speaker < 0)
@@ -415,7 +385,7 @@ namespace prototype
         if (mysteryStage > 0 && Distance(Player().WorldPosition(), Place(0, 0, 6.5f, 2.5f)) < 2.5f)
         {
             mysteryStage = 2;
-            notice = L"단서 기록: 탑의 문양과 묘표의 문양이 일치한다. 세라에게 돌아가자.";
+            notice = L"단서 기록: 탑의 문양과 묘표의 문양이 일치한다. 라우의 마을에 기록을 남기자.";
             Save();
             return;
         }
@@ -426,6 +396,11 @@ namespace prototype
     {
         if (choice < 0 || choice > 2)
             return;
+        if (dialogueOpen && society.speaker >= 0)
+        {
+            society.Choose(*this, choice);
+            return;
+        }
         feeling = choice;
         if (!dialogueOpen)
             return;
@@ -468,9 +443,16 @@ namespace prototype
     {
         if (!saveEnabled)
             return false;
+        if (echoes.size() > 1000000 || society.history.size() > 1000000)
+        {
+            storageError =
+                L"프로토타입 저장 기록 한도를 넘었습니다. 기존 파일은 유지되며 기록 분할이 필요합니다.";
+            return false;
+        }
         std::wstring temporary = savePath + L".tmp";
         std::ofstream out(temporary.c_str(), std::ios::binary | std::ios::trunc);
-        out << std::setprecision(17) << "GSE_KO_PROTO_2\n";
+        society.Initialize(*this);
+        out << std::setprecision(17) << "GSE_KO_PROTO_3\n";
         WritePosition(out, Player().WorldPosition());
         out << Player().health << ' ' << feeling << ' ' << mysteryStage << ' ' << guideConversations
             << ' ' << guideChoice << ' ' << clock << '\n';
@@ -483,6 +465,7 @@ namespace prototype
             out << echo.conversations << ' ' << echo.lastChoice << '\n';
         }
         combat.Write(out);
+        society.Write(out);
         out.flush();
         bool ok = bool(out);
         out.close();
@@ -516,6 +499,7 @@ namespace prototype
         LifeRecord l;
         std::vector<Echo> loaded;
         LevelOne loadedCombat;
+        SettlementWorld loadedSociety;
         std::string version;
         float hp = 100;
         int mood = 0, stage = 0, choice = -1;
@@ -523,7 +507,8 @@ namespace prototype
         double time = 0;
         std::size_t count = 0;
         bool ok = bool(in >> version) &&
-                  (version == "GSE_KO_PROTO_1" || version == "GSE_KO_PROTO_2") &&
+                  (version == "GSE_KO_PROTO_1" || version == "GSE_KO_PROTO_2" ||
+                   version == "GSE_KO_PROTO_3") &&
                   ReadPosition(in, p) &&
                   bool(in >> hp >> mood >> stage >> conversations >> choice >> time) &&
                   std::isfinite(hp) && hp > 0 && hp <= 448 && mood >= 0 && mood < 3 && stage >= 0 &&
@@ -549,13 +534,16 @@ namespace prototype
         }
         if (ok)
         {
-            if (version == "GSE_KO_PROTO_2")
+            if (version != "GSE_KO_PROTO_1")
                 ok = loadedCombat.Read(in) && hp <= loadedCombat.MaximumHealth();
             else
             {
                 loadedCombat.seed = 0;
                 ok = hp <= 100;
             }
+            if (ok && version == "GSE_KO_PROTO_3")
+                ok = loadedSociety.Read(in, count) &&
+                     (loadedSociety.history.empty() || loadedSociety.history.back().time <= time);
             in >> std::ws;
             ok = ok && in.eof() && (stage == 0 || count >= 2);
         }
@@ -567,15 +555,16 @@ namespace prototype
             return;
         }
         in.close();
-        // Keep the original v1 save before the first upgrade, without overwriting any backup.
-        if (version == "GSE_KO_PROTO_1" &&
-            !CopyFileW(savePath.c_str(), (savePath + L".before_level1.bak").c_str(), TRUE) &&
+        // Preserve previous formats before any settlement save overwrites them.
+        if (version != "GSE_KO_PROTO_3" &&
+            !CopyFileW(savePath.c_str(), (savePath + L".before_settlements.bak").c_str(), TRUE) &&
             GetLastError() != ERROR_FILE_EXISTS)
         {
             saveEnabled = false;
             storageError = L"기존 저장 백업에 실패해 저장을 중단했습니다. 쓰기 권한을 확인하세요.";
         }
         combat = std::move(loadedCombat);
+        society = std::move(loadedSociety);
         Player().SetWorldPosition(p);
         chunkActors.clear();
         echoActors.clear();
@@ -590,6 +579,6 @@ namespace prototype
         guideConversations = conversations;
         guideChoice = choice;
         clock = time;
-        notice = L"지난 삶과 성장 기록을 불러왔습니다. 캠프 밖에서 파밍을 이어가세요.";
+        notice = L"삶과 월드 기록을 불러왔습니다. 마을과 주민들의 이야기가 계속됩니다.";
     }
 }

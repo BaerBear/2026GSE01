@@ -5,6 +5,7 @@
 #include "WorldActors.h"
 #include "GameplayActors.h"
 #include <iosfwd>
+#include <array>
 #include <string>
 #include <vector>
 
@@ -58,9 +59,9 @@ namespace prototype
         float shotCooldown = 0;
         float invulnerable = 0;
         float magnetTime = 0;
-        ActorCollection<Enemy> enemies{scene};
-        ActorCollection<Projectile> projectiles{scene};
-        ActorCollection<Loot> drops{scene};
+        ActorCollection<EnemyActor> enemies{scene};
+        ActorCollection<ProjectileActor> projectiles{scene};
+        ActorCollection<LootActor> drops{scene};
 
         static Position Camp();
         static Position Altar();
@@ -80,19 +81,28 @@ namespace prototype
         void Write(std::ostream& out) const;
         bool Read(std::istream& in);
 
+        // Services/events used by polymorphic actors, not actor update entry points.
+        void SaveChanges(PrototypeWorld& world);
+
+        void MarkDirty()
+        {
+            dirty = true;
+        }
+
+        void PrepareNavigation(const PrototypeWorld& world);
+        Position ChaseTarget(const PrototypeWorld& world, Position from) const;
+        bool Visible(const PrototypeWorld& world, Position from, Position to) const;
+        void Move(const PrototypeWorld& world, Position& position, float dx, float dy) const;
+        void Defeat(PrototypeWorld& world, const EnemyActor& enemy);
+        void GainExperience(PrototypeWorld& world, int amount);
+        void Hurt(PrototypeWorld& world, float amount);
+
     private:
         float spawnTimer = 0;
         bool dirty = false;
+        std::array<int, 40 * 40> flow{};
         std::uint64_t Random();
-        bool Visible(const PrototypeWorld& world, Position from, Position to) const;
-        void Move(const PrototypeWorld& world, Position& position, float dx, float dy) const;
         void Spawn(const PrototypeWorld& world);
-        void UpdateEnemies(PrototypeWorld& world, float dt);
-        void UpdateShots(PrototypeWorld& world, float dt);
-        void UpdateDrops(PrototypeWorld& world, float dt);
-        void Defeat(PrototypeWorld& world, const Enemy& enemy);
-        void GainExperience(PrototypeWorld& world, int amount);
-        void Hurt(PrototypeWorld& world, float amount);
         void AddDrop(Position position, DropKind kind, int value);
     };
 }

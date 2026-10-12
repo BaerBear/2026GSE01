@@ -1,6 +1,7 @@
 #pragma once
 
 #include "LevelOne.h"
+#include "SettlementWorld.h"
 #include <array>
 #include <cstdint>
 #include <map>
@@ -29,7 +30,8 @@ namespace prototype
         None,
         Tree,
         Rock,
-        Ruin
+        Ruin,
+        House
     };
 
     struct Tile
@@ -62,6 +64,7 @@ namespace prototype
     public:
         using ChunkKey = std::pair<std::int64_t, std::int64_t>;
         LevelOne combat;
+        SettlementWorld society;
 
         PlayerActor& Player()
         {
@@ -94,13 +97,14 @@ namespace prototype
         bool dialogueOpen = false;
         std::wstring dialogueName, dialogueText;
         std::wstring notice =
-            L"레벨 1 · 캠프 밖에서 적에게 접근하면 자동 사격합니다. 드랍 가까이 이동해 습득하세요.";
+            L"재의 계보 · N 주민 현황 / F 대화 / B 구매 / V 판매 / H 치료 / P PK 전환 / X NPC 공격";
         std::wstring storageError;
 
         void InitializeStorage();
         void Load();
         bool Save();
         void Stream();
+        Chunk GenerateChunk(std::int64_t cx, std::int64_t cy) const;
         void SyncScene();
         void RefreshCollision();
         void Update(float dt, float screenX, float screenY, bool running, bool resting);
@@ -111,6 +115,7 @@ namespace prototype
         void CloseDialogue()
         {
             dialogueOpen = false;
+            society.speaker = -1;
         }
 
         bool Blocked(Position pos) const;
@@ -130,7 +135,6 @@ namespace prototype
         std::map<std::size_t, ActorId> echoActors;
         ActorId guideActor = 0;
         std::map<ChunkKey, std::array<bool, ChunkSize * ChunkSize>> collision;
-        Position EchoWanderPosition(std::size_t index) const;
         std::wstring savePath;
         bool saveEnabled = false;
         float autosave = 0.f;

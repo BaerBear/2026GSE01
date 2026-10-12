@@ -1,4 +1,5 @@
 #include "PrototypeWorld.h"
+#include "CitizenActor.h"
 
 namespace prototype
 {
@@ -48,20 +49,29 @@ namespace prototype
                     ground.variation = hash;
                     if (tile.prop != Prop::None)
                     {
-                        auto kind = tile.prop == Prop::Tree   ? SceneryKind::Tree
-                                    : tile.prop == Prop::Rock ? SceneryKind::Rock
-                                                              : SceneryKind::Ruin;
+                        auto kind = tile.prop == Prop::Tree    ? SceneryKind::Tree
+                                    : tile.prop == Prop::Rock  ? SceneryKind::Rock
+                                    : tile.prop == Prop::House ? SceneryKind::House
+                                                               : SceneryKind::Ruin;
                         scenery(chunk.Id(), kind, local).variation = hash;
                     }
                 }
             if (entry.second.refuge)
                 scenery(chunk.Id(), SceneryKind::Fire, Place(0, 0, 4.5f, 4.5f));
+            if (SettlementWorld::TownAt(Place(cx, cy, 0, 0)) >= 0)
+            {
+                scenery(chunk.Id(), SceneryKind::Market, Place(0, 0, 2.5f, 4.5f));
+                scenery(chunk.Id(), SceneryKind::Shrine, Place(0, 0, 4.5f, 2.5f));
+            }
         }
         if (!guideActor)
         {
-            guideActor = scenery(0, SceneryKind::Guide, GuidePosition()).Id();
+            guideActor = Scene().Create<Actor>(0).Id(); // Landmark root, not a duplicate NPC.
             scenery(0, SceneryKind::Altar, LevelOne::Altar());
             scenery(0, SceneryKind::Camp, LevelOne::Camp());
+            for (int site = 0; site < 3; ++site)
+                scenery(guideActor, SceneryKind::HuntingGround, SettlementWorld::HuntingSite(site))
+                    .record = site;
         }
         for (auto it = echoActors.begin(); it != echoActors.end();)
         {
@@ -79,23 +89,14 @@ namespace prototype
             if (Distance(echoes[i].birth, Player().WorldPosition()) > 40)
                 continue;
             auto it = echoActors.find(i);
-            ActorId root;
             if (it == echoActors.end())
             {
                 auto& group = Scene().Create<Actor>(0);
                 group.name = "Heir";
-                root = group.Id();
+                const ActorId root = group.Id();
                 echoActors.emplace(i, root);
                 scenery(root, SceneryKind::Grave, echoes[i].birth).record = i;
-                scenery(root, SceneryKind::Echo, EchoWanderPosition(i)).record = i;
-            }
-            else
-                root = it->second;
-            for (auto id : Scene().Find(root)->Children())
-            {
-                auto* actor = dynamic_cast<SceneryActor*>(Scene().Find(id));
-                if (actor && actor->kind == SceneryKind::Echo && Scene().Enabled(id))
-                    actor->position = EchoWanderPosition(i);
+                // The heir itself is a durable CitizenActor at its own settlement, not a ghost here.
             }
         }
         Scene().FlushDestroyed();
@@ -110,7 +111,7 @@ namespace prototype
         {
             const auto& actor = static_cast<const SceneryActor&>(*entry.second);
             if ((actor.kind != SceneryKind::Tree && actor.kind != SceneryKind::Rock &&
-                 actor.kind != SceneryKind::Ruin) ||
+                 actor.kind != SceneryKind::Ruin && actor.kind != SceneryKind::House) ||
                 !Scene().Enabled(actor.Id()))
                 continue;
             const auto position = actor.WorldPosition();
@@ -122,12 +123,14 @@ namespace prototype
 
     Position PrototypeWorld::GuidePosition() const
     {
-        const auto actor = Scene().Find(guideActor);
-        return actor ? actor->WorldPosition() : Place(0, 0, 5.2f, 4.5f);
+        return society.citizens.empty() ? Place(0, 0, 5.2f, 4.5f) : society.citizens[0].position;
     }
 
     Position PrototypeWorld::EchoPosition(std::size_t index) const
     {
+        for (const auto& citizen : society.citizens)
+            if (citizen.heir == int(index))
+                return citizen.position;
         const auto entry = echoActors.find(index);
         if (entry != echoActors.end())
         {

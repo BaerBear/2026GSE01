@@ -1,0 +1,259 @@
+"use strict";
+
+const byId = id => document.getElementById(id);
+const format = value => Number(value).toLocaleString("ko-KR", { maximumFractionDigits: 1 });
+let snapshot = null;
+let selectedNpc = null;
+let page = 0;
+let lastSignature = "";
+let lastChanged = 0;
+let townSignature = "";
+const pageSize = 50;
+
+// All server strings are inserted as text, never executable HTML.
+function node(tag, text, className)
+{
+    const element = document.createElement(tag);
+    if (text !== undefined)
+        element.textContent = text;
+    if (className)
+        element.className = className;
+    return element;
+}
+
+function townName(id)
+{
+    return snapshot.towns.find(town => town.id === id)?.name ?? "야외";
+}
+
+function positionText(position)
+{
+    return "청크 (" + position.chunkX + ", " + position.chunkY + ") / (" +
+        format(position.x) + ", " + format(position.y) + ")";
+}
+
+function renderSummary()
+{
+    const data = snapshot.summary;
+    const cards = [
+        ["생존 NPC", data.npcAlive, "전체 " + format(data.npcTotal) + " · 사망 " + format(data.npcDead)],
+        ["생존 몹", data.monstersAlive, "보스 " + format(data.bossesAlive) + " 포함"],
+        ["마을", snapshot.towns.length, "현재 로드된 청크 " + format(data.loadedChunks)],
+        ["누적 사건", data.eventTotal, "최근 20건은 아래 기록에서 확인"],
+        ["사냥터 자원", snapshot.wildlifeResources.reduce((a, b) => a + b, 0),
+            "거점별 " + snapshot.wildlifeResources.map(format).join(" / ")]
+    ];
+    byId("summary").replaceChildren(...cards.map(([title, value, description]) =>
+    {
+        const card = node("article", undefined, "metric");
+        card.append(node("div", title, "muted"), node("div", format(value), "value"), node("small", description));
+        return card;
+    }));
+    byId("world-time").textContent = "월드 시간 " + format(snapshot.worldTimeSeconds) + "초 · 메시지 #" + snapshot.sequence;
+}
+
+function renderTowns()
+{
+    byId("towns").replaceChildren(...snapshot.towns.map(town =>
+    {
+        const card = node("article", undefined, "town");
+        const title = node("div", undefined, "section-title");
+        title.append(node("h3", town.name), node("span", town.restored ? "복구됨" : "복구 전", "tag"));
+        const stats = node("div", undefined, "stats");
+        const values = [
+            ["소속 생존 / 사망", format(town.aliveResidents) + " / " + format(town.deadResidents)],
+            ["현재 체류 인원", format(town.presentAlive)],
+            ["공동 금고", format(town.treasury)],
+            ["시장 재고", format(town.stock)],
+            ["주민 자산 / 물품", format(town.residentCoins) + " / " + format(town.residentGoods)],
+            ["주민 체력 비율", format(town.healthPercent) + "%"]
+        ];
+        for (const [label, value] of values)
+        {
+            const stat = node("div", label, "muted");
+            stat.append(node("strong", value));
+            stats.append(stat);
+        }
+        card.append(title, stats,
+            node("div", "구호 " + town.relief + " · 평균 깨달음 " + format(town.averageInsight) +
+                " · 범죄 합계 " + town.residentCrime + " · 교전 중 " + town.raidingResidents, "breakdown"),
+            node("div", "시장 매입 " + town.buyFromNpcPrice + " / 플레이어 구매 " + town.sellToPlayerPrice, "breakdown"),
+            node("div", "직업 · " + town.professions.filter(item => item.count).map(item => item.name + " " + item.count).join(" / "), "breakdown"),
+            node("div", "행동 · " + town.activities.filter(item => item.count).map(item => item.name + " " + item.count).join(" / "), "breakdown"));
+        return card;
+    }));
+    const signature = JSON.stringify(snapshot.towns.map(town => [town.id, town.name]));
+    if (townSignature !== signature)
+    {
+        const oldValue = byId("town-filter").value;
+        const options = [new Option("모든 마을", "")];
+        options.push(...snapshot.towns.map(town => new Option(town.name, String(town.id))));
+        byId("town-filter").replaceChildren(...options);
+        byId("town-filter").value = options.some(option => option.value === oldValue) ? oldValue : "";
+        townSignature = signature;
+    }
+}
+
+function renderNpcs()
+{
+    if (!snapshot)
+        return;
+    const query = byId("search").value.trim().toLocaleLowerCase();
+    const town = byId("town-filter").value;
+    const alive = byId("alive-filter").value;
+    const filtered = snapshot.npcs.filter(npc =>
+        (town === "" || npc.homeTownId === Number(town)) &&
+        (alive === "" || npc.alive === (alive === "alive")) &&
+        [npc.id, npc.name, npc.profession, npc.activity].join(" ").toLocaleLowerCase().includes(query));
+    const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    page = Math.max(0, Math.min(page, pages - 1));
+    const rows = filtered.slice(page * pageSize, (page + 1) * pageSize).map(npc =>
+    {
+        const row = node("tr", undefined, npc.alive ? "" : "dead");
+        if (npc.id === selectedNpc)
+            row.classList.add("selected");
+        const name = node("td");
+        const button = node("button", "#" + npc.id + " " + npc.name);
+        button.addEventListener("click", () =>
+        {
+            selectedNpc = npc.id;
+            renderDetail();
+            renderNpcs();
+        });
+        name.append(button);
+        const job = node("td", npc.profession);
+        job.append(node("small", npc.ambition));
+        const location = node("td", townName(npc.homeTownId));
+        location.append(node("small", "현재: " + townName(npc.currentTownId)));
+        row.append(name, job, node("td", npc.alive ? npc.activity : "사망"), location,
+            node("td", format(npc.health) + " / " + format(npc.maximumHealth)),
+            node("td", format(npc.coins)), node("td", format(npc.goods)),
+            node("td", format(npc.insight)), node("td", format(npc.crime)),
+            node("td", format(npc.weights[1] * 100) + "%"));
+        return row;
+    });
+    if (!rows.length)
+    {
+        const row = node("tr");
+        const cell = node("td", "조건에 맞는 NPC가 없습니다.");
+        cell.colSpan = 10;
+        row.append(cell);
+        rows.push(row);
+    }
+    byId("npcs").replaceChildren(...rows);
+    byId("result-count").textContent = format(filtered.length) + " / " + format(snapshot.npcs.length) + "명 · 50명씩 표시";
+    byId("page").textContent = (page + 1) + " / " + pages;
+    byId("previous").disabled = page === 0;
+    byId("next").disabled = page + 1 >= pages;
+}
+
+function renderDetail()
+{
+    if (!snapshot || selectedNpc === null)
+        return;
+    const npc = snapshot.npcs.find(value => value.id === selectedNpc);
+    if (!npc)
+    {
+        byId("detail").textContent = "선택한 NPC가 현재 월드에 없습니다.";
+        return;
+    }
+    const target = npc.targetKind === "npc" ? snapshot.npcs.find(value => value.id === npc.targetId) : null;
+    const targetText = npc.targetKind === "player" ? "플레이어" :
+        npc.targetKind === "huntingSite" ? "사냥터 #" + npc.targetId :
+        target ? "#" + target.id + " " + target.name : "없음";
+    const values = [
+        ["주민", "#" + npc.id + " " + npc.name + (npc.alive ? " · 생존" : " · 사망")],
+        ["활동 / 목표", npc.activity + " / " + npc.ambition],
+        ["현재 위치", positionText(npc.position)],
+        ["목적지", positionText(npc.destination)],
+        ["행동 대상", targetText],
+        ["배고픔 / 범죄", format(npc.hunger) + " / " + npc.crime],
+        ["행동 가중치", ["사냥", "약탈", "거래", "연구"].map((label, i) => label + " " + format(npc.weights[i] * 100) + "%").join(" · ")],
+        ["관계", ["신뢰", "두려움", "존경", "원한", "의존", "친밀"].map((label, i) => label + " " + format(npc.relationship[i])).join(" · ")],
+        ["전승 / 단서", (npc.heirIndex >= 0 ? "계승자 #" + npc.heirIndex : "초기 주민") + " · 단서 비트 " + npc.clues],
+        ["의사결정 횟수", format(npc.decisions)]
+    ];
+    const list = node("dl");
+    for (const [label, value] of values)
+        list.append(node("dt", label), node("dd", value));
+    byId("detail").replaceChildren(list);
+}
+
+function renderEvents()
+{
+    const events = snapshot.recentEvents.slice().reverse().map(event =>
+        node("li", "[" + format(event.time) + "초] " + event.text));
+    byId("events").replaceChildren(...(events.length ? events : [node("li", "아직 발생한 사건이 없습니다.", "muted")]));
+}
+
+async function poll()
+{
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+    try
+    {
+        const response = await fetch("/state.json", { cache: "no-store", signal: controller.signal });
+        if (!response.ok)
+            throw new Error("HTTP " + response.status);
+        const data = await response.json();
+        if (data.schemaVersion !== 1 || data.type !== "world.snapshot" ||
+            !Array.isArray(data.npcs) || !Array.isArray(data.towns) || !data.summary)
+            throw new Error("지원하지 않는 JSON 메시지입니다.");
+        const signature = data.sequence + ":" + data.capturedAtUnixMs;
+        if (signature !== lastSignature)
+        {
+            snapshot = data;
+            lastSignature = signature;
+            lastChanged = performance.now();
+            renderSummary();
+            renderTowns();
+            renderNpcs();
+            renderDetail();
+            renderEvents();
+            byId("download").disabled = false;
+        }
+        const stale = performance.now() - lastChanged > 5000 || Date.now() - data.capturedAtUnixMs > 5000;
+        byId("connection").textContent = stale ? "데이터 갱신 지연" : "실시간 연결됨 · 1초 주기";
+        byId("connection").className = stale ? "" : "live";
+        byId("updated").textContent = "마지막 상태: " + new Date(data.capturedAtUnixMs).toLocaleString("ko-KR");
+        byId("error").hidden = !stale;
+        if (stale)
+            byId("error").textContent = "게임 상태 갱신이 멈췄습니다. 화면은 마지막 수신 데이터입니다.";
+    }
+    catch (error)
+    {
+        byId("connection").textContent = "연결 끊김 · 자동 재연결 중";
+        byId("connection").className = "";
+        byId("error").hidden = false;
+        byId("error").textContent = "게임 실행과 [Monitor] 시작 로그를 확인하세요. " +
+            "수신 실패 시 마지막 데이터를 유지합니다. (" + error.message + ")";
+    }
+    finally
+    {
+        clearTimeout(timer);
+        setTimeout(poll, 1000);
+    }
+}
+
+for (const id of ["search", "town-filter", "alive-filter"])
+    byId(id).addEventListener("input", () => { page = 0; renderNpcs(); });
+byId("previous").addEventListener("click", () => { --page; renderNpcs(); });
+byId("next").addEventListener("click", () => { ++page; renderNpcs(); });
+byId("download").addEventListener("click", () =>
+{
+    if (!snapshot)
+        return;
+    const url = URL.createObjectURL(new Blob([JSON.stringify(snapshot, null, 2)], { type: "application/json" }));
+    const link = node("a");
+    link.href = url;
+    link.download = "world-snapshot-" + snapshot.capturedAtUnixMs + ".json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+if (location.protocol === "file:")
+{
+    byId("error").hidden = false;
+    byId("error").textContent = "파일을 직접 열지 말고, 게임 실행 후 http://127.0.0.1:18765/ 에 접속하세요.";
+}
+else
+    poll();

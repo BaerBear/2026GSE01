@@ -66,12 +66,12 @@ int RunLevelOneChecks()
     world.combat.autoAttack = false;
     auto collect = [&world](DropKind kind, int amount)
     {
-        Loot drop;
+        LootActor drop;
         drop.position = world.Player().position;
         drop.kind = kind;
         drop.value = amount;
-        world.combat.drops.push_back(drop);
-        world.combat.Update(world, .01f);
+        world.Scene().Create<LootActor>(0, drop);
+        world.Update(.01f, 0, 0, false, false);
     };
     const float initialInterval = world.combat.ShotInterval();
     collect(DropKind::Soul, 20);
@@ -94,13 +94,22 @@ int RunLevelOneChecks()
     world.Player().position = Place(1, 0, 3.5f, 4.5f);
     world.combat.enemies.clear();
     world.combat.autoAttack = true;
-    Enemy target;
+    EnemyActor target;
     target.position = Place(1, 0, 6.5f, 4.5f);
     target.strike = target.position;
-    world.combat.enemies.push_back(target);
-    world.combat.Update(world, .01f);
+    world.Scene().Create<EnemyActor>(0, target);
+    world.Update(.01f, 0, 0, false, false);
     check(!world.combat.projectiles.empty(),
           "nearest visible enemy in range triggers automatic fire");
+    check(!world.combat.projectiles.empty() && Distance(world.combat.projectiles[0].WorldPosition(),
+                                                        world.Player().WorldPosition()) < .001f,
+          "projectile created during player update waits until next frame");
+    world.combat.autoAttack = false;
+    world.Update(.01f, 0, 0, false, false);
+    check(!world.combat.projectiles.empty() && Distance(world.combat.projectiles[0].WorldPosition(),
+                                                        world.Player().WorldPosition()) > .01f,
+          "projectile moves through its own polymorphic update next frame");
+    world.combat.autoAttack = true;
     world.combat.projectiles.clear();
     world.combat.shotCooldown = 0;
     auto& wall = world.Scene().Create<SceneryActor>(0);
@@ -114,13 +123,13 @@ int RunLevelOneChecks()
     check(!world.Blocked(wall.WorldPosition()), "disabled obstacle is removed from collision");
     wall.enabled = true;
     world.RefreshCollision();
-    world.combat.Update(world, .01f);
+    world.Update(.01f, 0, 0, false, false);
     check(world.combat.projectiles.empty(), "solid obstacle prevents automatic targeting");
     world.Scene().Destroy(wallId);
     world.Scene().FlushDestroyed();
     world.RefreshCollision();
     world.combat.enemies[0].position = Place(2, 0, 4.5f, 4.5f);
-    world.combat.Update(world, .01f);
+    world.Update(.01f, 0, 0, false, false);
     check(world.combat.projectiles.empty(), "out-of-range enemy does not trigger fire");
 
     world.combat.kills = 12;
@@ -132,13 +141,13 @@ int RunLevelOneChecks()
         if (!enemy.boss)
             continue;
         enemy.health = 1;
-        Projectile shot;
+        ProjectileActor shot;
         shot.position = enemy.position;
         shot.remaining = 1;
         shot.damage = 10;
-        world.combat.projectiles.push_back(shot);
+        world.Scene().Create<ProjectileActor>(0, shot);
     }
-    world.combat.Update(world, .01f);
+    world.Update(.01f, 0, 0, false, false);
     check(world.combat.bossDefeated && !world.combat.bossActive,
           "boss defeat records completion and rewards");
     std::stringstream save;

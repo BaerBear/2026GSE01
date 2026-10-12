@@ -72,7 +72,7 @@ namespace prototype
         enemies.clear();
         for (std::size_t i = 0; i < count; ++i)
         {
-            Enemy enemy;
+            EnemyActor enemy;
             if (!ReadPoint(in, enemy.position) || !ReadPoint(in, enemy.strike) ||
                 !(in >> enemy.boss >> enemy.health >> enemy.maximumHealth >> enemy.cooldown >>
                   enemy.warning) ||
@@ -81,7 +81,7 @@ namespace prototype
                 !Bounded(enemy.warning, 1.1f))
                 return false;
             bosses += enemy.boss ? 1 : 0;
-            enemies.push_back(enemy);
+            Scene().Create<EnemyActor>(0, enemy);
         }
         if (bosses != (bossActive ? 1 : 0) || ((bossActive || bossDefeated) && kills < 12))
             return false;
@@ -90,13 +90,13 @@ namespace prototype
         drops.clear();
         for (std::size_t i = 0; i < count; ++i)
         {
-            Loot drop;
+            LootActor drop;
             int kind = 0;
             if (!ReadPoint(in, drop.position) || !(in >> kind >> drop.value) || kind < 0 ||
                 kind > 3 || drop.value <= 0 || drop.value > 1000000)
                 return false;
             drop.kind = static_cast<DropKind>(kind);
-            drops.push_back(drop);
+            Scene().Create<LootActor>(0, drop);
         }
         return true;
     }

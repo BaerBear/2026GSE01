@@ -1,77 +1,79 @@
 Actor / SceneGraph 구조
 =======================
 
-1. 공통 객체와 소유권
-- Actor.h / Actor.cpp: 식별자, 부모/자식 조회, 로컬 위치, 월드 위치,
-  활성/표시 상태, 가상 Update 인터페이스.
-- SceneGraph.h / SceneGraph.cpp: Actor의 실제 소유, 생성, 계층 구성,
-  부모 변경, 갱신/렌더링 순회, 지연 삭제, 타입별 조회.
-- GameplayActors.h: Enemy, Projectile, Loot. 모두 Actor를 상속한다.
-- WorldActors.h: PlayerActor, SceneryActor, ScreenActor.
-- 기존 enemies/projectiles/drops는 별도 객체 배열이 아니라 ActorCollection이다.
-  SceneGraph가 소유한 동일한 인스턴스를 조회하므로 상태를 이중 보관하지 않는다.
-- LevelOne의 Scene()을 PrototypeWorld::Scene()에서 노출한다.
-  플레이어 위치/체력도 PlayerActor가 소유하며 Player()로 접근한다.
+1. 가장 먼저 읽을 코드
+- PrototypeWorld.cpp / PrototypeWorld::Update:
+  입력과 dt를 ActorUpdateContext에 넣고 Scene().Update(context)를 한 번 호출한다.
+- SceneGraph.cpp / SceneGraph::Update:
+  프레임 시작 시 Actor ID와 갱신 단계를 모으고, 공통 Actor 포인터의
+  virtual Update(context)를 호출한다. 종류별 UpdateEnemies/UpdateShots/UpdateDrops는 없다.
+- EnemyActor.cpp, ProjectileActor.cpp, LootActor.cpp, PlayerActor.cpp, EchoActor.cpp:
+  각 객체가 자기 행동을 override한 실제 구현이다.
 
-2. 배치와 렌더링
-- WorldScene.cpp에서 청크 그룹과 그 자식 지형/나무/바위/폐허/모닥불을 생성한다.
-  같은 청크는 매 프레임 다시 생성하지 않고, 언로드할 때 하위 객체까지 삭제한다.
-- 안내 NPC, 제단, 캠프 표시, 계승자와 묘표도 Actor이다.
-- 멀리 있는 계승자의 생애 기록은 보존하고, 주변에 접근할 때 표시 Actor를 생성한다.
-- Prototype.cpp는 그래프에서 표시 가능한 Actor를 순회하여 지형, 바닥 효과,
-  깊이 정렬 객체, 발사체 순서로 그린다. 렌더링 중 객체를 복제하지 않는다.
-- 화면 효과와 HUD는 Screen 그룹의 별도 ScreenActor로 제어한다.
-  HUD 내부 글자/도형과 단일 효과의 입자를 각각 Actor로 만들지는 않는다.
-- 메시 캐시, 외부 셰이더, HDR/Bloom 파이프라인은 그대로 사용한다.
-  Actor마다 GPU 메시를 새로 소유하지 않는다.
+2. 액터별 책임
+- PlayerActor: 입력 이동, 휴식/추위에 따른 체력, 생애 패턴 기록, 자동 타겟팅과 발사.
+- EnemyActor: 추적, 공격 예고, 공격, 피격과 사망 통지. 보스는 기존 boss 설정을 사용한다.
+- ProjectileActor: 이동, 벽/적 충돌, 데미지 전달, 사거리 소진 후 자기 삭제 요청.
+- LootActor: 자석 이동, 습득 조건, 효과 적용, 자기 삭제 요청.
+- EchoActor: 생애 기록에 따른 배회. WorldScene에서 매 프레임 위치를 덮어쓰지 않는다.
+- SceneryActor/ScreenActor: 정적 배치와 표현 데이터. 행동이 없으면 기본 Update는 아무 일도 하지 않는다.
+- GameplayActors.h는 클래스 구현 파일이 아니라 개별 액터 헤더를 모아 둔 편의 헤더이다.
 
-3. 좌표와 생명주기
-- position은 부모 기준 로컬 위치이다. 새 Actor의 기본 위치는 원점이다.
-  PlayerActor만 기존 플레이어 시작 위치를 사용한다.
-- WorldPosition() / SetWorldPosition()은 부모 위치를 반영한다.
-  청크 정수 좌표와 로컬 실수 좌표를 유지하므로 먼 지역을 단일 float로 바꾸지 않는다.
-- Reparent(id, parent)는 기본적으로 월드 위치를 보존한다.
-  마지막 인자를 false로 전달하면 로컬 위치를 유지한다. 순환 관계는 거부한다.
-- 이번 변환 계층은 위치 이동을 지원한다. 회전/비율 상속은 포함하지 않는다.
-- enabled=false는 자식 갱신, 전투, 표시, 장애물 충돌을 비활성화한다.
-  visible=false는 표시만 숨기며 충돌/게임 로직은 유지한다.
-- Destroy는 즉시 비활성화하고 삭제를 예약한다. FlushDestroyed에서 실제 제거한다.
-  Update 순회 중 FlushDestroyed를 호출해도 실제 삭제는 순회 종료까지 미룬다.
-- Update 중 생성한 Actor는 다음 프레임부터 갱신한다.
-- 삭제된 ID/포인터/참조는 재사용하지 않는다. ID는 그래프 안에서 재발급하지 않는다.
-- VisitVisible 콜백에서는 그래프를 변경하지 않는다.
-- 기본 PlayerActor는 월드 수명 동안 유지해야 한다. 사망은 플레이어 삭제가 아니라
-  기존 사망/계승 처리로 실행한다.
+3. 생성 위치
+- LevelOne.cpp 생성자: 플레이어와 화면 효과/UI 그룹.
+- LevelOne.cpp Spawn: 일반 적. Interact: 보스. AddDrop: 아이템.
+- PlayerActor.cpp AutoAttack: 발사체.
+- WorldScene.cpp SyncScene: 청크/지형/환경물/안내 NPC/묘표/계승자.
+- LevelOnePersistence.cpp Read: 저장된 적/아이템 복원.
+- 생성은 Scene().Create<EnemyActor>(0, 설정값)처럼 명시적으로 한다.
+  ActorCollection의 push_back 생성 API는 제거했다.
+- ActorCollection은 타입별 조회/일괄 제거에만 사용한다.
+  적을 검색하는 타겟팅/충돌 반복문은 남지만 각 타입을 따로 Update하는 반복문은 없다.
 
-4. 충돌과 NPC
-- 생성용 Chunk/Tile 데이터와 실행 중 배치 Actor를 구분한다.
-- 실행 중 장애물은 SceneryActor의 타입, 활성 상태, 월드 위치에서 충돌 격자를 만든다.
-  런타임 지형 변경은 원본 tiles 배열이 아니라 배치된 Actor를 변경해야 한다.
-- 충돌 격자는 월드 갱신/스트리밍에서 갱신한다. 도구에서 즉시 충돌을 확인하려면
-  RefreshCollision()을 호출한다. 충돌 형태는 기존 타일 단위 방식을 유지한다.
-- 모닥불 거리와 NPC 대화 대상 역시 Actor의 현재 월드 위치/활성 상태를 사용한다.
-- 캠프 안전 영역/보스 제단 규칙의 기준 좌표는 기존 LevelOne 배치 상수이다.
-  다른 위치의 레벨을 추가할 때 해당 규칙도 함께 구성해야 한다.
+4. 한 프레임의 흐름
+- 월드의 일시정지/사망 연출 확인, 충돌 정보 갱신, 레벨 스폰 규칙 처리.
+- SceneGraph::Update(context) 한 번:
+  Scene -> Player -> Enemy -> Projectile -> Loot -> Ambient 단계 순서.
+  Phase()도 가상 함수이며 SceneGraph는 구체적인 게임 액터 타입을 알지 못한다.
+  같은 단계에서는 계층 순회 순서를 유지한다.
+- 플레이어 이동 후 공유 경로장을 한 번 준비하여 모든 적이 재사용한다.
+- 한 프레임 시작 시 존재하는 활성 Actor를 한 번씩 Update한다.
+  Update 도중 생성한 발사체/드랍/NPC는 다음 프레임부터 Update한다.
+- Destroy는 즉시 비활성화하고 삭제를 예약한다.
+  실제 제거는 전체 순회가 끝난 뒤 진행하여 다른 액터의 참조가 중간에 끊기지 않게 한다.
+- 갱신 종료 후 플레이어 사망 처리 및 변경된 진행 상태 저장.
+- 레벨 진행, 피해/성장 정책, 공유 경로 서비스는 아직 LevelOne에 있다.
+  LevelOne은 더 이상 개별 적/발사체/아이템의 프레임 행동을 실행하지 않는다.
+- 그래프 소유권은 현재 LevelOne의 공유 핸들에 있으며 PrototypeWorld::Scene()으로 노출한다.
+  레벨 간 그래프 소유권 재설계와 다형적 렌더 인터페이스는 이번 변경 범위가 아니다.
 
-5. LevelOne 코드 분리
-- LevelOne.cpp: 초기화, 성장 수치, 목표/스폰/보스/보상/사망 규칙과 진행 순서.
-- LevelOneCombat.cpp: 적 행동, 공격, 발사체, 아이템 습득/경험치 처리.
-- LevelOneNavigation.cpp: 시야 검사, 이동, 로드 후 위치 보정.
-- LevelOnePersistence.cpp: 전투 상태 저장/복원과 입력 검증.
-- 전투 규칙은 아직 LevelOne의 멤버 함수이다. 파일 분리와 Actor 공통화를 적용했으며,
-  여러 레벨의 규칙 설정을 받는 독립 전투 시스템으로 일반화하는 것은 별도 확장 지점이다.
+5. 계층, 좌표, 표시
+- Actor.h / Actor.cpp: ID, 부모/자식 조회, 로컬/월드 위치, 활성/표시 상태, 가상 갱신.
+- ActorUpdateContext.h: 시간, 입력, 월드 서비스 접근을 전달하는 프레임 문맥.
+  액터는 월드 포인터를 영구 저장하지 않는다.
+- SceneGraph.h / SceneGraph.cpp: 소유, 생성, 부모 변경, 순회, 지연 삭제.
+- position은 부모 기준 위치. WorldPosition / SetWorldPosition은 부모 위치를 반영한다.
+  청크 정수 좌표와 로컬 실수 좌표를 유지하며 회전/비율 상속은 아직 지원하지 않는다.
+- Reparent는 기본적으로 월드 위치를 보존하고, 순환 관계를 거부한다.
+- enabled=false는 자식의 갱신/표시와 장애물 충돌을 중단한다.
+  visible=false는 표시만 숨긴다. 대화 대상은 표시 가능한 NPC 중에서 선택한다.
+- 기본 PlayerActor는 월드 수명 동안 유지하며 사망은 Die를 통해 처리한다.
+- VisitVisible 콜백은 읽기 전용으로 사용한다.
+- 렌더링은 Prototype.cpp에서 그래프를 순회하여 수행한다.
+  기존 메시 캐시, 셰이더, HDR/Bloom, 성능 로깅은 유지한다.
 
-6. 저장 호환성
-- GSE_KO_PROTO_2 / LEVEL_ONE_1 저장 형식과 기존 v1 변환/백업 처리를 유지한다.
-- 저장할 때 전투 Actor의 월드 위치를 기록한다.
-- 검증한 임시 LevelOne을 적용한 뒤 새 그래프의 플레이어 상태를 복원한다.
-- 기존 포맷에는 Actor ID/부모/표시 상태가 없으므로 그래프는 로드할 때 재구성한다.
-  임의로 편집한 환경 Actor의 배치/삭제를 영구 저장하는 기능은 이번 작업에 포함하지 않는다.
+6. 배치/저장
+- 청크별 환경 Actor는 한 번 생성하고 청크 언로드 시 자식까지 제거한다.
+- 원거리 계승자의 기록은 보존하고 주변에 돌아오면 EchoActor를 재생성한다.
+- 충돌은 활성 환경 Actor의 월드 위치에서 만든 타일 격자를 사용한다.
+  직접 변경한 배치를 즉시 검사하려면 RefreshCollision()을 호출한다.
+- 기존 GSE_KO_PROTO_2 / LEVEL_ONE_1 저장 형식과 v1 백업/변환을 유지한다.
+- 저장은 전투 Actor의 월드 위치/상태를 기록한다. 그래프 ID/계층/임의 환경 편집은
+  기존 저장 포맷에 없으므로 재실행할 때 배치를 재구성한다.
 
-7. 확인 방법
-- --check-scenegraph: 큰 좌표의 부모 이동, 부모 변경, 순환 방지, 활성/표시 상속,
-  순회 중 재귀 삭제, 타입 조회와 소유권, 다음 프레임 생성 객체 갱신 검사.
-- --check-level1: 기존 파밍/전투/저장 검사와 Actor 장애물 활성/삭제 검사.
-- 위 검사 코드는 추가/수정했지만 빌드와 실행은 수행하지 않았다.
-- 사용자 확인 권장: 이동과 지형 충돌, 자동 사격/습득, 보스, NPC 대화,
-  죽음 후 계승, 저장 재실행, 청크 경계 이동, HDR/Bloom 표시.
+7. 확인
+- --check-scenegraph: 계층, 지연 삭제, 다음 프레임 생성 객체 갱신,
+  공통 갱신의 단계 순서와 프레임당 1회 호출 검사.
+- --check-level1: 이제 월드의 단일 갱신 경로를 통해 전투/아이템/저장 회귀 검사.
+- --check-profiler: 드로우콜 분류, 메시/텍스트 인스턴스, 캐시 카운터와 초기화 검사.
+- 테스트 코드는 갱신했지만 빌드/실행은 사용자 요청에 따라 수행하지 않았다.

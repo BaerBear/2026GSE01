@@ -1,12 +1,15 @@
-#include "stdafx.h"
+﻿#include "stdafx.h"
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
 #include "Prototype.h"
 #include "FrameProfiler.h"
+#include "PerformanceLog.h"
 #include "SceneCanvas.h"
 #include "PostProcessor.h"
 #include "PrototypeWorld.h"
+#include "CitizenActor.h"
+#include "WorldMonitor.h"
 #include "Dependencies/freeglut.h"
 #include <algorithm>
 #include <array>
@@ -36,10 +39,13 @@ namespace prototype
             SceneCanvas canvas;
             PostProcessor post;
             PrototypeWorld world;
+            WorldMonitor monitor;
             std::array<bool, 256> keys{};
             float zoom = 1.0f;
             bool running = true, journal = false, visible = true;
             bool showRange = true;
+            bool societyPanel = true;
+            int citizenPage = 0;
             unsigned lastTick = 0;
 
             Color Light(Color color, float energy) const
@@ -278,7 +284,7 @@ namespace prototype
                 }
             }
 
-            void DrawShot(const Projectile& shot, Position position)
+            void DrawShot(const ProjectileActor& shot, Position position)
             {
                 const auto p = Project(position);
                 Position tail = position;
@@ -307,6 +313,33 @@ namespace prototype
                 case SceneryKind::Fire:
                     Fire(p);
                     break;
+                case SceneryKind::House:
+                    Building(p, false);
+                    break;
+                case SceneryKind::Market:
+                    Building(p, true);
+                    break;
+                case SceneryKind::Shrine:
+                {
+                    const int town = SettlementWorld::TownAt(position);
+                    const bool restored = town >= 0 && world.society.towns[town].restored;
+                    canvas.Rect(
+                        p.x - 8 * zoom, p.y - 29 * zoom, 16 * zoom, 27 * zoom, Ink(93, 98, 85));
+                    canvas.Line({p.x, p.y - 42 * zoom},
+                                {p.x, p.y - 20 * zoom},
+                                3 * zoom,
+                                restored ? Light(Ink(229, 187, 92), 3) : Ink(154, 162, 143));
+                    canvas.Line({p.x - 8 * zoom, p.y - 35 * zoom},
+                                {p.x + 8 * zoom, p.y - 35 * zoom},
+                                3 * zoom,
+                                Ink(180, 176, 145));
+                    break;
+                }
+                case SceneryKind::HuntingGround:
+                    WorldRing(position, 1.1f, Ink(154, 174, 106, .5f), 2);
+                    canvas.Line(p, {p.x, p.y - 35 * zoom}, 3 * zoom, Ink(116, 88, 59));
+                    canvas.Rect(p.x, p.y - 34 * zoom, 24 * zoom, 13 * zoom, Ink(94, 119, 78));
+                    break;
                 case SceneryKind::Grave:
                     Grave(p);
                     break;
@@ -321,6 +354,65 @@ namespace prototype
                 default:
                     break;
                 }
+            }
+
+            void Building(Vec2 p, bool market)
+            {
+                const float s = zoom;
+                canvas.Oval(p, 24 * s, 9 * s, Ink(7, 14, 16, .65f));
+                canvas.Quad({p.x - 18 * s, p.y - 9 * s},
+                            {p.x, p.y},
+                            {p.x, p.y - 38 * s},
+                            {p.x - 18 * s, p.y - 47 * s},
+                            Ink(95, 80, 61));
+                canvas.Quad({p.x, p.y},
+                            {p.x + 19 * s, p.y - 10 * s},
+                            {p.x + 19 * s, p.y - 48 * s},
+                            {p.x, p.y - 38 * s},
+                            Ink(65, 66, 56));
+                const Color roof = market ? Ink(115, 70, 55) : Ink(57, 65, 62);
+                canvas.Triangle({p.x - 25 * s, p.y - 43 * s},
+                                {p.x + 2 * s, p.y - 68 * s},
+                                {p.x + 25 * s, p.y - 42 * s},
+                                roof);
+                canvas.Rect(p.x + 6 * s, p.y - 33 * s, 7 * s, 14 * s, Light(Ink(225, 169, 73), 2));
+                if (market)
+                {
+                    canvas.Rect(p.x - 22 * s, p.y - 19 * s, 44 * s, 8 * s, Ink(140, 106, 64));
+                    canvas.Oval({p.x - 9 * s, p.y - 22 * s}, 5 * s, 4 * s, Ink(167, 135, 75));
+                    canvas.Oval({p.x + 7 * s, p.y - 23 * s}, 5 * s, 4 * s, Ink(119, 151, 83));
+                }
+            }
+
+            void DrawCitizen(const CitizenActor& actor, Position position)
+            {
+                if (actor.record >= world.society.citizens.size())
+                    return;
+                const auto& c = world.society.citizens[actor.record];
+                const auto p = Project(position);
+                if (c.health <= 0)
+                {
+                    Grave(p);
+                    return;
+                }
+                const Color colors[] = {Ink(165, 124, 65),
+                                        Ink(94, 137, 91),
+                                        Ink(174, 141, 66),
+                                        Ink(147, 65, 63),
+                                        Ink(109, 105, 165),
+                                        Ink(85, 129, 160)};
+                Person(p, colors[int(c.profession)], false, c.profession == Profession::Keeper);
+                canvas.Rect(p.x - 13 * zoom, p.y - 49 * zoom, 26 * zoom, 3 * zoom, Ink(29, 31, 34));
+                canvas.Rect(p.x - 13 * zoom,
+                            p.y - 49 * zoom,
+                            26 * zoom * c.health / c.maximumHealth,
+                            3 * zoom,
+                            c.crime > 0 ? Ink(218, 97, 81) : Ink(126, 181, 134));
+                if (c.activity == Activity::Raid)
+                    WorldRing(position, .5f, Ink(228, 85, 64, .8f), 2);
+                if (c.goods > 0)
+                    canvas.Rect(
+                        p.x + 7 * zoom, p.y - 17 * zoom, 7 * zoom, 9 * zoom, Ink(158, 122, 67));
             }
 
             void DrawWorld()
@@ -344,19 +436,20 @@ namespace prototype
                                 DrawGround(*scenery, position);
                             return;
                         }
-                        if (dynamic_cast<const Loot*>(&actor) ||
+                        if (dynamic_cast<const LootActor*>(&actor) ||
                             (scenery && (scenery->kind == SceneryKind::Altar ||
                                          scenery->kind == SceneryKind::Camp)))
                         {
                             if (OnScreen(p))
                                 groundEffects.push_back({&actor, position, p.y});
                         }
-                        else if (dynamic_cast<const Projectile*>(&actor))
+                        else if (dynamic_cast<const ProjectileActor*>(&actor))
                         {
                             if (OnScreen(p))
                                 shots.push_back({&actor, position, p.y});
                         }
-                        else if (dynamic_cast<const Enemy*>(&actor) ||
+                        else if (dynamic_cast<const EnemyActor*>(&actor) ||
+                                 dynamic_cast<const CitizenActor*>(&actor) ||
                                  dynamic_cast<const PlayerActor*>(&actor) || scenery)
                         {
                             if (OnScreen(p))
@@ -369,7 +462,7 @@ namespace prototype
                     });
                 for (const auto& item : groundEffects)
                 {
-                    if (auto drop = dynamic_cast<const Loot*>(item.actor))
+                    if (auto drop = dynamic_cast<const LootActor*>(item.actor))
                         DrawDrop(*drop, item.position);
                     else
                         DrawLandmark(static_cast<const SceneryActor&>(*item.actor), item.position);
@@ -380,7 +473,7 @@ namespace prototype
                               world.combat.AttackRange(),
                               Ink(109, 181, 192, .23f));
                 for (const auto& item : objects)
-                    if (auto enemy = dynamic_cast<const Enemy*>(item.actor))
+                    if (auto enemy = dynamic_cast<const EnemyActor*>(item.actor))
                         DrawWarning(*enemy);
                 std::stable_sort(objects.begin(),
                                  objects.end(),
@@ -390,8 +483,10 @@ namespace prototype
                                  });
                 for (const auto& item : objects)
                 {
-                    if (auto enemy = dynamic_cast<const Enemy*>(item.actor))
+                    if (auto enemy = dynamic_cast<const EnemyActor*>(item.actor))
                         DrawEnemy(*enemy, item.position);
+                    else if (auto citizen = dynamic_cast<const CitizenActor*>(item.actor))
+                        DrawCitizen(*citizen, item.position);
                     else if (dynamic_cast<const PlayerActor*>(item.actor))
                     {
                         const bool flash =
@@ -404,7 +499,7 @@ namespace prototype
                         DrawScenery(static_cast<const SceneryActor&>(*item.actor), item.position);
                 }
                 for (const auto& item : shots)
-                    DrawShot(static_cast<const Projectile&>(*item.actor), item.position);
+                    DrawShot(static_cast<const ProjectileActor&>(*item.actor), item.position);
                 DrawScreenLayer(ScreenLayer::Atmosphere);
             }
 
@@ -452,7 +547,7 @@ namespace prototype
                             Ink(159, 103, 100));
             }
 
-            void DrawDrop(const Loot& drop, Position position)
+            void DrawDrop(const LootActor& drop, Position position)
             {
                 const auto p = Project(position);
                 if (!OnScreen(p))
@@ -486,7 +581,7 @@ namespace prototype
                     WorldRing(position, .26f, color);
             }
 
-            void DrawWarning(const Enemy& enemy)
+            void DrawWarning(const EnemyActor& enemy)
             {
                 if (enemy.warning <= 0)
                     return;
@@ -500,7 +595,7 @@ namespace prototype
                     enemy.strike, radius * (std::max)(.05f, progress), Ink(255, 180, 100, .8f), 2);
             }
 
-            void DrawEnemy(const Enemy& enemy, Position position)
+            void DrawEnemy(const EnemyActor& enemy, Position position)
             {
                 const auto p = Project(position);
                 const float size = (enemy.boss ? 2.1f : 1.f) * zoom;
@@ -545,7 +640,7 @@ namespace prototype
             void DrawCombatUI()
             {
                 const auto& fight = world.combat;
-                if (!journal && !world.dialogueOpen)
+                if (!journal && !world.dialogueOpen && !societyPanel)
                 {
                     Panel(30, 157, 360, 230);
                     canvas.Text(48, 169, L"레벨 1 · 재의 벌판", 21, Ink(234, 207, 155), 330, true);
@@ -631,8 +726,7 @@ namespace prototype
                         Panel(450, 235, 470, 54);
                         canvas.Text(467,
                                     241,
-                                    L"잿빛 수확자  " + std::to_wstring(int(enemy.health)) +
-                                        L" / 620",
+                                    L"그라브  " + std::to_wstring(int(enemy.health)) + L" / 620",
                                     18,
                                     Ink(233, 146, 145),
                                     435,
@@ -665,6 +759,31 @@ namespace prototype
 
             void DrawLabels()
             {
+                for (std::size_t i = 0; i < world.society.citizens.size(); ++i)
+                {
+                    const auto& citizen = world.society.citizens[i];
+                    if (Distance(citizen.position, world.Player().WorldPosition()) > 5)
+                        continue;
+                    const auto p = Project(citizen.position);
+                    canvas.Text(p.x - 52,
+                                p.y - 69 * zoom,
+                                world.society.Name(i) + L" · " +
+                                    SettlementWorld::ActivityName(citizen.activity),
+                                12,
+                                citizen.health > 0 ? Ink(201, 205, 174) : Ink(142, 139, 135),
+                                190);
+                }
+                for (int town = 0; town < 2; ++town)
+                {
+                    const auto p = Project(SettlementWorld::Market(town));
+                    if (OnScreen(p))
+                        canvas.Text(p.x - 65,
+                                    p.y - 86 * zoom,
+                                    SettlementWorld::TownName(town),
+                                    14,
+                                    Ink(224, 191, 131),
+                                    210);
+                }
                 world.Scene().VisitVisible(
                     [&](const Actor& actor, const Position& position)
                     {
@@ -675,7 +794,7 @@ namespace prototype
                         if (npc->kind == SceneryKind::Guide)
                             canvas.Text(p.x - 51,
                                         p.y - 65 * zoom,
-                                        L"세라 · 불씨지기",
+                                        L"라우 · 모닥불지기",
                                         14,
                                         Ink(213, 196, 148),
                                         150);
@@ -696,12 +815,136 @@ namespace prototype
                 canvas.Rect(x + 3, y, w - 3, 1, Ink(100, 112, 105, .4f));
             }
 
+            void DrawSocietyUI()
+            {
+                const auto& society = world.society;
+                Panel(30, 157, 360, 470);
+                canvas.Text(48,
+                            168,
+                            L"N 주민 현황 · 생존 " + std::to_wstring(society.Living()) + L" / " +
+                                std::to_wstring(society.citizens.size()),
+                            19,
+                            Ink(224, 207, 160),
+                            325,
+                            true);
+                canvas.Text(48,
+                            203,
+                            L"소지금 " + std::to_wstring(society.playerCoins) + L" · 물품 " +
+                                std::to_wstring(society.playerGoods) +
+                                (society.pk ? L" · PK ON" : L" · PK OFF"),
+                            15,
+                            society.pk ? Ink(231, 134, 107) : Ink(160, 203, 177),
+                            325);
+                canvas.Text(48,
+                            229,
+                            L"수배 " + std::to_wstring(society.playerCrime) + L" · 사건 " +
+                                std::to_wstring(society.history.size()) + L" · PgUp/PgDn",
+                            14,
+                            Ink(175, 184, 178),
+                            325);
+                const std::size_t first = std::size_t(citizenPage) * 12;
+                for (std::size_t i = first; i < (std::min)(first + 12, society.citizens.size());
+                     ++i)
+                {
+                    const auto& c = society.citizens[i];
+                    canvas.Text(48,
+                                263 + float(i - first) * 23,
+                                society.Name(i) + L" · " +
+                                    SettlementWorld::ActivityName(c.activity) + L" · " +
+                                    std::to_wstring(int(c.health)) + L"HP / " +
+                                    std::to_wstring(c.coins) + L"전",
+                                13,
+                                c.health > 0 ? Ink(192, 198, 177) : Ink(132, 118, 111),
+                                325);
+                }
+                const int town = SettlementWorld::TownAt(world.Player().WorldPosition());
+                canvas.Text(48,
+                            555,
+                            town >= 0 ? SettlementWorld::TownName(town) : L"야외 · 사냥터와 교역로",
+                            15,
+                            Ink(225, 190, 133),
+                            325);
+                if (town >= 0)
+                    canvas.Text(48,
+                                584,
+                                L"시장 재고 " + std::to_wstring(society.towns[town].stock) +
+                                    L" · 매입 " + std::to_wstring(society.Price(town)) +
+                                    L" / 판매 " + std::to_wstring(society.Price(town) + 2),
+                                13,
+                                Ink(174, 188, 173),
+                                325);
+                else
+                    canvas.Text(48,
+                                584,
+                                L"초록 깃발: 사냥터 · 붉은 원: 교전 중",
+                                13,
+                                Ink(174, 188, 173),
+                                325);
+                Panel(982, 176, 268, 370);
+                const int nearestCitizenIndex = society.Nearest(world.Player().WorldPosition(), 6);
+                if (nearestCitizenIndex >= 0)
+                {
+                    const auto& c = society.citizens[nearestCitizenIndex];
+                    canvas.Text(999,
+                                190,
+                                society.Name(nearestCitizenIndex) + L" · " +
+                                    SettlementWorld::JobName(c.profession),
+                                17,
+                                Ink(225, 202, 151),
+                                235,
+                                true);
+                    canvas.Text(
+                        999,
+                        235,
+                        L"목표: " + std::wstring(SettlementWorld::AmbitionName(c.ambition)) +
+                            L"\n거점: " + SettlementWorld::TownName(c.home) + L"\n체력 " +
+                            std::to_wstring(int(c.health)) + L" / " +
+                            std::to_wstring(int(c.maximumHealth)) + L"\n자산 " +
+                            std::to_wstring(c.coins) + L" · 물품 " + std::to_wstring(c.goods) +
+                            L"\n깨달음 " + std::to_wstring(int(c.insight)) + L" · 약탈 가중치 " +
+                            std::to_wstring(int(c.weights[1] * 100)) + L"%" + L"\n신뢰 " +
+                            std::to_wstring(int(c.relationship[0])) + L" / 원한 " +
+                            std::to_wstring(int(c.relationship[3])),
+                        14,
+                        Ink(184, 198, 183),
+                        235);
+                }
+                else
+                    canvas.Text(999,
+                                192,
+                                L"주변 6칸 안에 살아 있는 주민이 없습니다.",
+                                16,
+                                Ink(184, 198, 183),
+                                230);
+                canvas.Text(999,
+                            468,
+                            society.ledger == 2   ? L"장부 공개: 완료 · 영속 기록"
+                            : society.ledger == 1 ? L"장부 확보: 공개 여부 확인"
+                                                  : L"방앗간 마을에서 장부를 찾으세요.",
+                            14,
+                            Ink(187, 174, 208),
+                            235);
+                if (!society.history.empty())
+                {
+                    Panel(420, 568, 534, 79);
+                    canvas.Text(438, 578, L"최근 세계 기록", 14, Ink(224, 203, 160), 495);
+                    canvas.Text(438,
+                                606,
+                                society.EventText(society.history.back()),
+                                14,
+                                Ink(182, 196, 181),
+                                495);
+                }
+            }
+
             void DrawUI()
             {
                 DrawCombatUI();
+                if (societyPanel && !journal && !world.dialogueOpen)
+                    DrawSocietyUI();
                 Panel(30, 28, 360, 106);
-                canvas.Text(50, 40, L"남겨진 불씨", 29, Ink(233, 219, 184), 320, true);
-                canvas.Text(51, 83, L"레벨 1 · 파밍과 계승의 시작", 15, Ink(152, 173, 168), 310);
+                canvas.Text(50, 40, L"재의 계보", 29, Ink(233, 219, 184), 320, true);
+                canvas.Text(51, 83, L"에르디아 · 두 마을과 독립된 삶", 15, Ink(152, 173, 168), 310);
                 canvas.Text(51,
                             108,
                             L"2026GSE01  /  하나의 죽음, 하나의 생명",
@@ -770,14 +1013,14 @@ namespace prototype
                 canvas.Text(
                     50,
                     719,
-                    L"WASD 이동  ·  Space 달리기  ·  E 회복  ·  F 대화 / 제단  ·  T 자동 사격  ·  R 사거리",
+                    L"WASD 이동 · Space 달리기 · F 대화 / 게시판 · B 구매 · V 판매 · H 치료/벌금 · P PK · X NPC 공격",
                     15,
                     Ink(164, 187, 183),
                     1150);
                 canvas.Text(
                     50,
                     746,
-                    L"K 죽음 체험  ·  J 삶의 기록  ·  + / - 확대  ·  F5 저장  ·  Esc 대화 닫기 / 저장 후 종료",
+                    L"N 주민 현황/전투 현황 · E 모닥불 회복 · T 자동 사격 · R 사거리 · K 죽음 · J 기록 · F5 저장 · Esc 종료",
                     13,
                     Ink(123, 146, 147),
                     1150);
@@ -837,7 +1080,7 @@ namespace prototype
                     }
                     canvas.Text(50,
                                 507,
-                                L"대화: 로컬 규칙  /  미스터리: 고정 시연",
+                                L"대화: 로컬 사실 / 주민: 목표 기반 행동",
                                 12,
                                 Ink(121, 144, 143),
                                 330);
@@ -850,16 +1093,19 @@ namespace prototype
                     canvas.Text(
                         215,
                         563,
-                        L"1  그래도 희망을 믿어요.       2  잃어버린 것이 슬퍼요.       3  이 운명에 분노해요.",
+                        world.society.speaker >= 0
+                            ? L"1 물품 기부 (1개)      2 알려진 단서 / 방앗간 장부      3 삶의 목표 묻기"
+                            : L"1 희망을 믿어요.       2 잃어버린 것이 슬퍼요.       3 이 운명에 분노해요.",
                         16,
                         Ink(228, 197, 147),
                         850);
-                    canvas.Text(215,
-                                614,
-                                L"F / Esc 닫기  ·  대화 중에는 시간이 흐르지 않습니다",
-                                13,
-                                Ink(134, 158, 159),
-                                840);
+                    canvas.Text(
+                        215,
+                        614,
+                        L"F / Esc 닫기 · 대화 중에도 주민은 활동합니다. 위협이 있으면 대화를 닫고 이동하세요.",
+                        13,
+                        Ink(134, 158, 159),
+                        840);
                 }
                 if (world.deathEffect > 0)
                 {
@@ -889,18 +1135,37 @@ namespace prototype
             void Display()
             {
                 FrameProfiler::Get().BeginFrame();
+                FrameProfiler::Get().SceneState(world.Scene().Size(),
+                                                world.chunks.size(),
+                                                world.combat.enemies.size(),
+                                                world.combat.projectiles.size(),
+                                                world.combat.drops.size(),
+                                                canvas.UnifiedBatching(),
+                                                post.Ready() && post.settings.enabled,
+                                                post.settings.bloom,
+                                                post.settings.edgeBlur);
                 // Flush every batch before changing targets; UI and names stay outside the effects.
                 canvas.Flush();
                 const bool hdr = post.BeginScene();
                 canvas.SetLinearOutput(hdr);
                 canvas.Begin();
-                DrawWorld();
-                canvas.Flush();
+                {
+                    ScopedCpuTime time(CpuStage::World);
+                    DrawWorld();
+                    canvas.Flush();
+                }
                 if (hdr)
+                {
+                    ScopedCpuTime time(CpuStage::Post);
                     post.Composite();
+                }
                 canvas.SetLinearOutput(false);
-                DrawScreenLayer(ScreenLayer::Interface);
-                canvas.Flush();
+                {
+                    ScopedCpuTime time(CpuStage::UI);
+                    DrawScreenLayer(ScreenLayer::Interface);
+                    canvas.Flush();
+                }
+                FrameProfiler::Get().EndRendering();
                 glutSwapBuffers();
                 FrameProfiler::Get().EndFrame();
             }
@@ -910,12 +1175,15 @@ namespace prototype
                 const unsigned now = static_cast<unsigned>(glutGet(GLUT_ELAPSED_TIME));
                 const float dt = std::min(.05f, (now - lastTick) * .001f);
                 lastTick = now;
-                if (visible)
+                {
+                    ScopedCpuTime time(CpuStage::Update);
                     world.Update(dt,
-                                 float(keys['d']) - float(keys['a']),
-                                 float(keys['s']) - float(keys['w']),
-                                 keys[' '],
-                                 keys['e']);
+                                 visible ? float(keys['d']) - float(keys['a']) : 0,
+                                 visible ? float(keys['s']) - float(keys['w']) : 0,
+                                 visible && keys[' '],
+                                 visible && keys['e']);
+                }
+                monitor.Update(world);
                 glutPostRedisplay();
             }
 
@@ -936,6 +1204,24 @@ namespace prototype
                 }
                 if (world.deathEffect > 0)
                     return;
+                if (key == 'n')
+                    societyPanel = !societyPanel;
+                if (key == 'p')
+                {
+                    world.society.pk = !world.society.pk;
+                    world.notice =
+                        world.society.pk
+                            ? L"PK 모드 ON · X로 NPC 공격. 사망과 관계 변화는 되돌아오지 않습니다."
+                            : L"PK 모드 OFF · 자동 사격은 야생 적만 공격합니다.";
+                }
+                if (key == 'x')
+                    world.society.PlayerAttack(world);
+                if (key == 'b')
+                    world.society.PlayerTrade(world, true);
+                if (key == 'v')
+                    world.society.PlayerTrade(world, false);
+                if (key == 'h')
+                    world.society.PlayerRest(world);
                 if (key == 'f')
                     world.Interact();
                 if (key >= '1' && key <= '3')
@@ -956,10 +1242,19 @@ namespace prototype
                     post.settings.exposure = std::max(.2f, post.settings.exposure - .1f);
                 if (key == ']')
                     post.settings.exposure = std::min(3.f, post.settings.exposure + .1f);
+                if (key == '+' || key == '=' || key == '-' || key == '[' || key == ']')
+                    PerformanceLog::Get().Event("view zoom=" + std::to_string(zoom) + " exposure=" +
+                                                std::to_string(post.settings.exposure));
             }
 
             void Special(int key)
             {
+                if (key == GLUT_KEY_PAGE_UP)
+                    citizenPage = (std::max)(0, citizenPage - 1);
+                if (key == GLUT_KEY_PAGE_DOWN)
+                    citizenPage =
+                        (std::min)((std::max)(0, (int(world.society.citizens.size()) - 1) / 12),
+                                   citizenPage + 1);
                 if (key == GLUT_KEY_F5 && world.Save())
                     world.notice = L"삶의 기록을 저장했습니다.";
                 if (key == GLUT_KEY_F6)
@@ -970,6 +1265,14 @@ namespace prototype
                     post.settings.vignette = !post.settings.vignette;
                 if (key == GLUT_KEY_F9)
                     post.settings.edgeBlur = !post.settings.edgeBlur;
+                if (key == GLUT_KEY_F10)
+                    canvas.SetUnifiedBatching(!canvas.UnifiedBatching());
+                if (key >= GLUT_KEY_F6 && key <= GLUT_KEY_F9)
+                    PerformanceLog::Get().Event(
+                        "post_settings enabled=" + std::to_string(post.settings.enabled) +
+                        " bloom=" + std::to_string(post.settings.bloom) +
+                        " vignette=" + std::to_string(post.settings.vignette) +
+                        " edge_blur=" + std::to_string(post.settings.edgeBlur));
             }
 
             void Close()
@@ -977,6 +1280,7 @@ namespace prototype
                 if (!running)
                     return;
                 running = false;
+                monitor.Stop();
                 if (world.SaveEnabled() && !world.Save())
                     MessageBoxW(nullptr,
                                 world.storageError.c_str(),
@@ -984,6 +1288,8 @@ namespace prototype
                                 MB_OK | MB_ICONWARNING);
                 canvas.Shutdown();
                 post.Shutdown();
+                PerformanceLog::Get().Event("normal_shutdown");
+                PerformanceLog::Get().Shutdown();
             }
         };
 
@@ -1006,6 +1312,12 @@ int RunPrototype(int argc, char** argv)
         return RunLevelOneChecks();
     if (argc > 1 && std::string(argv[1]) == "--check-scenegraph")
         return RunSceneGraphChecks();
+    if (argc > 1 && std::string(argv[1]) == "--check-profiler")
+        return RunFrameProfilerChecks();
+    if (argc > 1 && std::string(argv[1]) == "--check-renderer")
+        return RunRendererChecks();
+    if (argc > 1 && std::string(argv[1]) == "--check-settlements")
+        return RunSettlementChecks();
     glutInit(&argc, argv);
     glutInitContextVersion(3, 3);
     glutInitContextProfile(GLUT_CORE_PROFILE);
@@ -1025,9 +1337,25 @@ int RunPrototype(int argc, char** argv)
     {
     }
     Application instance;
+    FrameProfiler::Get().InitializeLogging();
+    PerformanceLog::Get().Event("compiled=" __DATE__ " " __TIME__);
+    const auto gpu = glGetString(GL_RENDERER);
+    const auto vendor = glGetString(GL_VENDOR);
+    const auto version = glGetString(GL_VERSION);
+    PerformanceLog::Get().Event(
+        std::string("gpu=") + (gpu ? reinterpret_cast<const char*>(gpu) : "unknown") +
+        " vendor=" + (vendor ? reinterpret_cast<const char*>(vendor) : "unknown") +
+        " opengl=" + (version ? reinterpret_cast<const char*>(version) : "unknown"));
+#ifdef _DEBUG
+    PerformanceLog::Get().Event("build=Debug timer_ms=16 internal_resolution=1280x800");
+#else
+    PerformanceLog::Get().Event("build=Release timer_ms=16 internal_resolution=1280x800");
+#endif
     app = &instance;
     if (!app->canvas.Initialize())
     {
+        PerformanceLog::Get().Event("startup_failed canvas_initialization");
+        PerformanceLog::Get().Shutdown();
         app->canvas.Shutdown();
         app = nullptr;
         glutDestroyWindow(window);
@@ -1038,6 +1366,8 @@ int RunPrototype(int argc, char** argv)
     app->canvas.Text(0, 0, L"한글 출력 확인", 16, Ink(255, 255, 255));
     if (app->canvas.TextFailed())
     {
+        PerformanceLog::Get().Event("startup_failed korean_text");
+        PerformanceLog::Get().Shutdown();
         MessageBoxW(nullptr,
                     L"한국어 글꼴 텍스처를 만들 수 없습니다. Windows 글꼴 환경을 확인하세요.",
                     L"2026GSE01",
@@ -1051,6 +1381,7 @@ int RunPrototype(int argc, char** argv)
     app->post.Initialize(); // Failure falls back to the original path, shown in the HUD.
     app->world.InitializeStorage();
     app->world.Load();
+    PerformanceLog::Get().Event("world_seed=" + std::to_string(app->world.combat.seed));
     app->world.Stream();
     if (!app->world.CanOccupy(app->world.Player().WorldPosition()))
     {
@@ -1059,6 +1390,8 @@ int RunPrototype(int argc, char** argv)
         app->world.notice = L"저장 위치가 장애물과 겹쳐 시작 모닥불로 이동했습니다.";
     }
     app->lastTick = static_cast<unsigned>(glutGet(GLUT_ELAPSED_TIME));
+    if (app->monitor.Start())
+        app->monitor.Update(app->world);
     glutIgnoreKeyRepeat(1);
     glutDisplayFunc(
         []

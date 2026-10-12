@@ -1,6 +1,7 @@
 #pragma once
 
 #include "MeshCache.h"
+#include "FrameProfiler.h"
 #include <map>
 #include <string>
 #include <tuple>
@@ -31,7 +32,14 @@ namespace prototype
         void Shutdown();
         void Resize(int width, int height);
         void Begin();
-        void Flush();
+        void Flush(FlushReason reason = FlushReason::Explicit);
+        void SetUnifiedBatching(bool enabled);
+
+        bool UnifiedBatching() const
+        {
+            return unifiedBatching;
+        }
+
         void SetLinearOutput(bool enabled);
         void Triangle(Vec2 a, Vec2 b, Vec2 c, Color color);
         void Quad(Vec2 a, Vec2 b, Vec2 c, Vec2 d, Color color);
@@ -58,6 +66,7 @@ namespace prototype
             Vec2 corners[4];
             Color color;
             float stroke = 0;
+            float shape = 0;
         };
 
         struct Batch
@@ -83,6 +92,11 @@ namespace prototype
         std::size_t instanceCapacity = 0;
         bool textFailed = false;
         bool linearOutput = false;
+        bool unifiedBatching = true;
+        bool hasPreviousCommand = false;
+        PrimitiveMesh previousMesh = PrimitiveMesh::Triangle;
+        GLuint previousTexture = 0;
+        GLint unifiedLocation = -1;
         GLint linearLocation = -1;
         void Queue(PrimitiveMesh mesh, const Instance& instance, GLuint texture);
         void BindInstanceLayout(std::size_t first);

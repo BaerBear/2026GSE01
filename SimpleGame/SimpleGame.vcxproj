@@ -156,20 +156,38 @@
     <Text Include="..\Docs\레벨1_파밍_구현안내.txt" />
     <Text Include="..\Docs\렌더링_메시캐시_셰이더.txt" />
     <Text Include="..\Docs\Actor_SceneGraph_구조.txt" />
+    <Text Include="..\Docs\성능_콘솔로그.txt" />
+    <Text Include="..\Docs\성능분석_2026-09-22_배치와메시캐시.txt" />
+    <Text Include="..\Docs\기획 내용.md" />
+    <Text Include="..\Docs\오픈월드_생활시뮬레이션_프로토타입.md" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Renderer.h" />
     <ClInclude Include="Prototype.h" />
     <ClInclude Include="PrototypeWorld.h" />
+    <ClInclude Include="CitizenActor.h" />
+    <ClInclude Include="SettlementWorld.h" />
     <ClInclude Include="WorldPosition.h" />
     <ClInclude Include="LevelOne.h" />
     <ClInclude Include="Actor.h" />
     <ClInclude Include="SceneGraph.h" />
     <ClInclude Include="WorldActors.h" />
     <ClInclude Include="GameplayActors.h" />
+    <ClInclude Include="ActorUpdateContext.h" />
+    <ClInclude Include="EnemyActor.h" />
+    <ClInclude Include="ProjectileActor.h" />
+    <ClInclude Include="LootActor.h" />
+    <ClInclude Include="PlayerActor.h" />
+    <ClInclude Include="EchoActor.h" />
     <ClInclude Include="SceneCanvas.h" />
     <ClInclude Include="FrameProfiler.h" />
     <ClInclude Include="MeshCache.h" />
+    <ClInclude Include="RuntimeFiles.h" />
+    <ClInclude Include="MeshAsset.h" />
+    <ClInclude Include="BatchPolicy.h" />
+    <ClInclude Include="PerformanceLog.h" />
+    <ClInclude Include="WorldMonitor.h" />
+    <ClInclude Include="WorldSnapshot.h" />
     <ClInclude Include="ShaderLoader.h" />
     <ClInclude Include="PostProcessor.h" />
     <ClInclude Include="stdafx.h" />
@@ -182,6 +200,26 @@
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <ClCompile Include="PrototypeWorld.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="CitizenActor.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="SettlementWorld.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="SettlementInteraction.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="SettlementPersistence.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="SettlementChecks.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
@@ -202,6 +240,26 @@
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <ClCompile Include="WorldScene.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="EnemyActor.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="ProjectileActor.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="LootActor.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="PlayerActor.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="EchoActor.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
@@ -233,7 +291,35 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
+    <ClCompile Include="FrameProfilerChecks.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
     <ClCompile Include="MeshCache.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="RuntimeFiles.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="MeshAsset.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="PerformanceLog.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="RendererChecks.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="WorldMonitor.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="WorldSnapshot.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
@@ -261,6 +347,11 @@
     <None Include="Shaders\Fullscreen.vs" />
     <None Include="Shaders\BloomFilter.fs" />
     <None Include="Shaders\PostComposite.fs" />
+    <None Include="Monitor\index.html" />
+    <None Include="Monitor\monitor.js" />
+    <None Include="Monitor\monitor.css" />
+    <None Include="Monitor\Check-Monitor.ps1" />
+    <None Include="..\Docs\모니터링_시스템.md" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ItemGroup>
@@ -271,6 +362,15 @@
   <Target Name="CopyPrototypeShaders" AfterTargets="Build">
     <MakeDir Directories="$(TargetDir)Shaders" />
     <Copy SourceFiles="@(PrototypeShader)" DestinationFolder="$(TargetDir)Shaders" SkipUnchangedFiles="true" />
+  </Target>
+  <ItemGroup>
+    <MonitorAsset Include="$(ProjectDir)Monitor\index.html;$(ProjectDir)Monitor\monitor.js;$(ProjectDir)Monitor\monitor.css" />
+    <UpToDateCheckInput Include="@(MonitorAsset)" />
+    <UpToDateCheckOutput Include="@(MonitorAsset->'$(TargetDir)Monitor\%(Filename)%(Extension)')" />
+  </ItemGroup>
+  <Target Name="CopyMonitorAssets" AfterTargets="Build">
+    <MakeDir Directories="$(TargetDir)Monitor" />
+    <Copy SourceFiles="@(MonitorAsset)" DestinationFolder="$(TargetDir)Monitor" SkipUnchangedFiles="true" />
   </Target>
   <Target Name="CopyPrototypeRuntime" AfterTargets="Build">
     <ItemGroup>

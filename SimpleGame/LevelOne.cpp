@@ -99,7 +99,7 @@ namespace prototype
     std::wstring LevelOne::Objective() const
     {
         if (bossActive)
-            return L"보스: 잿빛 수확자 · 붉은 예고 원 밖으로 이동하세요";
+            return L"재 먹는 사냥개 그라브 · 붉은 예고 원을 피하세요";
         if (bossDefeated)
             return L"레벨 1 완료 · F로 제단 재도전 / 파밍은 계속할 수 있습니다";
         if (kills >= 12)
@@ -127,17 +127,18 @@ namespace prototype
             Position p = At(X(world.Player().WorldPosition()) + std::cos(angle) * distance,
                             Y(world.Player().WorldPosition()) + std::sin(angle) * distance);
             p = At(std::floor(X(p)) + .5f, std::floor(Y(p)) + .5f);
-            if (!InRegion(p) || !world.CanOccupy(p) || Distance(p, Camp()) < 5.2f)
+            if (!InRegion(p) || !world.CanOccupy(p) || Distance(p, Camp()) < 5.2f ||
+                SettlementWorld::TownAt(p) >= 0)
                 continue;
             bool occupied = false;
             for (const auto& enemy : enemies)
                 occupied = occupied || Distance(p, enemy.WorldPosition()) < 1;
             if (occupied)
                 continue;
-            Enemy enemy;
+            EnemyActor enemy;
             enemy.SetWorldPosition(p);
             enemy.strike = p;
-            enemies.push_back(enemy);
+            Scene().Create<EnemyActor>(0, enemy);
             return;
         }
     }
@@ -154,14 +155,14 @@ namespace prototype
                 return;
             }
         }
-        Loot drop;
+        LootActor drop;
         drop.position = position;
         drop.kind = kind;
         drop.value = value;
-        drops.push_back(drop);
+        Scene().Create<LootActor>(0, drop);
     }
 
-    void LevelOne::Defeat(PrototypeWorld& world, const Enemy& enemy)
+    void LevelOne::Defeat(PrototypeWorld& world, const EnemyActor& enemy)
     {
         if (enemy.boss)
         {
@@ -170,11 +171,12 @@ namespace prototype
             AddDrop(enemy.WorldPosition(), DropKind::Soul, 100);
             AddDrop(enemy.WorldPosition(), DropKind::Weapon, 2);
             AddDrop(enemy.WorldPosition(), DropKind::Healing, 100);
-            world.notice = L"잿빛 수확자 처치! 레벨 1 완료 · 보상은 가까이 가면 자동 습득됩니다.";
+            world.notice = L"그라브 처치! 모닥불 마을을 위협하던 사냥개가 쓰러졌습니다.";
         }
         else
         {
             kills = (std::min)(1000000, kills + 1);
+            world.society.playerGoods = (std::min)(999, world.society.playerGoods + 1);
             GainExperience(world, 3);
             AddDrop(enemy.WorldPosition(), DropKind::Soul, 8);
             if (kills % 4 == 0)
@@ -193,8 +195,6 @@ namespace prototype
     {
         if (!Scene().Enabled(world.Player().Id()))
             return;
-        invulnerable = (std::max)(0.f, invulnerable - dt);
-        magnetTime = (std::max)(0.f, magnetTime - dt);
         if (!InRegion(world.Player().WorldPosition()))
         {
             projectiles.clear();
@@ -206,19 +206,14 @@ namespace prototype
             Spawn(world);
             spawnTimer = bossActive ? 5.f : 2.5f;
         }
-        UpdateEnemies(world, dt);
-        if (world.Player().health <= 0)
-        {
-            world.Die();
+    }
+
+    void LevelOne::SaveChanges(PrototypeWorld& world)
+    {
+        if (!dirty)
             return;
-        }
-        UpdateShots(world, dt);
-        UpdateDrops(world, dt);
-        if (dirty)
-        {
-            dirty = false;
-            world.Save();
-        }
+        dirty = false;
+        world.Save();
     }
 
     bool LevelOne::Interact(PrototypeWorld& world)
@@ -232,15 +227,15 @@ namespace prototype
                 L"적 12마리를 처치해 제단을 깨우세요. 현재 " + std::to_wstring(kills) + L"마리";
         else
         {
-            Enemy boss;
+            EnemyActor boss;
             boss.position = Altar();
             boss.strike = boss.position;
             boss.boss = true;
             boss.health = boss.maximumHealth = 620;
             boss.cooldown = 2;
-            enemies.push_back(boss);
+            Scene().Create<EnemyActor>(0, boss);
             bossActive = true;
-            world.notice = L"잿빛 수확자 등장! 공격 예고 원을 벗어나며 자동 사격하세요.";
+            world.notice = L"재 먹는 사냥개 그라브 등장! 붉은 공격 예고를 피하세요.";
             world.Save();
         }
         return true;
@@ -255,7 +250,9 @@ namespace prototype
         // Permanent growth and uncollected rewards survive; encounters restart fairly.
         for (auto& enemy : enemies)
         {
-            enemy.health = enemy.maximumHealth;
+            // Boss wounds persist across lives, as required by the story specification.
+            if (!enemy.boss)
+                enemy.health = enemy.maximumHealth;
             enemy.warning = 0;
             enemy.cooldown = 2;
             if (enemy.boss)

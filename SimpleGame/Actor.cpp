@@ -42,7 +42,12 @@ namespace prototype
             position = value;
     }
 
-    void Actor::Update(float)
+    UpdatePhase Actor::Phase() const
+    {
+        return UpdatePhase::Scene;
+    }
+
+    void Actor::Update(const ActorUpdateContext&)
     {
     }
 }

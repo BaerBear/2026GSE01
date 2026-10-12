@@ -16,6 +16,12 @@ namespace prototype
     {
     public:
         using Index = std::map<ActorId, Actor*>;
+
+        std::size_t Size() const
+        {
+            return actors.size();
+        }
+
         SceneGraph() = default;
         SceneGraph(const SceneGraph&) = delete;
         SceneGraph& operator=(const SceneGraph&) = delete;
@@ -49,7 +55,7 @@ namespace prototype
         bool Visible(ActorId id) const;
         void Destroy(ActorId id);
         void FlushDestroyed();
-        void Update(float dt);
+        void Update(const ActorUpdateContext& context);
         // Rendering traversal is read-only; perform structural edits during Update instead.
         void VisitVisible(const std::function<void(const Actor&, const Position&)>& visitor) const;
         const Index& OfType(std::type_index type) const;
@@ -133,11 +139,6 @@ namespace prototype
             while (index--)
                 ++it;
             return *it;
-        }
-
-        T& push_back(const T& value)
-        {
-            return graph->Create<T>(0, value);
         }
 
         template <class Predicate> void RemoveIf(Predicate predicate)

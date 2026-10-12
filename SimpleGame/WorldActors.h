@@ -1,19 +1,10 @@
 #pragma once
 
 #include "Actor.h"
+#include "PlayerActor.h"
 
 namespace prototype
 {
-    class PlayerActor : public Actor
-    {
-    public:
-        PlayerActor()
-        {
-            position = Position();
-        }
-
-        float health = 100;
-    };
 
     enum class SceneryKind
     {
@@ -26,7 +17,11 @@ namespace prototype
         Guide,
         Echo,
         Altar,
-        Camp
+        Camp,
+        House,
+        Market,
+        Shrine,
+        HuntingGround
     };
 
     class SceneryActor : public Actor
