@@ -9,6 +9,13 @@ namespace prototype
     constexpr int RegionChunkRadius = 2;
     constexpr int RegionGridSize = (RegionChunkRadius * 2 + 1) * ChunkSize;
     constexpr int RegionGridOrigin = -RegionChunkRadius * ChunkSize;
+    constexpr float PlayerWalkSpeed = 2.1f;
+    constexpr float PlayerRunSpeed = 3.8f;
+    constexpr int TownSize = 80;
+    constexpr int TownTravelGap = 42; // 20 seconds at PlayerWalkSpeed, edge to edge.
+    constexpr int TownPitch = TownSize + TownTravelGap;
+    constexpr int SocietyGridOrigin = -160;
+    constexpr int SocietyGridSize = 336;
     constexpr int RoadLower = ChunkSize / 2 - 1;
     constexpr int RoadUpper = ChunkSize / 2;
     constexpr float TownCenter = RoadUpper + .5f;

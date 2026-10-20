@@ -1,0 +1,68 @@
+{
+  "creatures": [
+    {
+      "species": "AshHound",
+      "removed_vertices": 296,
+      "vertices": 1086,
+      "triangles": 1988,
+      "continuous_leg_rings": 17,
+      "radial_segments": 8
+    },
+    {
+      "species": "Wolf",
+      "removed_vertices": 296,
+      "vertices": 1062,
+      "triangles": 1956,
+      "continuous_leg_rings": 17,
+      "radial_segments": 8
+    },
+    {
+      "species": "Boar",
+      "removed_vertices": 296,
+      "vertices": 1172,
+      "triangles": 2200,
+      "continuous_leg_rings": 17,
+      "radial_segments": 8
+    },
+    {
+      "species": "Bear",
+      "removed_vertices": 296,
+      "vertices": 1188,
+      "triangles": 2232,
+      "continuous_leg_rings": 17,
+      "radial_segments": 8
+    },
+    {
+      "species": "Deer",
+      "removed_vertices": 296,
+      "vertices": 1214,
+      "triangles": 2280,
+      "continuous_leg_rings": 17,
+      "radial_segments": 8
+    },
+    {
+      "species": "Goat",
+      "removed_vertices": 296,
+      "vertices": 1184,
+      "triangles": 2232,
+      "continuous_leg_rings": 17,
+      "radial_segments": 8
+    },
+    {
+      "species": "Hare",
+      "removed_vertices": 296,
+      "vertices": 1110,
+      "triangles": 2120,
+      "continuous_leg_rings": 17,
+      "radial_segments": 8
+    }
+  ],
+  "robe": {
+    "boot_vertices": 64,
+    "vertices": 352,
+    "triangles": 696,
+    "hem_open": true,
+    "hidden_trousers_removed": true,
+    "bone_names_unchanged": true
+  }
+}

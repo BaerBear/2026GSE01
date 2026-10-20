@@ -16,10 +16,12 @@ namespace prototype
             out << p.cx << ' ' << p.cy << ' ' << p.x << ' ' << p.y << ' ';
         }
 
-        bool ReadPoint(std::istream& in, Position& p, int storedChunkSize)
+        bool ReadPoint(std::istream& in, Position& p, int storedChunkSize, bool large)
         {
-            if (!(in >> p.cx >> p.cy >> p.x >> p.y) || p.cx < -2 || p.cx > 2 || p.cy < -2 ||
-                p.cy > 2 || !std::isfinite(p.x) || !std::isfinite(p.y) || p.x < 0 ||
+            const int low = large ? SocietyGridOrigin / ChunkSize : -2;
+            const int high = large ? (SocietyGridOrigin + SocietyGridSize) / ChunkSize - 1 : 2;
+            if (!(in >> p.cx >> p.cy >> p.x >> p.y) || p.cx < low || p.cx > high || p.cy < low ||
+                p.cy > high || !std::isfinite(p.x) || !std::isfinite(p.y) || p.x < 0 ||
                 p.x >= storedChunkSize || p.y < 0 || p.y >= storedChunkSize)
                 return false;
             p.x *= float(ChunkSize) / storedChunkSize;
@@ -35,7 +37,7 @@ namespace prototype
 
     void LevelOne::Write(std::ostream& out) const
     {
-        out << "LEVEL_ONE_2\n"
+        out << "LEVEL_ONE_3\n"
             << seed << ' ' << sequence << ' ' << level << ' ' << experience << ' ' << weapon << ' '
             << kills << ' ' << collected << ' ' << bossDefeated << ' ' << bossActive << ' '
             << autoAttack << ' ' << shotCooldown << ' ' << invulnerable << ' ' << magnetTime
@@ -59,7 +61,8 @@ namespace prototype
     bool LevelOne::Read(std::istream& in)
     {
         std::string tag;
-        if (!(in >> tag) || (tag != "LEVEL_ONE_1" && tag != "LEVEL_ONE_2") ||
+        if (!(in >> tag) ||
+            (tag != "LEVEL_ONE_1" && tag != "LEVEL_ONE_2" && tag != "LEVEL_ONE_3") ||
             !(in >> seed >> sequence >> level >> experience >> weapon >> kills >> collected >>
               bossDefeated >> bossActive >> autoAttack >> shotCooldown >> invulnerable >>
               magnetTime))
@@ -78,8 +81,8 @@ namespace prototype
         for (std::size_t i = 0; i < count; ++i)
         {
             EnemyActor enemy;
-            if (!ReadPoint(in, enemy.position, storedChunkSize) ||
-                !ReadPoint(in, enemy.strike, storedChunkSize) ||
+            if (!ReadPoint(in, enemy.position, storedChunkSize, tag == "LEVEL_ONE_3") ||
+                !ReadPoint(in, enemy.strike, storedChunkSize, tag == "LEVEL_ONE_3") ||
                 !(in >> enemy.boss >> enemy.health >> enemy.maximumHealth >> enemy.cooldown >>
                   enemy.warning) ||
                 !Bounded(enemy.health, enemy.boss ? 620.f : 32.f) || enemy.health <= 0 ||
@@ -87,6 +90,14 @@ namespace prototype
                 !Bounded(enemy.warning, 1.1f))
                 return false;
             bosses += enemy.boss ? 1 : 0;
+            if (tag != "LEVEL_ONE_3" && SettlementWorld::TownAt(enemy.position) >= 0)
+            {
+                enemy.position = Altar();
+                enemy.position.y += enemy.boss ? 0 : 4 + float(i % 3);
+                enemy.position.Normalize();
+                enemy.strike = enemy.position;
+                enemy.warning = 0;
+            }
             Scene().Create<EnemyActor>(0, enemy);
         }
         if (bosses != (bossActive ? 1 : 0) || ((bossActive || bossDefeated) && kills < 12))
@@ -98,8 +109,9 @@ namespace prototype
         {
             LootActor drop;
             int kind = 0;
-            if (!ReadPoint(in, drop.position, storedChunkSize) || !(in >> kind >> drop.value) ||
-                kind < 0 || kind > 3 || drop.value <= 0 || drop.value > 1000000)
+            if (!ReadPoint(in, drop.position, storedChunkSize, tag == "LEVEL_ONE_3") ||
+                !(in >> kind >> drop.value) || kind < 0 || kind > 3 || drop.value <= 0 ||
+                drop.value > 1000000)
                 return false;
             drop.kind = static_cast<DropKind>(kind);
             Scene().Create<LootActor>(0, drop);

@@ -43,6 +43,8 @@ namespace prototype
         float tone = 1.f;
         SurfaceStyle surface = SurfaceStyle::Wilderness;
         bool boundary = false;
+        int town = -1;
+        bool road = false;
     };
 
     struct Chunk
@@ -66,7 +68,7 @@ namespace prototype
 
     class PrototypeWorld
     {
-      public:
+    public:
         using ChunkKey = std::pair<std::int64_t, std::int64_t>;
         LevelOne combat;
         SettlementWorld society;
@@ -135,9 +137,10 @@ namespace prototype
             return saveEnabled;
         }
 
-      private:
+    private:
         std::map<ChunkKey, ActorId> chunkActors;
         std::map<std::size_t, ActorId> echoActors;
+        std::map<std::size_t, ActorId> homeActors;
         ActorId guideActor = 0;
         std::map<ChunkKey, std::array<bool, ChunkSize * ChunkSize>> collision;
         std::wstring savePath;

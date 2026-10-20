@@ -53,13 +53,14 @@ namespace prototype
 
     Position LevelOne::Altar()
     {
-        return Place(1, 0, TownCenter, TownCenter);
+        auto p = Place(0, 0, TownCenter + TownSize * .5f + 8, TownCenter);
+        p.Normalize();
+        return p;
     }
 
     bool LevelOne::InRegion(const Position& p)
     {
-        return p.cx >= -RegionChunkRadius && p.cx <= RegionChunkRadius &&
-               p.cy >= -RegionChunkRadius && p.cy <= RegionChunkRadius;
+        return SettlementWorld::InSociety(p);
     }
 
     bool LevelOne::Reserved(const Position& p)
@@ -107,7 +108,7 @@ namespace prototype
         if (kills >= 12)
             return L"보스 해금! 모닥불 오른쪽 제단에 접근해 F로 소환하세요";
         if (collected == 0)
-            return L"첫 파밍 · 캠프 밖 적에게 접근 → 자동 사격 → 드랍 가까이 이동";
+            return L"첫 파밍 · 마을 경계 밖에서 적 탐색 → 자동 사격 → 드랍 습득";
         return L"파밍 훈련 · 적 처치 " + std::to_wstring(kills) + L" / 12 → 보스 제단 해금";
     }
 
@@ -120,14 +121,54 @@ namespace prototype
 
     void LevelOne::Spawn(const PrototypeWorld& world)
     {
-        if (enemies.size() >= 10 || !InRegion(world.Player().WorldPosition()))
+        const auto player = world.Player().WorldPosition();
+        if (!InRegion(player))
             return;
+        Position anchor = player;
+        const int town = SettlementWorld::TownAt(player);
+        if (town >= 0)
+        {
+            // Large safe villages cannot fit the old player-centered spawn ring.
+            // Populate the closest outskirts, without putting enemies inside homes/streets.
+            const auto origin = SettlementWorld::Origin(town);
+            const float left = X(origin), top = Y(origin);
+            const std::array<Position, 4> exits = {At(left - 2, Y(player)),
+                                                   At(left + TownSize + 2, Y(player)),
+                                                   At(X(player), top - 2),
+                                                   At(X(player), top + TownSize + 2)};
+            float nearest = 1e9f;
+            for (const auto& exit : exits)
+            {
+                const float distance = Distance(player, exit);
+                if (InRegion(exit) && distance < nearest)
+                {
+                    anchor = exit;
+                    nearest = distance;
+                }
+            }
+        }
+
+        int regularCount = 0;
+        EnemyActor* dormant = nullptr;
+        for (auto& enemy : enemies)
+        {
+            if (enemy.boss)
+                continue;
+            ++regularCount;
+            // Reuse only distant, inactive regular encounters. Boss progress is never moved.
+            if (!dormant && Distance(enemy.WorldPosition(), player) > ChunkSize * 2 &&
+                Distance(enemy.WorldPosition(), anchor) > ChunkSize * 2)
+                dormant = &enemy;
+        }
+        if (regularCount >= 10 && !dormant)
+            return;
+
         for (int attempt = 0; attempt < 64; ++attempt)
         {
             const float angle = float(Random() % 6283) * .001f;
             const float distance = 6.5f + float(Random() % 300) * .01f;
-            Position p = At(X(world.Player().WorldPosition()) + std::cos(angle) * distance,
-                            Y(world.Player().WorldPosition()) + std::sin(angle) * distance);
+            Position p =
+                At(X(anchor) + std::cos(angle) * distance, Y(anchor) + std::sin(angle) * distance);
             p = At(std::floor(X(p)) + .5f, std::floor(Y(p)) + .5f);
             if (!InRegion(p) || !world.CanOccupy(p) || Distance(p, Camp()) < 5.2f ||
                 SettlementWorld::TownAt(p) >= 0)
@@ -137,10 +178,18 @@ namespace prototype
                 occupied = occupied || Distance(p, enemy.WorldPosition()) < 1;
             if (occupied)
                 continue;
-            EnemyActor enemy;
+            const bool reused = regularCount >= 10;
+            auto& enemy = reused ? *dormant : Scene().Create<EnemyActor>(0);
             enemy.SetWorldPosition(p);
             enemy.strike = p;
-            Scene().Create<EnemyActor>(0, enemy);
+            enemy.warning = 0;
+            enemy.cooldown = 2;
+            enemy.flash = 0;
+            PerformanceLog::Get().Event(
+                std::string(reused ? "enemy_relocated" : "enemy_spawned") +
+                " id=" + std::to_string(enemy.Id()) + " x=" + std::to_string(X(p)) +
+                " y=" + std::to_string(Y(p)) + " player_town=" + std::to_string(town) +
+                " regular_count=" + std::to_string(reused ? regularCount : regularCount + 1));
             return;
         }
     }

@@ -1,0 +1,2553 @@
+{
+  "asset_pack": "Erdia_LowPoly_v1",
+  "assets": [
+    {
+      "mesh": "SM_ER_NPC_Head_Male_01",
+      "label_ko": "남성 머리",
+      "category": "NPC_head",
+      "slot": "head",
+      "index": 1,
+      "triangles": 432,
+      "vertices": 240,
+      "file": "Exports/NPC/SM_ER_NPC_Head_Male_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "gender": "male",
+      "head_height_m": 0.6,
+      "bounds_min": [
+        -0.33821,
+        -0.296,
+        1.09
+      ],
+      "bounds_max": [
+        0.34016,
+        0.235,
+        1.8
+      ],
+      "dimensions_m": [
+        0.67837,
+        0.531,
+        0.71
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Head_Female_01",
+      "label_ko": "여성 머리",
+      "category": "NPC_head",
+      "slot": "head",
+      "index": 2,
+      "triangles": 432,
+      "vertices": 240,
+      "file": "Exports/NPC/SM_ER_NPC_Head_Female_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "gender": "female",
+      "head_height_m": 0.6,
+      "bounds_min": [
+        -0.32321,
+        -0.296,
+        1.09
+      ],
+      "bounds_max": [
+        0.32516,
+        0.235,
+        1.8
+      ],
+      "dimensions_m": [
+        0.64837,
+        0.531,
+        0.71
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Hair_Short_01",
+      "label_ko": "짧은 머리",
+      "category": "NPC_hair",
+      "slot": "hair",
+      "index": 1,
+      "triangles": 116,
+      "vertices": 66,
+      "file": "Exports/NPC/SM_ER_NPC_Hair_Short_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        -0.299,
+        -0.264,
+        1.42
+      ],
+      "bounds_max": [
+        0.299,
+        0.248,
+        1.82
+      ],
+      "dimensions_m": [
+        0.598,
+        0.512,
+        0.4
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Hair_Long_01",
+      "label_ko": "긴 머리",
+      "category": "NPC_hair",
+      "slot": "hair",
+      "index": 2,
+      "triangles": 372,
+      "vertices": 200,
+      "file": "Exports/NPC/SM_ER_NPC_Hair_Long_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        -0.40604,
+        -0.257,
+        0.66
+      ],
+      "bounds_max": [
+        0.40604,
+        0.34,
+        1.82
+      ],
+      "dimensions_m": [
+        0.81208,
+        0.597,
+        1.16
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Hair_Tied_01",
+      "label_ko": "묶은 머리",
+      "category": "NPC_hair",
+      "slot": "hair",
+      "index": 3,
+      "triangles": 180,
+      "vertices": 94,
+      "file": "Exports/NPC/SM_ER_NPC_Hair_Tied_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        -0.299,
+        -0.248,
+        1.15654
+      ],
+      "bounds_max": [
+        0.299,
+        0.39782,
+        1.82
+      ],
+      "dimensions_m": [
+        0.598,
+        0.64582,
+        0.66346
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Hair_Cropped_01",
+      "label_ko": "삭발에 가까운 머리",
+      "category": "NPC_hair",
+      "slot": "hair",
+      "index": 4,
+      "triangles": 92,
+      "vertices": 48,
+      "file": "Exports/NPC/SM_ER_NPC_Hair_Cropped_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        -0.299,
+        -0.248,
+        1.51
+      ],
+      "bounds_max": [
+        0.299,
+        0.248,
+        1.82
+      ],
+      "dimensions_m": [
+        0.598,
+        0.496,
+        0.31
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Tunic_M_01",
+      "label_ko": "기운 평상복 남성",
+      "category": "NPC_upper",
+      "slot": "upper",
+      "index": 1,
+      "triangles": 428,
+      "vertices": 246,
+      "file": "Exports/NPC/SM_ER_NPC_Upper_Tunic_M_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "fit_head": [
+        1
+      ],
+      "bounds_min": [
+        -0.52067,
+        -0.1815,
+        0.6
+      ],
+      "bounds_max": [
+        0.52348,
+        0.163,
+        1.175
+      ],
+      "dimensions_m": [
+        1.04415,
+        0.3445,
+        0.575
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Tunic_F_01",
+      "label_ko": "기운 평상복 여성",
+      "category": "NPC_upper",
+      "slot": "upper",
+      "index": 2,
+      "triangles": 428,
+      "vertices": 246,
+      "file": "Exports/NPC/SM_ER_NPC_Upper_Tunic_F_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "fit_head": [
+        2
+      ],
+      "bounds_min": [
+        -0.52067,
+        -0.1815,
+        0.6
+      ],
+      "bounds_max": [
+        0.52348,
+        0.163,
+        1.175
+      ],
+      "dimensions_m": [
+        1.04415,
+        0.3445,
+        0.575
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Padded_M_01",
+      "label_ko": "누비옷 남성",
+      "category": "NPC_upper",
+      "slot": "upper",
+      "index": 3,
+      "triangles": 456,
+      "vertices": 262,
+      "file": "Exports/NPC/SM_ER_NPC_Upper_Padded_M_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "fit_head": [
+        1
+      ],
+      "bounds_min": [
+        -0.52067,
+        -0.1815,
+        0.6
+      ],
+      "bounds_max": [
+        0.52348,
+        0.163,
+        1.177
+      ],
+      "dimensions_m": [
+        1.04415,
+        0.3445,
+        0.577
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Padded_F_01",
+      "label_ko": "누비옷 여성",
+      "category": "NPC_upper",
+      "slot": "upper",
+      "index": 4,
+      "triangles": 456,
+      "vertices": 262,
+      "file": "Exports/NPC/SM_ER_NPC_Upper_Padded_F_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "fit_head": [
+        2
+      ],
+      "bounds_min": [
+        -0.52067,
+        -0.1815,
+        0.6
+      ],
+      "bounds_max": [
+        0.52348,
+        0.163,
+        1.177
+      ],
+      "dimensions_m": [
+        1.04415,
+        0.3445,
+        0.577
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Plate_M_01",
+      "label_ko": "장부국 철갑 남성",
+      "category": "NPC_upper",
+      "slot": "upper",
+      "index": 5,
+      "triangles": 568,
+      "vertices": 320,
+      "file": "Exports/NPC/SM_ER_NPC_Upper_Plate_M_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "fit_head": [
+        1
+      ],
+      "bounds_min": [
+        -0.52067,
+        -0.243,
+        0.6
+      ],
+      "bounds_max": [
+        0.52348,
+        0.163,
+        1.177
+      ],
+      "dimensions_m": [
+        1.04415,
+        0.406,
+        0.577
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Plate_F_01",
+      "label_ko": "장부국 철갑 여성",
+      "category": "NPC_upper",
+      "slot": "upper",
+      "index": 6,
+      "triangles": 568,
+      "vertices": 320,
+      "file": "Exports/NPC/SM_ER_NPC_Upper_Plate_F_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "fit_head": [
+        2
+      ],
+      "bounds_min": [
+        -0.52067,
+        -0.243,
+        0.6
+      ],
+      "bounds_max": [
+        0.52348,
+        0.163,
+        1.177
+      ],
+      "dimensions_m": [
+        1.04415,
+        0.406,
+        0.577
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Archer_M_01",
+      "label_ko": "궁수 가죽옷 남성",
+      "category": "NPC_upper",
+      "slot": "upper",
+      "index": 7,
+      "triangles": 464,
+      "vertices": 262,
+      "file": "Exports/NPC/SM_ER_NPC_Upper_Archer_M_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "fit_head": [
+        1
+      ],
+      "bounds_min": [
+        -0.52067,
+        -0.198,
+        0.6
+      ],
+      "bounds_max": [
+        0.52348,
+        0.163,
+        1.175
+      ],
+      "dimensions_m": [
+        1.04415,
+        0.361,
+        0.575
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Archer_F_01",
+      "label_ko": "궁수 가죽옷 여성",
+      "category": "NPC_upper",
+      "slot": "upper",
+      "index": 8,
+      "triangles": 464,
+      "vertices": 262,
+      "file": "Exports/NPC/SM_ER_NPC_Upper_Archer_F_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "fit_head": [
+        2
+      ],
+      "bounds_min": [
+        -0.52067,
+        -0.198,
+        0.6
+      ],
+      "bounds_max": [
+        0.52348,
+        0.163,
+        1.175
+      ],
+      "dimensions_m": [
+        1.04415,
+        0.361,
+        0.575
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Scholar_M_01",
+      "label_ko": "학회 학자복 남성",
+      "category": "NPC_upper",
+      "slot": "upper",
+      "index": 9,
+      "triangles": 440,
+      "vertices": 254,
+      "file": "Exports/NPC/SM_ER_NPC_Upper_Scholar_M_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "fit_head": [
+        1
+      ],
+      "bounds_min": [
+        -0.52067,
+        -0.1815,
+        0.6
+      ],
+      "bounds_max": [
+        0.52348,
+        0.163,
+        1.175
+      ],
+      "dimensions_m": [
+        1.04415,
+        0.3445,
+        0.575
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Scholar_F_01",
+      "label_ko": "학회 학자복 여성",
+      "category": "NPC_upper",
+      "slot": "upper",
+      "index": 10,
+      "triangles": 440,
+      "vertices": 254,
+      "file": "Exports/NPC/SM_ER_NPC_Upper_Scholar_F_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "fit_head": [
+        2
+      ],
+      "bounds_min": [
+        -0.52067,
+        -0.1815,
+        0.6
+      ],
+      "bounds_max": [
+        0.52348,
+        0.163,
+        1.175
+      ],
+      "dimensions_m": [
+        1.04415,
+        0.3445,
+        0.575
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Priest_M_01",
+      "label_ko": "장막 성직복 남성",
+      "category": "NPC_upper",
+      "slot": "upper",
+      "index": 11,
+      "triangles": 428,
+      "vertices": 246,
+      "file": "Exports/NPC/SM_ER_NPC_Upper_Priest_M_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "fit_head": [
+        1
+      ],
+      "bounds_min": [
+        -0.52067,
+        -0.2,
+        0.6
+      ],
+      "bounds_max": [
+        0.52348,
+        0.163,
+        1.175
+      ],
+      "dimensions_m": [
+        1.04415,
+        0.363,
+        0.575
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Priest_F_01",
+      "label_ko": "장막 성직복 여성",
+      "category": "NPC_upper",
+      "slot": "upper",
+      "index": 12,
+      "triangles": 428,
+      "vertices": 246,
+      "file": "Exports/NPC/SM_ER_NPC_Upper_Priest_F_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "fit_head": [
+        2
+      ],
+      "bounds_min": [
+        -0.52067,
+        -0.2,
+        0.6
+      ],
+      "bounds_max": [
+        0.52348,
+        0.163,
+        1.175
+      ],
+      "dimensions_m": [
+        1.04415,
+        0.363,
+        0.575
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Lower_Trousers_01",
+      "label_ko": "바지와 가죽 장화",
+      "category": "NPC_lower",
+      "slot": "lower",
+      "index": 1,
+      "triangles": 264,
+      "vertices": 144,
+      "file": "Exports/NPC/SM_ER_NPC_Lower_Trousers_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        -0.218,
+        -0.2,
+        0.0
+      ],
+      "bounds_max": [
+        0.218,
+        0.115,
+        0.64
+      ],
+      "dimensions_m": [
+        0.436,
+        0.315,
+        0.64
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Lower_Armored_01",
+      "label_ko": "철제 경갑과 장화",
+      "category": "NPC_lower",
+      "slot": "lower",
+      "index": 2,
+      "triangles": 424,
+      "vertices": 232,
+      "file": "Exports/NPC/SM_ER_NPC_Lower_Armored_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        -0.218,
+        -0.2,
+        0.0
+      ],
+      "bounds_max": [
+        0.218,
+        0.115,
+        0.64
+      ],
+      "dimensions_m": [
+        0.436,
+        0.315,
+        0.64
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Lower_Robe_01",
+      "label_ko": "긴 로브와 장화",
+      "category": "NPC_lower",
+      "slot": "lower",
+      "index": 3,
+      "triangles": 320,
+      "vertices": 174,
+      "file": "Exports/NPC/SM_ER_NPC_Lower_Robe_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        -0.27581,
+        -0.2,
+        0.0
+      ],
+      "bounds_max": [
+        0.27581,
+        0.19,
+        0.64
+      ],
+      "dimensions_m": [
+        0.55162,
+        0.39,
+        0.64
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Cloak_Short_01",
+      "label_ko": "짧은 망토",
+      "category": "NPC_cloak",
+      "slot": "cloak",
+      "index": 1,
+      "triangles": 80,
+      "vertices": 48,
+      "file": "Exports/NPC/SM_ER_NPC_Cloak_Short_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        -0.28,
+        -0.15361,
+        0.79
+      ],
+      "bounds_max": [
+        0.28,
+        0.3025,
+        1.15397
+      ],
+      "dimensions_m": [
+        0.56,
+        0.45611,
+        0.36397
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Cloak_Long_01",
+      "label_ko": "긴 망토",
+      "category": "NPC_cloak",
+      "slot": "cloak",
+      "index": 2,
+      "triangles": 80,
+      "vertices": 48,
+      "file": "Exports/NPC/SM_ER_NPC_Cloak_Long_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        -0.28,
+        -0.15361,
+        0.32
+      ],
+      "bounds_max": [
+        0.28,
+        0.3025,
+        1.15397
+      ],
+      "dimensions_m": [
+        0.56,
+        0.45611,
+        0.83397
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Headwear_OpenHood_01",
+      "label_ko": "얼굴이 드러난 후드",
+      "category": "NPC_headwear",
+      "slot": "headwear",
+      "index": 1,
+      "triangles": 96,
+      "vertices": 48,
+      "file": "Exports/NPC/SM_ER_NPC_Headwear_OpenHood_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "requires_hair": 0,
+      "bounds_min": [
+        -0.35,
+        -0.29,
+        1.115
+      ],
+      "bounds_max": [
+        0.35,
+        0.25,
+        1.89
+      ],
+      "dimensions_m": [
+        0.7,
+        0.54,
+        0.775
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Headwear_LedgerHelm_01",
+      "label_ko": "장부국 투구",
+      "category": "NPC_headwear",
+      "slot": "headwear",
+      "index": 2,
+      "triangles": 248,
+      "vertices": 132,
+      "file": "Exports/NPC/SM_ER_NPC_Headwear_LedgerHelm_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "requires_hair": 0,
+      "bounds_min": [
+        -0.315,
+        -0.2775,
+        1.39
+      ],
+      "bounds_max": [
+        0.315,
+        0.264,
+        1.85
+      ],
+      "dimensions_m": [
+        0.63,
+        0.5415,
+        0.46
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Beard_Short_01",
+      "label_ko": "짧은 수염",
+      "category": "NPC_beard",
+      "slot": "beard",
+      "index": 1,
+      "triangles": 24,
+      "vertices": 14,
+      "file": "Exports/NPC/SM_ER_NPC_Beard_Short_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "fit_head": [
+        1
+      ],
+      "bounds_min": [
+        -0.18,
+        -0.2245,
+        1.23
+      ],
+      "bounds_max": [
+        0.18,
+        -0.1425,
+        1.4
+      ],
+      "dimensions_m": [
+        0.36,
+        0.082,
+        0.17
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Beard_Long_01",
+      "label_ko": "긴 수염",
+      "category": "NPC_beard",
+      "slot": "beard",
+      "index": 2,
+      "triangles": 24,
+      "vertices": 14,
+      "file": "Exports/NPC/SM_ER_NPC_Beard_Long_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "fit_head": [
+        1
+      ],
+      "bounds_min": [
+        -0.18,
+        -0.2245,
+        1.065
+      ],
+      "bounds_max": [
+        0.18,
+        -0.1425,
+        1.4
+      ],
+      "dimensions_m": [
+        0.36,
+        0.082,
+        0.335
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Face_Scar_01",
+      "label_ko": "오른눈 흉터",
+      "category": "NPC_face_detail",
+      "slot": "face_detail",
+      "index": 1,
+      "triangles": 12,
+      "vertices": 8,
+      "file": "Exports/NPC/SM_ER_NPC_Face_Scar_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        0.13338,
+        -0.23186,
+        1.43816
+      ],
+      "bounds_max": [
+        0.18662,
+        -0.21014,
+        1.59184
+      ],
+      "dimensions_m": [
+        0.05324,
+        0.02172,
+        0.15368
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Face_Eyepatch_01",
+      "label_ko": "왼눈 안대",
+      "category": "NPC_face_detail",
+      "slot": "face_detail",
+      "index": 2,
+      "triangles": 72,
+      "vertices": 40,
+      "file": "Exports/NPC/SM_ER_NPC_Face_Eyepatch_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        -0.16299,
+        -0.2675,
+        1.48735
+      ],
+      "bounds_max": [
+        0.20306,
+        -0.18004,
+        1.66952
+      ],
+      "dimensions_m": [
+        0.36605,
+        0.08746,
+        0.18217
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Back_TravelPack_01",
+      "label_ko": "행상 배낭",
+      "category": "NPC_back",
+      "slot": "back",
+      "index": 1,
+      "triangles": 144,
+      "vertices": 80,
+      "file": "Exports/NPC/SM_ER_NPC_Back_TravelPack_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        -0.175,
+        0.135,
+        0.74
+      ],
+      "bounds_max": [
+        0.175,
+        0.395,
+        1.145
+      ],
+      "dimensions_m": [
+        0.35,
+        0.26,
+        0.405
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Back_Quiver_01",
+      "label_ko": "화살통과 화살",
+      "category": "NPC_back",
+      "slot": "back",
+      "index": 2,
+      "triangles": 100,
+      "vertices": 64,
+      "file": "Exports/NPC/SM_ER_NPC_Back_Quiver_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        0.03801,
+        0.15791,
+        0.70536
+      ],
+      "bounds_max": [
+        0.2988,
+        0.40893,
+        1.425
+      ],
+      "dimensions_m": [
+        0.26079,
+        0.25102,
+        0.71964
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Waist_Pouch_01",
+      "label_ko": "허리 주머니",
+      "category": "NPC_waist",
+      "slot": "waist",
+      "index": 1,
+      "triangles": 72,
+      "vertices": 40,
+      "file": "Exports/NPC/SM_ER_NPC_Waist_Pouch_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        0.175,
+        -0.135,
+        0.505
+      ],
+      "bounds_max": [
+        0.315,
+        0.01,
+        0.705
+      ],
+      "dimensions_m": [
+        0.14,
+        0.145,
+        0.2
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Waist_Book_01",
+      "label_ko": "허리 기록서",
+      "category": "NPC_waist",
+      "slot": "waist",
+      "index": 2,
+      "triangles": 84,
+      "vertices": 48,
+      "file": "Exports/NPC/SM_ER_NPC_Waist_Book_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        -0.315,
+        -0.169,
+        0.46
+      ],
+      "bounds_max": [
+        -0.165,
+        0.03,
+        0.7
+      ],
+      "dimensions_m": [
+        0.15,
+        0.199,
+        0.24
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_Waist_Scrolls_01",
+      "label_ko": "허리 두루마리",
+      "category": "NPC_waist",
+      "slot": "waist",
+      "index": 3,
+      "triangles": 68,
+      "vertices": 40,
+      "file": "Exports/NPC/SM_ER_NPC_Waist_Scrolls_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        0.185,
+        -0.152,
+        0.46
+      ],
+      "bounds_max": [
+        0.305,
+        -0.068,
+        0.72
+      ],
+      "dimensions_m": [
+        0.12,
+        0.084,
+        0.26
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Sword_01",
+      "label_ko": "철검",
+      "category": "NPC_hand_r",
+      "slot": "hand_r",
+      "index": 1,
+      "triangles": 104,
+      "vertices": 58,
+      "file": "Exports/NPC/SM_ER_NPC_HandR_Sword_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        0.35,
+        -0.0425,
+        0.08
+      ],
+      "bounds_max": [
+        0.57,
+        0.0225,
+        0.84
+      ],
+      "dimensions_m": [
+        0.22,
+        0.065,
+        0.76
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Bow_01",
+      "label_ko": "목제 활",
+      "category": "NPC_hand_r",
+      "slot": "hand_r",
+      "index": 2,
+      "triangles": 132,
+      "vertices": 80,
+      "file": "Exports/NPC/SM_ER_NPC_HandR_Bow_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        0.46,
+        -0.045,
+        0.18908
+      ],
+      "bounds_max": [
+        0.67194,
+        0.015,
+        1.20144
+      ],
+      "dimensions_m": [
+        0.21194,
+        0.06,
+        1.01236
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Staff_01",
+      "label_ko": "순례 지팡이",
+      "category": "NPC_hand_r",
+      "slot": "hand_r",
+      "index": 3,
+      "triangles": 68,
+      "vertices": 40,
+      "file": "Exports/NPC/SM_ER_NPC_HandR_Staff_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        0.4288,
+        -0.04998,
+        0.03
+      ],
+      "bounds_max": [
+        0.62704,
+        0.02998,
+        1.627
+      ],
+      "dimensions_m": [
+        0.19824,
+        0.07996,
+        1.597
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Lantern_01",
+      "label_ko": "모닥불지기 등불",
+      "category": "NPC_hand_r",
+      "slot": "hand_r",
+      "index": 4,
+      "triangles": 272,
+      "vertices": 152,
+      "file": "Exports/NPC/SM_ER_NPC_HandR_Lantern_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        0.3643,
+        -0.1205,
+        0.21463
+      ],
+      "bounds_max": [
+        0.5557,
+        0.1005,
+        0.7
+      ],
+      "dimensions_m": [
+        0.1914,
+        0.221,
+        0.48537
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Axe_01",
+      "label_ko": "손도끼",
+      "category": "NPC_hand_r",
+      "slot": "hand_r",
+      "index": 5,
+      "triangles": 40,
+      "vertices": 24,
+      "file": "Exports/NPC/SM_ER_NPC_HandR_Axe_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        0.4327,
+        -0.03523,
+        0.13
+      ],
+      "bounds_max": [
+        0.74,
+        0.018,
+        1.03
+      ],
+      "dimensions_m": [
+        0.3073,
+        0.05323,
+        0.9
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Pick_01",
+      "label_ko": "곡괭이",
+      "category": "NPC_hand_r",
+      "slot": "hand_r",
+      "index": 6,
+      "triangles": 44,
+      "vertices": 26,
+      "file": "Exports/NPC/SM_ER_NPC_HandR_Pick_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        0.18,
+        -0.03523,
+        0.13
+      ],
+      "bounds_max": [
+        0.74,
+        0.018,
+        1.02
+      ],
+      "dimensions_m": [
+        0.56,
+        0.05323,
+        0.89
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_HandL_Shield_01",
+      "label_ko": "목제 방패",
+      "category": "NPC_hand_l",
+      "slot": "hand_l",
+      "index": 1,
+      "triangles": 40,
+      "vertices": 26,
+      "file": "Exports/NPC/SM_ER_NPC_HandL_Shield_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        -0.65,
+        -0.16,
+        0.48
+      ],
+      "bounds_max": [
+        -0.27,
+        -0.085,
+        0.94
+      ],
+      "dimensions_m": [
+        0.38,
+        0.075,
+        0.46
+      ]
+    },
+    {
+      "mesh": "SM_ER_NPC_HandL_Torch_01",
+      "label_ko": "횃불",
+      "category": "NPC_hand_l",
+      "slot": "hand_l",
+      "index": 2,
+      "triangles": 68,
+      "vertices": 40,
+      "file": "Exports/NPC/SM_ER_NPC_HandL_Torch_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        -0.52337,
+        -0.065,
+        0.44
+      ],
+      "bounds_max": [
+        -0.39663,
+        0.05856,
+        1.3
+      ],
+      "dimensions_m": [
+        0.12674,
+        0.12356,
+        0.86
+      ]
+    },
+    {
+      "mesh": "SM_ER_Wall_Timber_2m_01",
+      "label_ko": "목조 벽 2m",
+      "category": "ENV_Architecture",
+      "slot": null,
+      "index": null,
+      "triangles": 144,
+      "vertices": 88,
+      "file": "Exports/Environment/SM_ER_Wall_Timber_2m_01.glb",
+      "origin": "ground center (0,0,0)",
+      "module_width_m": 2,
+      "module_height_m": 2.2,
+      "bounds_min": [
+        -1.02,
+        -0.185,
+        0.0
+      ],
+      "bounds_max": [
+        1.02,
+        0.12,
+        2.2
+      ],
+      "dimensions_m": [
+        2.04,
+        0.305,
+        2.2
+      ]
+    },
+    {
+      "mesh": "SM_ER_Wall_Window_2m_01",
+      "label_ko": "창문 벽 2m",
+      "category": "ENV_Architecture",
+      "slot": null,
+      "index": null,
+      "triangles": 312,
+      "vertices": 192,
+      "file": "Exports/Environment/SM_ER_Wall_Window_2m_01.glb",
+      "origin": "ground center (0,0,0)",
+      "module_width_m": 2,
+      "module_height_m": 2.2,
+      "bounds_min": [
+        -1.02,
+        -0.33299,
+        0.0
+      ],
+      "bounds_max": [
+        1.02,
+        0.12,
+        2.2
+      ],
+      "dimensions_m": [
+        2.04,
+        0.45299,
+        2.2
+      ]
+    },
+    {
+      "mesh": "SM_ER_Wall_Doorway_2m_01",
+      "label_ko": "출입구 벽 2m",
+      "category": "ENV_Architecture",
+      "slot": null,
+      "index": null,
+      "triangles": 240,
+      "vertices": 144,
+      "file": "Exports/Environment/SM_ER_Wall_Doorway_2m_01.glb",
+      "origin": "ground center (0,0,0)",
+      "module_width_m": 2,
+      "module_height_m": 2.2,
+      "bounds_min": [
+        -1.02,
+        -0.175,
+        0.0
+      ],
+      "bounds_max": [
+        1.02,
+        0.12,
+        2.2
+      ],
+      "dimensions_m": [
+        2.04,
+        0.295,
+        2.2
+      ]
+    },
+    {
+      "mesh": "SM_ER_Wall_Stone_2m_01",
+      "label_ko": "석재 벽 2m",
+      "category": "ENV_Architecture",
+      "slot": null,
+      "index": null,
+      "triangles": 168,
+      "vertices": 104,
+      "file": "Exports/Environment/SM_ER_Wall_Stone_2m_01.glb",
+      "origin": "ground center (0,0,0)",
+      "module_width_m": 2,
+      "module_height_m": 2.2,
+      "bounds_min": [
+        -1.02,
+        -0.185,
+        0.0
+      ],
+      "bounds_max": [
+        1.02,
+        0.12,
+        2.2
+      ],
+      "dimensions_m": [
+        2.04,
+        0.305,
+        2.2
+      ]
+    },
+    {
+      "mesh": "SM_ER_Wall_StoneWindow_2m_01",
+      "label_ko": "석재 창문 벽 2m",
+      "category": "ENV_Architecture",
+      "slot": null,
+      "index": null,
+      "triangles": 336,
+      "vertices": 208,
+      "file": "Exports/Environment/SM_ER_Wall_StoneWindow_2m_01.glb",
+      "origin": "ground center (0,0,0)",
+      "module_width_m": 2,
+      "module_height_m": 2.2,
+      "bounds_min": [
+        -1.02,
+        -0.33299,
+        0.0
+      ],
+      "bounds_max": [
+        1.02,
+        0.12,
+        2.2
+      ],
+      "dimensions_m": [
+        2.04,
+        0.45299,
+        2.2
+      ]
+    },
+    {
+      "mesh": "SM_ER_Door_Timber_1m_01",
+      "label_ko": "독립 목제 문",
+      "category": "ENV_Architecture",
+      "slot": null,
+      "index": null,
+      "triangles": 276,
+      "vertices": 152,
+      "file": "Exports/Environment/SM_ER_Door_Timber_1m_01.glb",
+      "origin": "ground center (0,0,0)",
+      "placement": "in doorway at local (0,-0.02,0)",
+      "bounds_min": [
+        -0.4925,
+        -0.095,
+        0.0
+      ],
+      "bounds_max": [
+        0.4925,
+        0.045,
+        1.8
+      ],
+      "dimensions_m": [
+        0.985,
+        0.14,
+        1.8
+      ]
+    },
+    {
+      "mesh": "SM_ER_Foundation_4m_01",
+      "label_ko": "주택 기초 4m",
+      "category": "ENV_Architecture",
+      "slot": null,
+      "index": null,
+      "triangles": 60,
+      "vertices": 32,
+      "file": "Exports/Environment/SM_ER_Foundation_4m_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -2.1,
+        -2.1,
+        0.0
+      ],
+      "bounds_max": [
+        2.1,
+        2.1,
+        0.26
+      ],
+      "dimensions_m": [
+        4.2,
+        4.2,
+        0.26
+      ]
+    },
+    {
+      "mesh": "SM_ER_Roof_Gable_4m_01",
+      "label_ko": "판상 기와 박공지붕 4m",
+      "category": "ENV_Architecture",
+      "slot": null,
+      "index": null,
+      "triangles": 172,
+      "vertices": 114,
+      "file": "Exports/Environment/SM_ER_Roof_Gable_4m_01.glb",
+      "origin": "ground center (0,0,0)",
+      "placement": "base at wall top; spans 4.6m square",
+      "bounds_min": [
+        -2.33859,
+        -2.4,
+        -0.06431
+      ],
+      "bounds_max": [
+        2.33859,
+        2.4,
+        1.48
+      ],
+      "dimensions_m": [
+        4.67718,
+        4.8,
+        1.54431
+      ]
+    },
+    {
+      "mesh": "SM_ER_Roof_Thatch_4m_01",
+      "label_ko": "짚 박공지붕 4m",
+      "category": "ENV_Architecture",
+      "slot": null,
+      "index": null,
+      "triangles": 172,
+      "vertices": 114,
+      "file": "Exports/Environment/SM_ER_Roof_Thatch_4m_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -2.33859,
+        -2.4,
+        -0.06431
+      ],
+      "bounds_max": [
+        2.33859,
+        2.4,
+        1.48
+      ],
+      "dimensions_m": [
+        4.67718,
+        4.8,
+        1.54431
+      ]
+    },
+    {
+      "mesh": "SM_ER_Chimney_01",
+      "label_ko": "돌 굴뚝",
+      "category": "ENV_Architecture",
+      "slot": null,
+      "index": null,
+      "triangles": 120,
+      "vertices": 64,
+      "file": "Exports/Environment/SM_ER_Chimney_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -0.24,
+        -0.26,
+        0.0
+      ],
+      "bounds_max": [
+        0.24,
+        0.26,
+        1.345
+      ],
+      "dimensions_m": [
+        0.48,
+        0.52,
+        1.345
+      ]
+    },
+    {
+      "mesh": "SM_ER_Fence_Palisade_2m_01",
+      "label_ko": "뾰족 목책 2m",
+      "category": "ENV_Boundary",
+      "slot": null,
+      "index": null,
+      "triangles": 204,
+      "vertices": 130,
+      "file": "Exports/Environment/SM_ER_Fence_Palisade_2m_01.glb",
+      "origin": "ground center (0,0,0)",
+      "module_width_m": 2,
+      "bounds_min": [
+        -1.08227,
+        -0.095,
+        0.0
+      ],
+      "bounds_max": [
+        1.08227,
+        0.145,
+        1.41
+      ],
+      "dimensions_m": [
+        2.16454,
+        0.24,
+        1.41
+      ]
+    },
+    {
+      "mesh": "SM_ER_Fence_Stone_2m_01",
+      "label_ko": "낮은 석벽 2m",
+      "category": "ENV_Boundary",
+      "slot": null,
+      "index": null,
+      "triangles": 720,
+      "vertices": 384,
+      "file": "Exports/Environment/SM_ER_Fence_Stone_2m_01.glb",
+      "origin": "ground center (0,0,0)",
+      "module_width_m": 2,
+      "bounds_min": [
+        -0.99,
+        -0.19,
+        0.03
+      ],
+      "bounds_max": [
+        1.07,
+        0.19,
+        0.91
+      ],
+      "dimensions_m": [
+        2.06,
+        0.38,
+        0.88
+      ]
+    },
+    {
+      "mesh": "SM_ER_Fence_Rope_2m_01",
+      "label_ko": "밧줄 난간 2m",
+      "category": "ENV_Boundary",
+      "slot": null,
+      "index": null,
+      "triangles": 168,
+      "vertices": 104,
+      "file": "Exports/Environment/SM_ER_Fence_Rope_2m_01.glb",
+      "origin": "ground center (0,0,0)",
+      "module_width_m": 2,
+      "bounds_min": [
+        -1.05629,
+        -0.065,
+        0.0
+      ],
+      "bounds_max": [
+        1.05629,
+        0.065,
+        1.26
+      ],
+      "dimensions_m": [
+        2.11258,
+        0.13,
+        1.26
+      ]
+    },
+    {
+      "mesh": "SM_ER_Gate_Timber_4m_01",
+      "label_ko": "4m 통행 목제 정문",
+      "category": "ENV_Boundary",
+      "slot": null,
+      "index": null,
+      "triangles": 172,
+      "vertices": 98,
+      "file": "Exports/Environment/SM_ER_Gate_Timber_4m_01.glb",
+      "origin": "ground center (0,0,0)",
+      "clear_width_m": 3.95,
+      "bounds_min": [
+        -2.325,
+        -0.15,
+        0.0
+      ],
+      "bounds_max": [
+        3.0,
+        0.15,
+        3.22
+      ],
+      "dimensions_m": [
+        5.325,
+        0.3,
+        3.22
+      ]
+    },
+    {
+      "mesh": "SM_ER_Mill_Tower_01",
+      "label_ko": "방앗간 풍차탑",
+      "category": "ENV_Landmark",
+      "slot": null,
+      "index": null,
+      "triangles": 398,
+      "vertices": 209,
+      "file": "Exports/Environment/SM_ER_Mill_Tower_01.glb",
+      "origin": "ground center (0,0,0)",
+      "sockets": {
+        "rotor": [
+          0,
+          -0.91,
+          2.65
+        ]
+      },
+      "bounds_min": [
+        -0.91,
+        -0.91,
+        0.0
+      ],
+      "bounds_max": [
+        0.91,
+        0.91,
+        3.745
+      ],
+      "dimensions_m": [
+        1.82,
+        1.82,
+        3.745
+      ]
+    },
+    {
+      "mesh": "SM_ER_Mill_Rotor_01",
+      "label_ko": "풍차 날개",
+      "category": "ENV_Landmark",
+      "slot": null,
+      "index": null,
+      "triangles": 324,
+      "vertices": 212,
+      "file": "Exports/Environment/SM_ER_Mill_Rotor_01.glb",
+      "origin": "hub center (0,0,0)",
+      "rotation_axis": "local Y",
+      "bounds_min": [
+        -1.48846,
+        -0.13,
+        -1.48846
+      ],
+      "bounds_max": [
+        1.48846,
+        0.13,
+        1.48846
+      ],
+      "dimensions_m": [
+        2.97692,
+        0.26,
+        2.97692
+      ]
+    },
+    {
+      "mesh": "SM_ER_Well_01",
+      "label_ko": "두레박이 달린 돌 우물",
+      "category": "ENV_Landmark",
+      "slot": null,
+      "index": null,
+      "triangles": 2244,
+      "vertices": 1204,
+      "file": "Exports/Environment/SM_ER_Well_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -0.975,
+        -0.76904,
+        0.0
+      ],
+      "bounds_max": [
+        0.975,
+        0.76904,
+        2.325
+      ],
+      "dimensions_m": [
+        1.95,
+        1.53808,
+        2.325
+      ]
+    },
+    {
+      "mesh": "SM_ER_BellTower_01",
+      "label_ko": "새벽의 종탑",
+      "category": "ENV_Landmark",
+      "slot": null,
+      "index": null,
+      "triangles": 240,
+      "vertices": 144,
+      "file": "Exports/Environment/SM_ER_BellTower_01.glb",
+      "origin": "ground center (0,0,0)",
+      "sockets": {
+        "bell": [
+          0,
+          0,
+          2.9
+        ]
+      },
+      "bounds_min": [
+        -1.22,
+        -1.22,
+        0.0
+      ],
+      "bounds_max": [
+        1.22,
+        1.22,
+        4.535
+      ],
+      "dimensions_m": [
+        2.44,
+        2.44,
+        4.535
+      ]
+    },
+    {
+      "mesh": "SM_ER_Bell_01",
+      "label_ko": "청동 종",
+      "category": "ENV_Landmark",
+      "slot": null,
+      "index": null,
+      "triangles": 132,
+      "vertices": 72,
+      "file": "Exports/Environment/SM_ER_Bell_01.glb",
+      "origin": "bell center (0,0,0)",
+      "bounds_min": [
+        -0.34,
+        -0.34,
+        -0.355
+      ],
+      "bounds_max": [
+        0.34,
+        0.34,
+        0.34
+      ],
+      "dimensions_m": [
+        0.68,
+        0.68,
+        0.695
+      ]
+    },
+    {
+      "mesh": "SM_ER_Mine_Entrance_01",
+      "label_ko": "봉쇄된 붉은 갱도",
+      "category": "ENV_Landmark",
+      "slot": null,
+      "index": null,
+      "triangles": 492,
+      "vertices": 272,
+      "file": "Exports/Environment/SM_ER_Mine_Entrance_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -1.475,
+        -0.5,
+        0.0
+      ],
+      "bounds_max": [
+        1.475,
+        0.415,
+        2.255
+      ],
+      "dimensions_m": [
+        2.95,
+        0.915,
+        2.255
+      ]
+    },
+    {
+      "mesh": "SM_ER_Quarry_Hoist_01",
+      "label_ko": "채석장 인양대",
+      "category": "ENV_Landmark",
+      "slot": null,
+      "index": null,
+      "triangles": 212,
+      "vertices": 116,
+      "file": "Exports/Environment/SM_ER_Quarry_Hoist_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -0.975,
+        -0.34,
+        0.0
+      ],
+      "bounds_max": [
+        0.975,
+        0.34,
+        2.75
+      ],
+      "dimensions_m": [
+        1.95,
+        0.68,
+        2.75
+      ]
+    },
+    {
+      "mesh": "SM_ER_Dock_Tile_2m_01",
+      "label_ko": "나무 선착장 2m",
+      "category": "ENV_Landmark",
+      "slot": null,
+      "index": null,
+      "triangles": 696,
+      "vertices": 376,
+      "file": "Exports/Environment/SM_ER_Dock_Tile_2m_01.glb",
+      "origin": "ground center (0,0,0)",
+      "module_width_m": 2,
+      "bounds_min": [
+        -1.0,
+        -0.9925,
+        -0.33
+      ],
+      "bounds_max": [
+        1.0,
+        0.9925,
+        0.28
+      ],
+      "dimensions_m": [
+        2.0,
+        1.985,
+        0.61
+      ]
+    },
+    {
+      "mesh": "SM_ER_Ferry_Boat_01",
+      "label_ko": "검은 강의 나룻배",
+      "category": "ENV_Landmark",
+      "slot": null,
+      "index": null,
+      "triangles": 152,
+      "vertices": 86,
+      "file": "Exports/Environment/SM_ER_Ferry_Boat_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -0.64672,
+        -1.8,
+        0.0
+      ],
+      "bounds_max": [
+        0.83833,
+        1.8,
+        0.675
+      ],
+      "dimensions_m": [
+        1.48505,
+        3.6,
+        0.675
+      ]
+    },
+    {
+      "mesh": "SM_ER_Ruin_Tower_01",
+      "label_ko": "부서진 감시탑",
+      "category": "ENV_Landmark",
+      "slot": null,
+      "index": null,
+      "triangles": 516,
+      "vertices": 278,
+      "file": "Exports/Environment/SM_ER_Ruin_Tower_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -1.33742,
+        -0.83,
+        0.0
+      ],
+      "bounds_max": [
+        1.26839,
+        0.86747,
+        2.495
+      ],
+      "dimensions_m": [
+        2.60581,
+        1.69747,
+        2.495
+      ]
+    },
+    {
+      "mesh": "SM_ER_Ruin_Wall_2m_01",
+      "label_ko": "무너진 성벽 조각",
+      "category": "ENV_Landmark",
+      "slot": null,
+      "index": null,
+      "triangles": 1080,
+      "vertices": 576,
+      "file": "Exports/Environment/SM_ER_Ruin_Wall_2m_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -1.215,
+        -0.2,
+        0.02
+      ],
+      "bounds_max": [
+        1.015,
+        0.2,
+        1.2
+      ],
+      "dimensions_m": [
+        2.23,
+        0.4,
+        1.18
+      ]
+    },
+    {
+      "mesh": "SM_ER_WhiteGate_01",
+      "label_ko": "꿈속의 흰 문틀",
+      "category": "ENV_Landmark",
+      "slot": null,
+      "index": null,
+      "triangles": 216,
+      "vertices": 120,
+      "file": "Exports/Environment/SM_ER_WhiteGate_01.glb",
+      "origin": "ground center (0,0,0)",
+      "clear_width_m": 1.62,
+      "bounds_min": [
+        -1.27,
+        -0.266,
+        0.0
+      ],
+      "bounds_max": [
+        1.27,
+        0.25,
+        3.055
+      ],
+      "dimensions_m": [
+        2.54,
+        0.516,
+        3.055
+      ]
+    },
+    {
+      "mesh": "SM_ER_Market_Stall_01",
+      "label_ko": "천막 시장 가판",
+      "category": "ENV_Props",
+      "slot": null,
+      "index": null,
+      "triangles": 244,
+      "vertices": 156,
+      "file": "Exports/Environment/SM_ER_Market_Stall_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -1.2,
+        -0.912,
+        0.0
+      ],
+      "bounds_max": [
+        1.6,
+        0.812,
+        2.38
+      ],
+      "dimensions_m": [
+        2.8,
+        1.724,
+        2.38
+      ]
+    },
+    {
+      "mesh": "SM_ER_Campfire_01",
+      "label_ko": "안식처 모닥불",
+      "category": "ENV_Props",
+      "slot": null,
+      "index": null,
+      "triangles": 332,
+      "vertices": 198,
+      "file": "Exports/Environment/SM_ER_Campfire_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -0.59676,
+        -0.52905,
+        0.01
+      ],
+      "bounds_max": [
+        0.5964,
+        0.52905,
+        0.58
+      ],
+      "dimensions_m": [
+        1.19316,
+        1.0581,
+        0.57
+      ]
+    },
+    {
+      "mesh": "SM_ER_LogPile_01",
+      "label_ko": "장작더미",
+      "category": "ENV_Props",
+      "slot": null,
+      "index": null,
+      "triangles": 504,
+      "vertices": 288,
+      "file": "Exports/Environment/SM_ER_LogPile_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -0.393,
+        -0.362,
+        0.007
+      ],
+      "bounds_max": [
+        0.393,
+        0.35,
+        0.513
+      ],
+      "dimensions_m": [
+        0.786,
+        0.712,
+        0.506
+      ]
+    },
+    {
+      "mesh": "SM_ER_Barrel_01",
+      "label_ko": "철테 나무통",
+      "category": "ENV_Props",
+      "slot": null,
+      "index": null,
+      "triangles": 336,
+      "vertices": 170,
+      "file": "Exports/Environment/SM_ER_Barrel_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -0.312,
+        -0.29673,
+        0.0
+      ],
+      "bounds_max": [
+        0.312,
+        0.29673,
+        0.77
+      ],
+      "dimensions_m": [
+        0.624,
+        0.59346,
+        0.77
+      ]
+    },
+    {
+      "mesh": "SM_ER_Crate_01",
+      "label_ko": "목제 운송 상자",
+      "category": "ENV_Props",
+      "slot": null,
+      "index": null,
+      "triangles": 96,
+      "vertices": 56,
+      "file": "Exports/Environment/SM_ER_Crate_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -0.35,
+        -0.41,
+        0.0
+      ],
+      "bounds_max": [
+        0.35,
+        0.325,
+        0.64
+      ],
+      "dimensions_m": [
+        0.7,
+        0.735,
+        0.64
+      ]
+    },
+    {
+      "mesh": "SM_ER_GrainSack_01",
+      "label_ko": "묶인 곡물 자루",
+      "category": "ENV_Props",
+      "slot": null,
+      "index": null,
+      "triangles": 150,
+      "vertices": 77,
+      "file": "Exports/Environment/SM_ER_GrainSack_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -0.2659,
+        -0.23,
+        0.0
+      ],
+      "bounds_max": [
+        0.2659,
+        0.21613,
+        0.73
+      ],
+      "dimensions_m": [
+        0.5318,
+        0.44613,
+        0.73
+      ]
+    },
+    {
+      "mesh": "SM_ER_LanternPost_01",
+      "label_ko": "안식처 등불 기둥",
+      "category": "ENV_Props",
+      "slot": null,
+      "index": null,
+      "triangles": 332,
+      "vertices": 184,
+      "file": "Exports/Environment/SM_ER_LanternPost_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -0.05,
+        -0.143,
+        0.0
+      ],
+      "bounds_max": [
+        0.49384,
+        0.143,
+        2.34
+      ],
+      "dimensions_m": [
+        0.54384,
+        0.286,
+        2.34
+      ]
+    },
+    {
+      "mesh": "SM_ER_Grave_01",
+      "label_ko": "삶의 흔적 묘비",
+      "category": "ENV_Props",
+      "slot": null,
+      "index": null,
+      "triangles": 104,
+      "vertices": 60,
+      "file": "Exports/Environment/SM_ER_Grave_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -0.325,
+        -0.2,
+        0.0
+      ],
+      "bounds_max": [
+        0.325,
+        0.2,
+        0.81
+      ],
+      "dimensions_m": [
+        0.65,
+        0.4,
+        0.81
+      ]
+    },
+    {
+      "mesh": "SM_ER_Ground_Tile_2m_01",
+      "label_ko": "재질 교체용 지면 2m",
+      "category": "ENV_Ground",
+      "slot": null,
+      "index": null,
+      "triangles": 60,
+      "vertices": 32,
+      "file": "Exports/Environment/SM_ER_Ground_Tile_2m_01.glb",
+      "origin": "ground center (0,0,0)",
+      "module_width_m": 2,
+      "bounds_min": [
+        -1.0,
+        -1.0,
+        0.0
+      ],
+      "bounds_max": [
+        1.0,
+        1.0,
+        0.18
+      ],
+      "dimensions_m": [
+        2.0,
+        2.0,
+        0.18
+      ]
+    },
+    {
+      "mesh": "SM_ER_Water_Tile_2m_01",
+      "label_ko": "검은 강 수면 2m",
+      "category": "ENV_Ground",
+      "slot": null,
+      "index": null,
+      "triangles": 48,
+      "vertices": 32,
+      "file": "Exports/Environment/SM_ER_Water_Tile_2m_01.glb",
+      "origin": "ground center (0,0,0)",
+      "module_width_m": 2,
+      "note": "opaque stylized mesh; no water shader",
+      "bounds_min": [
+        -1.0,
+        -1.0,
+        0.0
+      ],
+      "bounds_max": [
+        1.0,
+        1.0,
+        0.077
+      ],
+      "dimensions_m": [
+        2.0,
+        2.0,
+        0.077
+      ]
+    },
+    {
+      "mesh": "SM_ER_Tree_Pine_Tall_01",
+      "label_ko": "검은 소나무",
+      "category": "ENV_Nature",
+      "slot": null,
+      "index": null,
+      "triangles": 120,
+      "vertices": 70,
+      "file": "Exports/Environment/SM_ER_Tree_Pine_Tall_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -1.25961,
+        -1.292,
+        0.0
+      ],
+      "bounds_max": [
+        1.25961,
+        1.16405,
+        3.895
+      ],
+      "dimensions_m": [
+        2.51922,
+        2.45605,
+        3.895
+      ]
+    },
+    {
+      "mesh": "SM_ER_Tree_Pine_Young_01",
+      "label_ko": "어린 소나무",
+      "category": "ENV_Nature",
+      "slot": null,
+      "index": null,
+      "triangles": 120,
+      "vertices": 70,
+      "file": "Exports/Environment/SM_ER_Tree_Pine_Young_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -0.66295,
+        -0.68,
+        0.0
+      ],
+      "bounds_max": [
+        0.66295,
+        0.61266,
+        2.05
+      ],
+      "dimensions_m": [
+        1.3259,
+        1.29266,
+        2.05
+      ]
+    },
+    {
+      "mesh": "SM_ER_Tree_Dead_01",
+      "label_ko": "전쟁터의 고사목",
+      "category": "ENV_Nature",
+      "slot": null,
+      "index": null,
+      "triangles": 104,
+      "vertices": 62,
+      "file": "Exports/Environment/SM_ER_Tree_Dead_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -0.6866,
+        -0.16554,
+        -0.00256
+      ],
+      "bounds_max": [
+        0.63127,
+        0.15599,
+        2.72761
+      ],
+      "dimensions_m": [
+        1.31787,
+        0.32153,
+        2.73017
+      ]
+    },
+    {
+      "mesh": "SM_ER_Tree_Broadleaf_01",
+      "label_ko": "메마른 활엽수",
+      "category": "ENV_Nature",
+      "slot": null,
+      "index": null,
+      "triangles": 224,
+      "vertices": 134,
+      "file": "Exports/Environment/SM_ER_Tree_Broadleaf_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -1.3395,
+        -0.98993,
+        0.0
+      ],
+      "bounds_max": [
+        1.25659,
+        1.03993,
+        3.81
+      ],
+      "dimensions_m": [
+        2.59609,
+        2.02986,
+        3.81
+      ]
+    },
+    {
+      "mesh": "SM_ER_Stump_01",
+      "label_ko": "밑동과 뿌리",
+      "category": "ENV_Nature",
+      "slot": null,
+      "index": null,
+      "triangles": 144,
+      "vertices": 86,
+      "file": "Exports/Environment/SM_ER_Stump_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -0.35803,
+        -0.4164,
+        0.0
+      ],
+      "bounds_max": [
+        0.43401,
+        0.4164,
+        0.412
+      ],
+      "dimensions_m": [
+        0.79204,
+        0.8328,
+        0.412
+      ]
+    },
+    {
+      "mesh": "SM_ER_Grass_Green_01",
+      "label_ko": "초록 풀 포기",
+      "category": "ENV_Nature",
+      "slot": null,
+      "index": null,
+      "triangles": 88,
+      "vertices": 66,
+      "file": "Exports/Environment/SM_ER_Grass_Green_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -0.27298,
+        -0.17466,
+        0.0
+      ],
+      "bounds_max": [
+        0.22355,
+        0.14146,
+        0.41555
+      ],
+      "dimensions_m": [
+        0.49653,
+        0.31612,
+        0.41555
+      ]
+    },
+    {
+      "mesh": "SM_ER_Grass_Dry_01",
+      "label_ko": "마른 풀 포기",
+      "category": "ENV_Nature",
+      "slot": null,
+      "index": null,
+      "triangles": 88,
+      "vertices": 66,
+      "file": "Exports/Environment/SM_ER_Grass_Dry_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -0.27298,
+        -0.17466,
+        0.0
+      ],
+      "bounds_max": [
+        0.22355,
+        0.14146,
+        0.41555
+      ],
+      "dimensions_m": [
+        0.49653,
+        0.31612,
+        0.41555
+      ]
+    },
+    {
+      "mesh": "SM_ER_Fern_01",
+      "label_ko": "숲 양치식물",
+      "category": "ENV_Nature",
+      "slot": null,
+      "index": null,
+      "triangles": 384,
+      "vertices": 288,
+      "file": "Exports/Environment/SM_ER_Fern_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -0.37152,
+        -0.433,
+        0.17256
+      ],
+      "bounds_max": [
+        0.37152,
+        0.433,
+        0.30521
+      ],
+      "dimensions_m": [
+        0.74304,
+        0.866,
+        0.13265
+      ]
+    },
+    {
+      "mesh": "SM_ER_Bush_Leaf_01",
+      "label_ko": "잎 관목",
+      "category": "ENV_Nature",
+      "slot": null,
+      "index": null,
+      "triangles": 60,
+      "vertices": 36,
+      "file": "Exports/Environment/SM_ER_Bush_Leaf_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -0.56656,
+        -0.25519,
+        -0.04
+      ],
+      "bounds_max": [
+        0.56956,
+        0.35519,
+        0.77
+      ],
+      "dimensions_m": [
+        1.13612,
+        0.61038,
+        0.81
+      ]
+    },
+    {
+      "mesh": "SM_ER_Bush_Dry_01",
+      "label_ko": "마른 관목",
+      "category": "ENV_Nature",
+      "slot": null,
+      "index": null,
+      "triangles": 48,
+      "vertices": 30,
+      "file": "Exports/Environment/SM_ER_Bush_Dry_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -0.26064,
+        -0.02378,
+        -0.01156
+      ],
+      "bounds_max": [
+        0.25042,
+        0.11186,
+        0.66145
+      ],
+      "dimensions_m": [
+        0.51106,
+        0.13564,
+        0.67301
+      ]
+    },
+    {
+      "mesh": "SM_ER_Rock_Small_01",
+      "label_ko": "작은 돌",
+      "category": "ENV_Nature",
+      "slot": null,
+      "index": null,
+      "triangles": 80,
+      "vertices": 42,
+      "file": "Exports/Environment/SM_ER_Rock_Small_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -0.29464,
+        -0.24,
+        0.0
+      ],
+      "bounds_max": [
+        0.29328,
+        0.24,
+        0.336
+      ],
+      "dimensions_m": [
+        0.58792,
+        0.48,
+        0.336
+      ]
+    },
+    {
+      "mesh": "SM_ER_Rock_Medium_01",
+      "label_ko": "중간 바위",
+      "category": "ENV_Nature",
+      "slot": null,
+      "index": null,
+      "triangles": 80,
+      "vertices": 42,
+      "file": "Exports/Environment/SM_ER_Rock_Medium_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -0.66555,
+        -0.52,
+        0.0
+      ],
+      "bounds_max": [
+        0.68621,
+        0.52,
+        0.8064
+      ],
+      "dimensions_m": [
+        1.35176,
+        1.04,
+        0.8064
+      ]
+    },
+    {
+      "mesh": "SM_ER_Rock_Large_01",
+      "label_ko": "큰 바위",
+      "category": "ENV_Nature",
+      "slot": null,
+      "index": null,
+      "triangles": 80,
+      "vertices": 42,
+      "file": "Exports/Environment/SM_ER_Rock_Large_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -1.04805,
+        -0.8,
+        0.0
+      ],
+      "bounds_max": [
+        1.04359,
+        0.8,
+        1.764
+      ],
+      "dimensions_m": [
+        2.09164,
+        1.6,
+        1.764
+      ]
+    },
+    {
+      "mesh": "SM_ER_Rock_Red_01",
+      "label_ko": "붉은 채석장 바위",
+      "category": "ENV_Nature",
+      "slot": null,
+      "index": null,
+      "triangles": 80,
+      "vertices": 42,
+      "file": "Exports/Environment/SM_ER_Rock_Red_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -1.0739,
+        -0.7,
+        0.0
+      ],
+      "bounds_max": [
+        1.06507,
+        0.7,
+        1.26
+      ],
+      "dimensions_m": [
+        2.13897,
+        1.4,
+        1.26
+      ]
+    },
+    {
+      "mesh": "SM_ER_Flowers_Shelter_01",
+      "label_ko": "안식처의 마른 금빛 꽃",
+      "category": "ENV_Nature",
+      "slot": null,
+      "index": null,
+      "triangles": 252,
+      "vertices": 154,
+      "file": "Exports/Environment/SM_ER_Flowers_Shelter_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -0.31761,
+        -0.31976,
+        0.0
+      ],
+      "bounds_max": [
+        0.28042,
+        0.31121,
+        0.366
+      ],
+      "dimensions_m": [
+        0.59803,
+        0.63097,
+        0.366
+      ]
+    },
+    {
+      "mesh": "SM_ER_Mushrooms_01",
+      "label_ko": "그늘 버섯 무리",
+      "category": "ENV_Nature",
+      "slot": null,
+      "index": null,
+      "triangles": 132,
+      "vertices": 78,
+      "file": "Exports/Environment/SM_ER_Mushrooms_01.glb",
+      "origin": "ground center (0,0,0)",
+      "bounds_min": [
+        -0.20287,
+        -0.145,
+        0.0
+      ],
+      "bounds_max": [
+        0.25287,
+        0.13658,
+        0.235
+      ],
+      "dimensions_m": [
+        0.45574,
+        0.28158,
+        0.235
+      ]
+    }
+  ],
+  "counts": {
+    "NPC_head": 2,
+    "NPC_hair": 4,
+    "NPC_upper": 12,
+    "NPC_lower": 3,
+    "NPC_cloak": 2,
+    "NPC_headwear": 2,
+    "NPC_beard": 2,
+    "NPC_face_detail": 2,
+    "NPC_back": 2,
+    "NPC_waist": 3,
+    "NPC_hand_r": 6,
+    "NPC_hand_l": 2,
+    "ENV_Architecture": 10,
+    "ENV_Boundary": 4,
+    "ENV_Landmark": 12,
+    "ENV_Props": 8,
+    "ENV_Ground": 2,
+    "ENV_Nature": 16
+  }
+}

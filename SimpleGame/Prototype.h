@@ -6,3 +6,4 @@ int RunSceneGraphChecks();
 int RunFrameProfilerChecks();
 int RunRendererChecks();
 int RunSettlementChecks();
+int RunArtChecks();

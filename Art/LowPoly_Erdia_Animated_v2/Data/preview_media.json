@@ -1,0 +1,65 @@
+{
+  "videos": [
+    {
+      "file": "Creatures_Run.mp4",
+      "size_px": [
+        1008,
+        720
+      ],
+      "frames": 64,
+      "fps": 24.0,
+      "bytes": 181975
+    },
+    {
+      "file": "Creatures_Walk.mp4",
+      "size_px": [
+        1008,
+        720
+      ],
+      "frames": 80,
+      "fps": 24.0,
+      "bytes": 175492
+    },
+    {
+      "file": "Jump_All.mp4",
+      "size_px": [
+        1008,
+        720
+      ],
+      "frames": 41,
+      "fps": 24.0,
+      "bytes": 105135
+    },
+    {
+      "file": "NPC_Walk_Run.mp4",
+      "size_px": [
+        1100,
+        630
+      ],
+      "frames": 64,
+      "fps": 24.0,
+      "bytes": 150933
+    },
+    {
+      "file": "Turn_Left90.mp4",
+      "size_px": [
+        1008,
+        720
+      ],
+      "frames": 73,
+      "fps": 24.0,
+      "bytes": 208461
+    },
+    {
+      "file": "Turn_Right90.mp4",
+      "size_px": [
+        1008,
+        720
+      ],
+      "frames": 73,
+      "fps": 24.0,
+      "bytes": 196888
+    }
+  ],
+  "scope": "all MP4s decoded by Blender MovieClip"
+}

@@ -34,7 +34,6 @@ namespace prototype
                 chunkActors.erase(existing);
             }
             const auto cx = entry.first.first, cy = entry.first.second;
-            const int town = SettlementWorld::TownAt(Place(cx, cy, 0, 0));
             auto& chunk = Scene().Create<Actor>(0);
             chunk.name = "Chunk";
             chunk.position = Place(cx, cy, 0, 0);
@@ -43,6 +42,7 @@ namespace prototype
                 for (int x = 0; x < ChunkSize; ++x)
                 {
                     const auto& tile = entry.second.tiles[y * ChunkSize + x];
+                    const int town = tile.town;
                     const auto local = Place(0, 0, x + .5f, y + .5f);
                     const auto hash = WorldHash(cx * ChunkSize + x, cy * ChunkSize + y);
                     auto& ground = scenery(chunk.Id(), SceneryKind::Ground, local);
@@ -50,12 +50,9 @@ namespace prototype
                     ground.town = town;
                     ground.surface = tile.surface;
                     ground.boundary = tile.boundary;
-                    const bool road =
-                        x == RoadLower || x == RoadUpper || y == RoadLower || y == RoadUpper;
-                    const bool plaza = town >= 0 && x >= RoadUpper - 3 && x <= RoadUpper + 2 &&
-                                       y >= RoadUpper - 3 && y <= RoadUpper + 2;
-                    const bool jetty = town == 6 && x == 4 && (y == 9 || y == 10);
-                    ground.road = road || plaza || jetty;
+                    const bool plaza = town >= 0 && Distance(Place(cx, cy, x + .5f, y + .5f),
+                                                             SettlementWorld::Center(town)) < 4;
+                    ground.road = tile.road || plaza;
                     ground.variation = hash;
                     if (tile.prop != Prop::None)
                     {
@@ -73,35 +70,71 @@ namespace prototype
                 }
             if (entry.second.refuge)
                 scenery(chunk.Id(), SceneryKind::Fire, Place(0, 0, TownCenter, TownCenter));
-            if (SettlementWorld::TownAt(Place(cx, cy, 0, 0)) >= 0)
+            for (int town = 0; town < SettlementWorld::TownCount; ++town)
             {
-                auto market = SettlementWorld::Market(town);
-                market.cx = market.cy = 0;
-                auto shrine = SettlementWorld::Shrine(town);
-                shrine.cx = shrine.cy = 0;
-                scenery(chunk.Id(), SceneryKind::Market, market).town = town;
-                scenery(chunk.Id(), SceneryKind::Shrine, shrine).town = town;
-                const Position entrances[] = {
-                    Place(0, 0, RoadUpper, .5f), Place(0, 0, RoadUpper, ChunkSize - .5f),
-                    Place(0, 0, .5f, RoadUpper), Place(0, 0, ChunkSize - .5f, RoadUpper)};
-                for (int side = 0; side < 4; ++side)
+                const auto center = SettlementWorld::Center(town);
+                if (center.cx != cx || center.cy != cy)
+                    continue;
+                auto relative = [cx, cy](Position p)
                 {
-                    auto& gate = scenery(chunk.Id(), SceneryKind::Gate, entrances[side]);
-                    gate.town = town;
-                    gate.record = side;
-                }
+                    p.cx -= cx;
+                    p.cy -= cy;
+                    return p;
+                };
+                auto market = SettlementWorld::Market(town);
+                auto shrine = SettlementWorld::Shrine(town);
+                scenery(chunk.Id(), SceneryKind::Market, relative(market)).town = town;
+                scenery(chunk.Id(), SceneryKind::Shrine, relative(shrine)).town = town;
+                scenery(chunk.Id(), SceneryKind::Fire, relative(center)).town = town;
                 for (int detail = 0; detail < 3; ++detail)
                 {
-                    auto location = Place(0, 0, 2.5f + detail * 2, 11.5f);
+                    auto location = center;
+                    location.x += -6 + detail * 2;
+                    location.y += 3;
                     if (town == 6 && detail == 0)
-                        location = Place(0, 0, 3.5f, 5.5f);
+                    {
+                        location = center;
+                        location.x -= 5;
+                        location.y -= 3;
+                    }
                     if (town == 6 && detail == 1)
-                        location = Place(0, 0, 4.5f, 9.5f);
-                    auto& prop = scenery(chunk.Id(), SceneryKind::TownDetail, location);
+                    {
+                        location = center;
+                        location.x -= 4;
+                        location.y += 1;
+                    }
+                    auto& prop = scenery(chunk.Id(), SceneryKind::TownDetail, relative(location));
                     prop.town = town;
                     prop.record = detail;
                 }
             }
+        }
+        // Personal homes persist independently of their owner or the chunk stream.
+        for (auto it = homeActors.begin(); it != homeActors.end();)
+        {
+            const auto& home = society.homes[it->first];
+            const auto location = SettlementWorld::LotPosition(home.town, home.lot);
+            if (!chunks.count({location.cx, location.cy}) || !Scene().Find(it->second))
+            {
+                Scene().Destroy(it->second);
+                it = homeActors.erase(it);
+            }
+            else
+                ++it;
+        }
+        for (std::size_t i = 0; i < society.homes.size(); ++i)
+        {
+            const auto& home = society.homes[i];
+            const auto location = SettlementWorld::LotPosition(home.town, home.lot);
+            if (homeActors.count(i) || !chunks.count({location.cx, location.cy}))
+                continue;
+            auto& house = scenery(0, SceneryKind::House, location);
+            house.town = home.town;
+            house.record = i;
+            house.name = "PersonalHome";
+            house.variation = WorldHash(location.cx * ChunkSize + int(location.x),
+                                        location.cy * ChunkSize + int(location.y));
+            homeActors.emplace(i, house.Id());
         }
         if (!guideActor)
         {

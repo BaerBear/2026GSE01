@@ -1,0 +1,1449 @@
+{
+  "fps": 24,
+  "clips": [
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_Idle",
+      "clip": "Idle",
+      "fps": 24,
+      "frames": [
+        1,
+        49
+      ],
+      "seconds": 2.0,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_Walk",
+      "clip": "Walk",
+      "fps": 24,
+      "frames": [
+        1,
+        33
+      ],
+      "seconds": 1.3333333333333333,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0.31641
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_Run",
+      "clip": "Run",
+      "fps": 24,
+      "frames": [
+        1,
+        19
+      ],
+      "seconds": 0.75,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 1.29825
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_Jump",
+      "clip": "Jump",
+      "fps": 24,
+      "frames": [
+        1,
+        41
+      ],
+      "seconds": 1.6666666666666667,
+      "loop": false,
+      "root_motion": "vertical_jump_arc",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_TurnL45",
+      "clip": "TurnL45",
+      "fps": 24,
+      "frames": [
+        1,
+        33
+      ],
+      "seconds": 1.3333333333333333,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_TurnR45",
+      "clip": "TurnR45",
+      "fps": 24,
+      "frames": [
+        1,
+        33
+      ],
+      "seconds": 1.3333333333333333,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_TurnL90",
+      "clip": "TurnL90",
+      "fps": 24,
+      "frames": [
+        1,
+        41
+      ],
+      "seconds": 1.6666666666666667,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_TurnR90",
+      "clip": "TurnR90",
+      "fps": 24,
+      "frames": [
+        1,
+        41
+      ],
+      "seconds": 1.6666666666666667,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_WalkTurnL",
+      "clip": "WalkTurnL",
+      "fps": 24,
+      "frames": [
+        1,
+        33
+      ],
+      "seconds": 1.3333333333333333,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": -45,
+      "nominal_forward_speed_mps": 0.31641
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_WalkTurnR",
+      "clip": "WalkTurnR",
+      "fps": 24,
+      "frames": [
+        1,
+        33
+      ],
+      "seconds": 1.3333333333333333,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 45,
+      "nominal_forward_speed_mps": 0.31641
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_RunTurnL",
+      "clip": "RunTurnL",
+      "fps": 24,
+      "frames": [
+        1,
+        19
+      ],
+      "seconds": 0.75,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": -45,
+      "nominal_forward_speed_mps": 1.29825
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_RunTurnR",
+      "clip": "RunTurnR",
+      "fps": 24,
+      "frames": [
+        1,
+        19
+      ],
+      "seconds": 0.75,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 45,
+      "nominal_forward_speed_mps": 1.29825
+    },
+    {
+      "rig": "SK_ER_MOB_AshHound_01",
+      "action": "AN_ER_MOB_AshHound_01_Idle",
+      "clip": "Idle",
+      "fps": 24,
+      "frames": [
+        1,
+        49
+      ],
+      "seconds": 2.0,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_AshHound_01",
+      "action": "AN_ER_MOB_AshHound_01_Walk",
+      "clip": "Walk",
+      "fps": 24,
+      "frames": [
+        1,
+        33
+      ],
+      "seconds": 1.3333333333333333,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0.24167
+    },
+    {
+      "rig": "SK_ER_MOB_AshHound_01",
+      "action": "AN_ER_MOB_AshHound_01_Run",
+      "clip": "Run",
+      "fps": 24,
+      "frames": [
+        1,
+        17
+      ],
+      "seconds": 0.6666666666666666,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 1.82419
+    },
+    {
+      "rig": "SK_ER_MOB_AshHound_01",
+      "action": "AN_ER_MOB_AshHound_01_Jump",
+      "clip": "Jump",
+      "fps": 24,
+      "frames": [
+        1,
+        41
+      ],
+      "seconds": 1.6666666666666667,
+      "loop": false,
+      "root_motion": "vertical_jump_arc",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_AshHound_01",
+      "action": "AN_ER_MOB_AshHound_01_TurnL45",
+      "clip": "TurnL45",
+      "fps": 24,
+      "frames": [
+        1,
+        49
+      ],
+      "seconds": 2.0,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_AshHound_01",
+      "action": "AN_ER_MOB_AshHound_01_TurnR45",
+      "clip": "TurnR45",
+      "fps": 24,
+      "frames": [
+        1,
+        49
+      ],
+      "seconds": 2.0,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_AshHound_01",
+      "action": "AN_ER_MOB_AshHound_01_TurnL90",
+      "clip": "TurnL90",
+      "fps": 24,
+      "frames": [
+        1,
+        73
+      ],
+      "seconds": 3.0,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_AshHound_01",
+      "action": "AN_ER_MOB_AshHound_01_TurnR90",
+      "clip": "TurnR90",
+      "fps": 24,
+      "frames": [
+        1,
+        73
+      ],
+      "seconds": 3.0,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_AshHound_01",
+      "action": "AN_ER_MOB_AshHound_01_WalkTurnL",
+      "clip": "WalkTurnL",
+      "fps": 24,
+      "frames": [
+        1,
+        33
+      ],
+      "seconds": 1.3333333333333333,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": -45,
+      "nominal_forward_speed_mps": 0.24167
+    },
+    {
+      "rig": "SK_ER_MOB_AshHound_01",
+      "action": "AN_ER_MOB_AshHound_01_WalkTurnR",
+      "clip": "WalkTurnR",
+      "fps": 24,
+      "frames": [
+        1,
+        33
+      ],
+      "seconds": 1.3333333333333333,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 45,
+      "nominal_forward_speed_mps": 0.24167
+    },
+    {
+      "rig": "SK_ER_MOB_AshHound_01",
+      "action": "AN_ER_MOB_AshHound_01_RunTurnL",
+      "clip": "RunTurnL",
+      "fps": 24,
+      "frames": [
+        1,
+        17
+      ],
+      "seconds": 0.6666666666666666,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": -45,
+      "nominal_forward_speed_mps": 1.82419
+    },
+    {
+      "rig": "SK_ER_MOB_AshHound_01",
+      "action": "AN_ER_MOB_AshHound_01_RunTurnR",
+      "clip": "RunTurnR",
+      "fps": 24,
+      "frames": [
+        1,
+        17
+      ],
+      "seconds": 0.6666666666666666,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 45,
+      "nominal_forward_speed_mps": 1.82419
+    },
+    {
+      "rig": "SK_ER_MOB_Wolf_01",
+      "action": "AN_ER_MOB_Wolf_01_Idle",
+      "clip": "Idle",
+      "fps": 24,
+      "frames": [
+        1,
+        49
+      ],
+      "seconds": 2.0,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Wolf_01",
+      "action": "AN_ER_MOB_Wolf_01_Walk",
+      "clip": "Walk",
+      "fps": 24,
+      "frames": [
+        1,
+        33
+      ],
+      "seconds": 1.3333333333333333,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0.26667
+    },
+    {
+      "rig": "SK_ER_MOB_Wolf_01",
+      "action": "AN_ER_MOB_Wolf_01_Run",
+      "clip": "Run",
+      "fps": 24,
+      "frames": [
+        1,
+        17
+      ],
+      "seconds": 0.6666666666666666,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 2.0129
+    },
+    {
+      "rig": "SK_ER_MOB_Wolf_01",
+      "action": "AN_ER_MOB_Wolf_01_Jump",
+      "clip": "Jump",
+      "fps": 24,
+      "frames": [
+        1,
+        41
+      ],
+      "seconds": 1.6666666666666667,
+      "loop": false,
+      "root_motion": "vertical_jump_arc",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Wolf_01",
+      "action": "AN_ER_MOB_Wolf_01_TurnL45",
+      "clip": "TurnL45",
+      "fps": 24,
+      "frames": [
+        1,
+        49
+      ],
+      "seconds": 2.0,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Wolf_01",
+      "action": "AN_ER_MOB_Wolf_01_TurnR45",
+      "clip": "TurnR45",
+      "fps": 24,
+      "frames": [
+        1,
+        49
+      ],
+      "seconds": 2.0,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Wolf_01",
+      "action": "AN_ER_MOB_Wolf_01_TurnL90",
+      "clip": "TurnL90",
+      "fps": 24,
+      "frames": [
+        1,
+        73
+      ],
+      "seconds": 3.0,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Wolf_01",
+      "action": "AN_ER_MOB_Wolf_01_TurnR90",
+      "clip": "TurnR90",
+      "fps": 24,
+      "frames": [
+        1,
+        73
+      ],
+      "seconds": 3.0,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Wolf_01",
+      "action": "AN_ER_MOB_Wolf_01_WalkTurnL",
+      "clip": "WalkTurnL",
+      "fps": 24,
+      "frames": [
+        1,
+        33
+      ],
+      "seconds": 1.3333333333333333,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": -45,
+      "nominal_forward_speed_mps": 0.26667
+    },
+    {
+      "rig": "SK_ER_MOB_Wolf_01",
+      "action": "AN_ER_MOB_Wolf_01_WalkTurnR",
+      "clip": "WalkTurnR",
+      "fps": 24,
+      "frames": [
+        1,
+        33
+      ],
+      "seconds": 1.3333333333333333,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 45,
+      "nominal_forward_speed_mps": 0.26667
+    },
+    {
+      "rig": "SK_ER_MOB_Wolf_01",
+      "action": "AN_ER_MOB_Wolf_01_RunTurnL",
+      "clip": "RunTurnL",
+      "fps": 24,
+      "frames": [
+        1,
+        17
+      ],
+      "seconds": 0.6666666666666666,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": -45,
+      "nominal_forward_speed_mps": 2.0129
+    },
+    {
+      "rig": "SK_ER_MOB_Wolf_01",
+      "action": "AN_ER_MOB_Wolf_01_RunTurnR",
+      "clip": "RunTurnR",
+      "fps": 24,
+      "frames": [
+        1,
+        17
+      ],
+      "seconds": 0.6666666666666666,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 45,
+      "nominal_forward_speed_mps": 2.0129
+    },
+    {
+      "rig": "SK_ER_MOB_Boar_01",
+      "action": "AN_ER_MOB_Boar_01_Idle",
+      "clip": "Idle",
+      "fps": 24,
+      "frames": [
+        1,
+        49
+      ],
+      "seconds": 2.0,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Boar_01",
+      "action": "AN_ER_MOB_Boar_01_Walk",
+      "clip": "Walk",
+      "fps": 24,
+      "frames": [
+        1,
+        35
+      ],
+      "seconds": 1.4166666666666667,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0.12941
+    },
+    {
+      "rig": "SK_ER_MOB_Boar_01",
+      "action": "AN_ER_MOB_Boar_01_Run",
+      "clip": "Run",
+      "fps": 24,
+      "frames": [
+        1,
+        21
+      ],
+      "seconds": 0.8333333333333334,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0.585
+    },
+    {
+      "rig": "SK_ER_MOB_Boar_01",
+      "action": "AN_ER_MOB_Boar_01_Jump",
+      "clip": "Jump",
+      "fps": 24,
+      "frames": [
+        1,
+        41
+      ],
+      "seconds": 1.6666666666666667,
+      "loop": false,
+      "root_motion": "vertical_jump_arc",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Boar_01",
+      "action": "AN_ER_MOB_Boar_01_TurnL45",
+      "clip": "TurnL45",
+      "fps": 24,
+      "frames": [
+        1,
+        49
+      ],
+      "seconds": 2.0,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Boar_01",
+      "action": "AN_ER_MOB_Boar_01_TurnR45",
+      "clip": "TurnR45",
+      "fps": 24,
+      "frames": [
+        1,
+        49
+      ],
+      "seconds": 2.0,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Boar_01",
+      "action": "AN_ER_MOB_Boar_01_TurnL90",
+      "clip": "TurnL90",
+      "fps": 24,
+      "frames": [
+        1,
+        73
+      ],
+      "seconds": 3.0,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Boar_01",
+      "action": "AN_ER_MOB_Boar_01_TurnR90",
+      "clip": "TurnR90",
+      "fps": 24,
+      "frames": [
+        1,
+        73
+      ],
+      "seconds": 3.0,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Boar_01",
+      "action": "AN_ER_MOB_Boar_01_WalkTurnL",
+      "clip": "WalkTurnL",
+      "fps": 24,
+      "frames": [
+        1,
+        35
+      ],
+      "seconds": 1.4166666666666667,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": -45,
+      "nominal_forward_speed_mps": 0.12941
+    },
+    {
+      "rig": "SK_ER_MOB_Boar_01",
+      "action": "AN_ER_MOB_Boar_01_WalkTurnR",
+      "clip": "WalkTurnR",
+      "fps": 24,
+      "frames": [
+        1,
+        35
+      ],
+      "seconds": 1.4166666666666667,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 45,
+      "nominal_forward_speed_mps": 0.12941
+    },
+    {
+      "rig": "SK_ER_MOB_Boar_01",
+      "action": "AN_ER_MOB_Boar_01_RunTurnL",
+      "clip": "RunTurnL",
+      "fps": 24,
+      "frames": [
+        1,
+        21
+      ],
+      "seconds": 0.8333333333333334,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": -45,
+      "nominal_forward_speed_mps": 0.585
+    },
+    {
+      "rig": "SK_ER_MOB_Boar_01",
+      "action": "AN_ER_MOB_Boar_01_RunTurnR",
+      "clip": "RunTurnR",
+      "fps": 24,
+      "frames": [
+        1,
+        21
+      ],
+      "seconds": 0.8333333333333334,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 45,
+      "nominal_forward_speed_mps": 0.585
+    },
+    {
+      "rig": "SK_ER_MOB_Bear_01",
+      "action": "AN_ER_MOB_Bear_01_Idle",
+      "clip": "Idle",
+      "fps": 24,
+      "frames": [
+        1,
+        49
+      ],
+      "seconds": 2.0,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Bear_01",
+      "action": "AN_ER_MOB_Bear_01_Walk",
+      "clip": "Walk",
+      "fps": 24,
+      "frames": [
+        1,
+        41
+      ],
+      "seconds": 1.6666666666666667,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0.20222
+    },
+    {
+      "rig": "SK_ER_MOB_Bear_01",
+      "action": "AN_ER_MOB_Bear_01_Run",
+      "clip": "Run",
+      "fps": 24,
+      "frames": [
+        1,
+        23
+      ],
+      "seconds": 0.9166666666666666,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 1.38768
+    },
+    {
+      "rig": "SK_ER_MOB_Bear_01",
+      "action": "AN_ER_MOB_Bear_01_Jump",
+      "clip": "Jump",
+      "fps": 24,
+      "frames": [
+        1,
+        41
+      ],
+      "seconds": 1.6666666666666667,
+      "loop": false,
+      "root_motion": "vertical_jump_arc",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Bear_01",
+      "action": "AN_ER_MOB_Bear_01_TurnL45",
+      "clip": "TurnL45",
+      "fps": 24,
+      "frames": [
+        1,
+        49
+      ],
+      "seconds": 2.0,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Bear_01",
+      "action": "AN_ER_MOB_Bear_01_TurnR45",
+      "clip": "TurnR45",
+      "fps": 24,
+      "frames": [
+        1,
+        49
+      ],
+      "seconds": 2.0,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Bear_01",
+      "action": "AN_ER_MOB_Bear_01_TurnL90",
+      "clip": "TurnL90",
+      "fps": 24,
+      "frames": [
+        1,
+        73
+      ],
+      "seconds": 3.0,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Bear_01",
+      "action": "AN_ER_MOB_Bear_01_TurnR90",
+      "clip": "TurnR90",
+      "fps": 24,
+      "frames": [
+        1,
+        73
+      ],
+      "seconds": 3.0,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Bear_01",
+      "action": "AN_ER_MOB_Bear_01_WalkTurnL",
+      "clip": "WalkTurnL",
+      "fps": 24,
+      "frames": [
+        1,
+        41
+      ],
+      "seconds": 1.6666666666666667,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": -45,
+      "nominal_forward_speed_mps": 0.20222
+    },
+    {
+      "rig": "SK_ER_MOB_Bear_01",
+      "action": "AN_ER_MOB_Bear_01_WalkTurnR",
+      "clip": "WalkTurnR",
+      "fps": 24,
+      "frames": [
+        1,
+        41
+      ],
+      "seconds": 1.6666666666666667,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 45,
+      "nominal_forward_speed_mps": 0.20222
+    },
+    {
+      "rig": "SK_ER_MOB_Bear_01",
+      "action": "AN_ER_MOB_Bear_01_RunTurnL",
+      "clip": "RunTurnL",
+      "fps": 24,
+      "frames": [
+        1,
+        23
+      ],
+      "seconds": 0.9166666666666666,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": -45,
+      "nominal_forward_speed_mps": 1.38768
+    },
+    {
+      "rig": "SK_ER_MOB_Bear_01",
+      "action": "AN_ER_MOB_Bear_01_RunTurnR",
+      "clip": "RunTurnR",
+      "fps": 24,
+      "frames": [
+        1,
+        23
+      ],
+      "seconds": 0.9166666666666666,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 45,
+      "nominal_forward_speed_mps": 1.38768
+    },
+    {
+      "rig": "SK_ER_MOB_Deer_01",
+      "action": "AN_ER_MOB_Deer_01_Idle",
+      "clip": "Idle",
+      "fps": 24,
+      "frames": [
+        1,
+        49
+      ],
+      "seconds": 2.0,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Deer_01",
+      "action": "AN_ER_MOB_Deer_01_Walk",
+      "clip": "Walk",
+      "fps": 24,
+      "frames": [
+        1,
+        33
+      ],
+      "seconds": 1.3333333333333333,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0.31111
+    },
+    {
+      "rig": "SK_ER_MOB_Deer_01",
+      "action": "AN_ER_MOB_Deer_01_Run",
+      "clip": "Run",
+      "fps": 24,
+      "frames": [
+        1,
+        17
+      ],
+      "seconds": 0.6666666666666666,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 2.34839
+    },
+    {
+      "rig": "SK_ER_MOB_Deer_01",
+      "action": "AN_ER_MOB_Deer_01_Jump",
+      "clip": "Jump",
+      "fps": 24,
+      "frames": [
+        1,
+        41
+      ],
+      "seconds": 1.6666666666666667,
+      "loop": false,
+      "root_motion": "vertical_jump_arc",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Deer_01",
+      "action": "AN_ER_MOB_Deer_01_TurnL45",
+      "clip": "TurnL45",
+      "fps": 24,
+      "frames": [
+        1,
+        49
+      ],
+      "seconds": 2.0,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Deer_01",
+      "action": "AN_ER_MOB_Deer_01_TurnR45",
+      "clip": "TurnR45",
+      "fps": 24,
+      "frames": [
+        1,
+        49
+      ],
+      "seconds": 2.0,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Deer_01",
+      "action": "AN_ER_MOB_Deer_01_TurnL90",
+      "clip": "TurnL90",
+      "fps": 24,
+      "frames": [
+        1,
+        73
+      ],
+      "seconds": 3.0,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Deer_01",
+      "action": "AN_ER_MOB_Deer_01_TurnR90",
+      "clip": "TurnR90",
+      "fps": 24,
+      "frames": [
+        1,
+        73
+      ],
+      "seconds": 3.0,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Deer_01",
+      "action": "AN_ER_MOB_Deer_01_WalkTurnL",
+      "clip": "WalkTurnL",
+      "fps": 24,
+      "frames": [
+        1,
+        33
+      ],
+      "seconds": 1.3333333333333333,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": -45,
+      "nominal_forward_speed_mps": 0.31111
+    },
+    {
+      "rig": "SK_ER_MOB_Deer_01",
+      "action": "AN_ER_MOB_Deer_01_WalkTurnR",
+      "clip": "WalkTurnR",
+      "fps": 24,
+      "frames": [
+        1,
+        33
+      ],
+      "seconds": 1.3333333333333333,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 45,
+      "nominal_forward_speed_mps": 0.31111
+    },
+    {
+      "rig": "SK_ER_MOB_Deer_01",
+      "action": "AN_ER_MOB_Deer_01_RunTurnL",
+      "clip": "RunTurnL",
+      "fps": 24,
+      "frames": [
+        1,
+        17
+      ],
+      "seconds": 0.6666666666666666,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": -45,
+      "nominal_forward_speed_mps": 2.34839
+    },
+    {
+      "rig": "SK_ER_MOB_Deer_01",
+      "action": "AN_ER_MOB_Deer_01_RunTurnR",
+      "clip": "RunTurnR",
+      "fps": 24,
+      "frames": [
+        1,
+        17
+      ],
+      "seconds": 0.6666666666666666,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 45,
+      "nominal_forward_speed_mps": 2.34839
+    },
+    {
+      "rig": "SK_ER_MOB_Goat_01",
+      "action": "AN_ER_MOB_Goat_01_Idle",
+      "clip": "Idle",
+      "fps": 24,
+      "frames": [
+        1,
+        49
+      ],
+      "seconds": 2.0,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Goat_01",
+      "action": "AN_ER_MOB_Goat_01_Walk",
+      "clip": "Walk",
+      "fps": 24,
+      "frames": [
+        1,
+        31
+      ],
+      "seconds": 1.25,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0.23111
+    },
+    {
+      "rig": "SK_ER_MOB_Goat_01",
+      "action": "AN_ER_MOB_Goat_01_Run",
+      "clip": "Run",
+      "fps": 24,
+      "frames": [
+        1,
+        17
+      ],
+      "seconds": 0.6666666666666666,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 1.63548
+    },
+    {
+      "rig": "SK_ER_MOB_Goat_01",
+      "action": "AN_ER_MOB_Goat_01_Jump",
+      "clip": "Jump",
+      "fps": 24,
+      "frames": [
+        1,
+        41
+      ],
+      "seconds": 1.6666666666666667,
+      "loop": false,
+      "root_motion": "vertical_jump_arc",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Goat_01",
+      "action": "AN_ER_MOB_Goat_01_TurnL45",
+      "clip": "TurnL45",
+      "fps": 24,
+      "frames": [
+        1,
+        49
+      ],
+      "seconds": 2.0,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Goat_01",
+      "action": "AN_ER_MOB_Goat_01_TurnR45",
+      "clip": "TurnR45",
+      "fps": 24,
+      "frames": [
+        1,
+        49
+      ],
+      "seconds": 2.0,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Goat_01",
+      "action": "AN_ER_MOB_Goat_01_TurnL90",
+      "clip": "TurnL90",
+      "fps": 24,
+      "frames": [
+        1,
+        73
+      ],
+      "seconds": 3.0,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Goat_01",
+      "action": "AN_ER_MOB_Goat_01_TurnR90",
+      "clip": "TurnR90",
+      "fps": 24,
+      "frames": [
+        1,
+        73
+      ],
+      "seconds": 3.0,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Goat_01",
+      "action": "AN_ER_MOB_Goat_01_WalkTurnL",
+      "clip": "WalkTurnL",
+      "fps": 24,
+      "frames": [
+        1,
+        31
+      ],
+      "seconds": 1.25,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": -45,
+      "nominal_forward_speed_mps": 0.23111
+    },
+    {
+      "rig": "SK_ER_MOB_Goat_01",
+      "action": "AN_ER_MOB_Goat_01_WalkTurnR",
+      "clip": "WalkTurnR",
+      "fps": 24,
+      "frames": [
+        1,
+        31
+      ],
+      "seconds": 1.25,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 45,
+      "nominal_forward_speed_mps": 0.23111
+    },
+    {
+      "rig": "SK_ER_MOB_Goat_01",
+      "action": "AN_ER_MOB_Goat_01_RunTurnL",
+      "clip": "RunTurnL",
+      "fps": 24,
+      "frames": [
+        1,
+        17
+      ],
+      "seconds": 0.6666666666666666,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": -45,
+      "nominal_forward_speed_mps": 1.63548
+    },
+    {
+      "rig": "SK_ER_MOB_Goat_01",
+      "action": "AN_ER_MOB_Goat_01_RunTurnR",
+      "clip": "RunTurnR",
+      "fps": 24,
+      "frames": [
+        1,
+        17
+      ],
+      "seconds": 0.6666666666666666,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 45,
+      "nominal_forward_speed_mps": 1.63548
+    },
+    {
+      "rig": "SK_ER_MOB_Hare_01",
+      "action": "AN_ER_MOB_Hare_01_Idle",
+      "clip": "Idle",
+      "fps": 24,
+      "frames": [
+        1,
+        49
+      ],
+      "seconds": 2.0,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Hare_01",
+      "action": "AN_ER_MOB_Hare_01_Walk",
+      "clip": "Walk",
+      "fps": 24,
+      "frames": [
+        1,
+        29
+      ],
+      "seconds": 1.1666666666666667,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0.09067
+    },
+    {
+      "rig": "SK_ER_MOB_Hare_01",
+      "action": "AN_ER_MOB_Hare_01_Run",
+      "clip": "Run",
+      "fps": 24,
+      "frames": [
+        1,
+        15
+      ],
+      "seconds": 0.5833333333333334,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0.68439
+    },
+    {
+      "rig": "SK_ER_MOB_Hare_01",
+      "action": "AN_ER_MOB_Hare_01_Jump",
+      "clip": "Jump",
+      "fps": 24,
+      "frames": [
+        1,
+        41
+      ],
+      "seconds": 1.6666666666666667,
+      "loop": false,
+      "root_motion": "vertical_jump_arc",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Hare_01",
+      "action": "AN_ER_MOB_Hare_01_TurnL45",
+      "clip": "TurnL45",
+      "fps": 24,
+      "frames": [
+        1,
+        49
+      ],
+      "seconds": 2.0,
+      "loop": false,
+      "root_motion": "yaw_and_small_hops",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0,
+      "turn_gait": "four small pivot hops; planted feet rotate only during flight"
+    },
+    {
+      "rig": "SK_ER_MOB_Hare_01",
+      "action": "AN_ER_MOB_Hare_01_TurnR45",
+      "clip": "TurnR45",
+      "fps": 24,
+      "frames": [
+        1,
+        49
+      ],
+      "seconds": 2.0,
+      "loop": false,
+      "root_motion": "yaw_and_small_hops",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0,
+      "turn_gait": "four small pivot hops; planted feet rotate only during flight"
+    },
+    {
+      "rig": "SK_ER_MOB_Hare_01",
+      "action": "AN_ER_MOB_Hare_01_TurnL90",
+      "clip": "TurnL90",
+      "fps": 24,
+      "frames": [
+        1,
+        73
+      ],
+      "seconds": 3.0,
+      "loop": false,
+      "root_motion": "yaw_and_small_hops",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0,
+      "turn_gait": "four small pivot hops; planted feet rotate only during flight"
+    },
+    {
+      "rig": "SK_ER_MOB_Hare_01",
+      "action": "AN_ER_MOB_Hare_01_TurnR90",
+      "clip": "TurnR90",
+      "fps": 24,
+      "frames": [
+        1,
+        73
+      ],
+      "seconds": 3.0,
+      "loop": false,
+      "root_motion": "yaw_and_small_hops",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0,
+      "turn_gait": "four small pivot hops; planted feet rotate only during flight"
+    },
+    {
+      "rig": "SK_ER_MOB_Hare_01",
+      "action": "AN_ER_MOB_Hare_01_WalkTurnL",
+      "clip": "WalkTurnL",
+      "fps": 24,
+      "frames": [
+        1,
+        29
+      ],
+      "seconds": 1.1666666666666667,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": -45,
+      "nominal_forward_speed_mps": 0.09067
+    },
+    {
+      "rig": "SK_ER_MOB_Hare_01",
+      "action": "AN_ER_MOB_Hare_01_WalkTurnR",
+      "clip": "WalkTurnR",
+      "fps": 24,
+      "frames": [
+        1,
+        29
+      ],
+      "seconds": 1.1666666666666667,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 45,
+      "nominal_forward_speed_mps": 0.09067
+    },
+    {
+      "rig": "SK_ER_MOB_Hare_01",
+      "action": "AN_ER_MOB_Hare_01_RunTurnL",
+      "clip": "RunTurnL",
+      "fps": 24,
+      "frames": [
+        1,
+        15
+      ],
+      "seconds": 0.5833333333333334,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": -45,
+      "nominal_forward_speed_mps": 0.68439
+    },
+    {
+      "rig": "SK_ER_MOB_Hare_01",
+      "action": "AN_ER_MOB_Hare_01_RunTurnR",
+      "clip": "RunTurnR",
+      "fps": 24,
+      "frames": [
+        1,
+        15
+      ],
+      "seconds": 0.5833333333333334,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 45,
+      "nominal_forward_speed_mps": 0.68439
+    }
+  ]
+}

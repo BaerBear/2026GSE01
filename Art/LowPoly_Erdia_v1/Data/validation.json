@@ -1,0 +1,857 @@
+{
+  "mesh_count": 94,
+  "npc_parts": 42,
+  "environment_meshes": 52,
+  "resident_presets": 42,
+  "total_appearance_presets": 46,
+  "appearance_errors": [],
+  "geometry": [
+    {
+      "mesh": "SM_ER_NPC_Head_Male_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 32328
+    },
+    {
+      "mesh": "SM_ER_NPC_Head_Female_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 32340
+    },
+    {
+      "mesh": "SM_ER_NPC_Hair_Short_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 9336
+    },
+    {
+      "mesh": "SM_ER_NPC_Hair_Long_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 26996
+    },
+    {
+      "mesh": "SM_ER_NPC_Hair_Tied_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 13288
+    },
+    {
+      "mesh": "SM_ER_NPC_Hair_Cropped_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 7736
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Tunic_M_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 31032
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Tunic_F_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 31032
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Padded_M_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 32708
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Padded_F_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 32708
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Plate_M_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 39332
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Plate_F_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 39328
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Archer_M_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 31592
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Archer_F_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 31592
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Scholar_M_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 30908
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Scholar_F_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 30908
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Priest_M_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 30244
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Priest_F_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 30244
+    },
+    {
+      "mesh": "SM_ER_NPC_Lower_Trousers_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 18532
+    },
+    {
+      "mesh": "SM_ER_NPC_Lower_Armored_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 30136
+    },
+    {
+      "mesh": "SM_ER_NPC_Lower_Robe_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 22812
+    },
+    {
+      "mesh": "SM_ER_NPC_Cloak_Short_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 7912
+    },
+    {
+      "mesh": "SM_ER_NPC_Cloak_Long_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 7904
+    },
+    {
+      "mesh": "SM_ER_NPC_Headwear_OpenHood_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 8488
+    },
+    {
+      "mesh": "SM_ER_NPC_Headwear_LedgerHelm_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 17324
+    },
+    {
+      "mesh": "SM_ER_NPC_Beard_Short_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 3072
+    },
+    {
+      "mesh": "SM_ER_NPC_Beard_Long_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 3060
+    },
+    {
+      "mesh": "SM_ER_NPC_Face_Scar_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 2280
+    },
+    {
+      "mesh": "SM_ER_NPC_Face_Eyepatch_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 5824
+    },
+    {
+      "mesh": "SM_ER_NPC_Back_TravelPack_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 10496
+    },
+    {
+      "mesh": "SM_ER_NPC_Back_Quiver_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 8328
+    },
+    {
+      "mesh": "SM_ER_NPC_Waist_Pouch_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 6428
+    },
+    {
+      "mesh": "SM_ER_NPC_Waist_Book_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 7632
+    },
+    {
+      "mesh": "SM_ER_NPC_Waist_Scrolls_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 5624
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Sword_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 8684
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Bow_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 9756
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Staff_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 6208
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Lantern_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 16572
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Axe_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 4288
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Pick_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 4460
+    },
+    {
+      "mesh": "SM_ER_NPC_HandL_Shield_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 4440
+    },
+    {
+      "mesh": "SM_ER_NPC_HandL_Torch_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 7156
+    },
+    {
+      "mesh": "SM_ER_Wall_Timber_2m_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 11756
+    },
+    {
+      "mesh": "SM_ER_Wall_Window_2m_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 21888
+    },
+    {
+      "mesh": "SM_ER_Wall_Doorway_2m_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 16364
+    },
+    {
+      "mesh": "SM_ER_Wall_Stone_2m_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 12632
+    },
+    {
+      "mesh": "SM_ER_Wall_StoneWindow_2m_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 23216
+    },
+    {
+      "mesh": "SM_ER_Door_Timber_1m_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 18776
+    },
+    {
+      "mesh": "SM_ER_Foundation_4m_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 4532
+    },
+    {
+      "mesh": "SM_ER_Roof_Gable_4m_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 12320
+    },
+    {
+      "mesh": "SM_ER_Roof_Thatch_4m_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 11520
+    },
+    {
+      "mesh": "SM_ER_Chimney_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 9116
+    },
+    {
+      "mesh": "SM_ER_Fence_Palisade_2m_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 14080
+    },
+    {
+      "mesh": "SM_ER_Fence_Stone_2m_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 43492
+    },
+    {
+      "mesh": "SM_ER_Fence_Rope_2m_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 10764
+    },
+    {
+      "mesh": "SM_ER_Gate_Timber_4m_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 12676
+    },
+    {
+      "mesh": "SM_ER_Mill_Tower_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 25688
+    },
+    {
+      "mesh": "SM_ER_Mill_Rotor_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 20312
+    },
+    {
+      "mesh": "SM_ER_Well_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 132480
+    },
+    {
+      "mesh": "SM_ER_BellTower_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 17208
+    },
+    {
+      "mesh": "SM_ER_Bell_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 9424
+    },
+    {
+      "mesh": "SM_ER_Mine_Entrance_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 30960
+    },
+    {
+      "mesh": "SM_ER_Quarry_Hoist_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 15784
+    },
+    {
+      "mesh": "SM_ER_Dock_Tile_2m_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 41956
+    },
+    {
+      "mesh": "SM_ER_Ferry_Boat_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 10772
+    },
+    {
+      "mesh": "SM_ER_Ruin_Tower_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 30460
+    },
+    {
+      "mesh": "SM_ER_Ruin_Wall_2m_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 63300
+    },
+    {
+      "mesh": "SM_ER_WhiteGate_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 14516
+    },
+    {
+      "mesh": "SM_ER_Market_Stall_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 20220
+    },
+    {
+      "mesh": "SM_ER_Campfire_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 27012
+    },
+    {
+      "mesh": "SM_ER_LogPile_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 26036
+    },
+    {
+      "mesh": "SM_ER_Barrel_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 20332
+    },
+    {
+      "mesh": "SM_ER_Crate_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 8036
+    },
+    {
+      "mesh": "SM_ER_GrainSack_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 11672
+    },
+    {
+      "mesh": "SM_ER_LanternPost_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 20728
+    },
+    {
+      "mesh": "SM_ER_Grave_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 8760
+    },
+    {
+      "mesh": "SM_ER_Ground_Tile_2m_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 4488
+    },
+    {
+      "mesh": "SM_ER_Water_Tile_2m_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 4792
+    },
+    {
+      "mesh": "SM_ER_Tree_Pine_Tall_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 8824
+    },
+    {
+      "mesh": "SM_ER_Tree_Pine_Young_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 8812
+    },
+    {
+      "mesh": "SM_ER_Tree_Dead_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 7524
+    },
+    {
+      "mesh": "SM_ER_Tree_Broadleaf_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 17024
+    },
+    {
+      "mesh": "SM_ER_Stump_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 9308
+    },
+    {
+      "mesh": "SM_ER_Grass_Green_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 6748
+    },
+    {
+      "mesh": "SM_ER_Grass_Dry_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 6760
+    },
+    {
+      "mesh": "SM_ER_Fern_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 24580
+    },
+    {
+      "mesh": "SM_ER_Bush_Leaf_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 6948
+    },
+    {
+      "mesh": "SM_ER_Bush_Dry_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 3980
+    },
+    {
+      "mesh": "SM_ER_Rock_Small_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 7492
+    },
+    {
+      "mesh": "SM_ER_Rock_Medium_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 7500
+    },
+    {
+      "mesh": "SM_ER_Rock_Large_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 7492
+    },
+    {
+      "mesh": "SM_ER_Rock_Red_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 7508
+    },
+    {
+      "mesh": "SM_ER_Flowers_Shelter_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 18932
+    },
+    {
+      "mesh": "SM_ER_Mushrooms_01",
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_triangles": 0,
+      "finite_coordinates": true,
+      "object_identity_transform": true,
+      "glb_bytes": 8672
+    }
+  ],
+  "verification_scope": "Blender geometry + GLB files + rendered art previews; game build/play/import/rigging not tested"
+}

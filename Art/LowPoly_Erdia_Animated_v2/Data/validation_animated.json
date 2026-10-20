@@ -1,0 +1,1858 @@
+{
+  "blend_reopened": true,
+  "rigs": [
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "bones": 33,
+      "clips": 12,
+      "max_ik_reach_excess_m": 0
+    },
+    {
+      "rig": "SK_ER_MOB_AshHound_01",
+      "bones": 27,
+      "clips": 12,
+      "max_ik_reach_excess_m": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Wolf_01",
+      "bones": 27,
+      "clips": 12,
+      "max_ik_reach_excess_m": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Boar_01",
+      "bones": 27,
+      "clips": 12,
+      "max_ik_reach_excess_m": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Bear_01",
+      "bones": 27,
+      "clips": 12,
+      "max_ik_reach_excess_m": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Deer_01",
+      "bones": 27,
+      "clips": 12,
+      "max_ik_reach_excess_m": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Goat_01",
+      "bones": 27,
+      "clips": 12,
+      "max_ik_reach_excess_m": 0
+    },
+    {
+      "rig": "SK_ER_MOB_Hare_01",
+      "bones": 27,
+      "clips": 12,
+      "max_ik_reach_excess_m": 0
+    }
+  ],
+  "weights": [
+    {
+      "mesh": "SM_ER_NPC_Head_Male_01",
+      "unweighted_vertices": 0,
+      "max_influences": 2,
+      "max_sum_error": 7.450580596923828e-09,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Head_Female_01",
+      "unweighted_vertices": 0,
+      "max_influences": 2,
+      "max_sum_error": 7.450580596923828e-09,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Hair_Short_01",
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "max_sum_error": 0,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Hair_Long_01",
+      "unweighted_vertices": 0,
+      "max_influences": 2,
+      "max_sum_error": 2.9802322387695312e-08,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Hair_Tied_01",
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "max_sum_error": 0,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Hair_Cropped_01",
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "max_sum_error": 0,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Tunic_M_01",
+      "unweighted_vertices": 0,
+      "max_influences": 2,
+      "max_sum_error": 2.9802322387695312e-08,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Tunic_F_01",
+      "unweighted_vertices": 0,
+      "max_influences": 2,
+      "max_sum_error": 2.9802322387695312e-08,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Padded_M_01",
+      "unweighted_vertices": 0,
+      "max_influences": 2,
+      "max_sum_error": 2.9802322387695312e-08,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Padded_F_01",
+      "unweighted_vertices": 0,
+      "max_influences": 2,
+      "max_sum_error": 2.9802322387695312e-08,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Plate_M_01",
+      "unweighted_vertices": 0,
+      "max_influences": 2,
+      "max_sum_error": 2.9802322387695312e-08,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Plate_F_01",
+      "unweighted_vertices": 0,
+      "max_influences": 2,
+      "max_sum_error": 2.9802322387695312e-08,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Archer_M_01",
+      "unweighted_vertices": 0,
+      "max_influences": 2,
+      "max_sum_error": 2.9802322387695312e-08,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Archer_F_01",
+      "unweighted_vertices": 0,
+      "max_influences": 2,
+      "max_sum_error": 2.9802322387695312e-08,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Scholar_M_01",
+      "unweighted_vertices": 0,
+      "max_influences": 2,
+      "max_sum_error": 2.9802322387695312e-08,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Scholar_F_01",
+      "unweighted_vertices": 0,
+      "max_influences": 2,
+      "max_sum_error": 2.9802322387695312e-08,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Priest_M_01",
+      "unweighted_vertices": 0,
+      "max_influences": 2,
+      "max_sum_error": 2.9802322387695312e-08,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Priest_F_01",
+      "unweighted_vertices": 0,
+      "max_influences": 2,
+      "max_sum_error": 2.9802322387695312e-08,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Lower_Trousers_01",
+      "unweighted_vertices": 0,
+      "max_influences": 2,
+      "max_sum_error": 0,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Lower_Armored_01",
+      "unweighted_vertices": 0,
+      "max_influences": 2,
+      "max_sum_error": 2.7008354663848877e-08,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Lower_Robe_01",
+      "unweighted_vertices": 0,
+      "max_influences": 3,
+      "max_sum_error": 8.791685104370117e-06,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Cloak_Short_01",
+      "unweighted_vertices": 0,
+      "max_influences": 2,
+      "max_sum_error": 2.9802322387695312e-08,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Cloak_Long_01",
+      "unweighted_vertices": 0,
+      "max_influences": 2,
+      "max_sum_error": 2.60770320892334e-08,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Headwear_OpenHood_01",
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "max_sum_error": 0,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Headwear_LedgerHelm_01",
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "max_sum_error": 0,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Beard_Short_01",
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "max_sum_error": 0,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Beard_Long_01",
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "max_sum_error": 0,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Face_Scar_01",
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "max_sum_error": 0,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Face_Eyepatch_01",
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "max_sum_error": 0,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Back_TravelPack_01",
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "max_sum_error": 0,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Back_Quiver_01",
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "max_sum_error": 0,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Waist_Pouch_01",
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "max_sum_error": 0,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Waist_Book_01",
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "max_sum_error": 0,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Waist_Scrolls_01",
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "max_sum_error": 0,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Sword_01",
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "max_sum_error": 0,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Bow_01",
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "max_sum_error": 0,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Staff_01",
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "max_sum_error": 0,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Lantern_01",
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "max_sum_error": 0,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Axe_01",
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "max_sum_error": 0,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Pick_01",
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "max_sum_error": 0,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_HandL_Shield_01",
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "max_sum_error": 0,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_HandL_Torch_01",
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "max_sum_error": 0,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_MOB_AshHound_01",
+      "unweighted_vertices": 0,
+      "max_influences": 2,
+      "max_sum_error": 2.9802322387695312e-08,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_MOB_Wolf_01",
+      "unweighted_vertices": 0,
+      "max_influences": 2,
+      "max_sum_error": 2.9802322387695312e-08,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_MOB_Boar_01",
+      "unweighted_vertices": 0,
+      "max_influences": 2,
+      "max_sum_error": 2.9802322387695312e-08,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_MOB_Bear_01",
+      "unweighted_vertices": 0,
+      "max_influences": 2,
+      "max_sum_error": 2.9802322387695312e-08,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_MOB_Deer_01",
+      "unweighted_vertices": 0,
+      "max_influences": 2,
+      "max_sum_error": 2.9802322387695312e-08,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_MOB_Goat_01",
+      "unweighted_vertices": 0,
+      "max_influences": 2,
+      "max_sum_error": 2.9802322387695312e-08,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    },
+    {
+      "mesh": "SM_ER_MOB_Hare_01",
+      "unweighted_vertices": 0,
+      "max_influences": 2,
+      "max_sum_error": 2.9802322387695312e-08,
+      "zero_area_triangles": 0,
+      "boundary_edges": 0
+    }
+  ],
+  "loops": [
+    {
+      "action": "AN_ER_NPC_Common_01_Idle",
+      "matrix_max_error": 4.898587368981641e-19
+    },
+    {
+      "action": "AN_ER_NPC_Common_01_Walk",
+      "matrix_max_error": 4.408728321890747e-18
+    },
+    {
+      "action": "AN_ER_NPC_Common_01_Run",
+      "matrix_max_error": 4.408728735481053e-18
+    },
+    {
+      "action": "AN_ER_NPC_Common_01_WalkTurnL",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_NPC_Common_01_WalkTurnR",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_NPC_Common_01_RunTurnL",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_NPC_Common_01_RunTurnR",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_Idle",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_Walk",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_Run",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_WalkTurnL",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_WalkTurnR",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_RunTurnL",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_RunTurnR",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_Idle",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_Walk",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_Run",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_WalkTurnL",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_WalkTurnR",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_RunTurnL",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_RunTurnR",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_Idle",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_Walk",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_Run",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_WalkTurnL",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_WalkTurnR",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_RunTurnL",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_RunTurnR",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_Idle",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_Walk",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_Run",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_WalkTurnL",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_WalkTurnR",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_RunTurnL",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_RunTurnR",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_Idle",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_Walk",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_Run",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_WalkTurnL",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_WalkTurnR",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_RunTurnL",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_RunTurnR",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_Idle",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_Walk",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_Run",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_WalkTurnL",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_WalkTurnR",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_RunTurnL",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_RunTurnR",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_Idle",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_Walk",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_Run",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_WalkTurnL",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_WalkTurnR",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_RunTurnL",
+      "matrix_max_error": 0.0
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_RunTurnR",
+      "matrix_max_error": 0.0
+    }
+  ],
+  "contacts": [
+    {
+      "action": "AN_ER_NPC_Common_01_Idle",
+      "max_baked_target_error_m": 3.728969573246209e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_NPC_Common_01_Walk",
+      "max_baked_target_error_m": 2.988602387924728e-07,
+      "nominal_forward_speed_mps": 0.31640626639127734,
+      "stance_velocity_residual_mps": 5.409018887316056e-06,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_NPC_Common_01_Run",
+      "max_baked_target_error_m": 3.1310172959343635e-07,
+      "nominal_forward_speed_mps": 1.2982456684112549,
+      "stance_velocity_residual_mps": 5.460253949450868e-06,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_NPC_Common_01_Jump",
+      "max_baked_target_error_m": 3.05031730123786e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_NPC_Common_01_TurnL45",
+      "max_baked_target_error_m": 3.1802722767610916e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 1.7766817507338418e-07
+    },
+    {
+      "action": "AN_ER_NPC_Common_01_TurnR45",
+      "max_baked_target_error_m": 3.429282915918114e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 1.904619351522847e-07
+    },
+    {
+      "action": "AN_ER_NPC_Common_01_TurnL90",
+      "max_baked_target_error_m": 3.281095879642072e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 2.3224922238147141e-07
+    },
+    {
+      "action": "AN_ER_NPC_Common_01_TurnR90",
+      "max_baked_target_error_m": 3.022367760514705e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 2.2003354294547488e-07
+    },
+    {
+      "action": "AN_ER_NPC_Common_01_WalkTurnL",
+      "max_baked_target_error_m": 3.791752651333652e-07,
+      "nominal_forward_speed_mps": 0.3164063133299351,
+      "stance_velocity_residual_mps": 5.467081504765464e-06,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_NPC_Common_01_WalkTurnR",
+      "max_baked_target_error_m": 3.791752651333652e-07,
+      "nominal_forward_speed_mps": 0.3164063133299351,
+      "stance_velocity_residual_mps": 5.467081504765464e-06,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_NPC_Common_01_RunTurnL",
+      "max_baked_target_error_m": 3.4313139139620823e-07,
+      "nominal_forward_speed_mps": 1.2982454697291057,
+      "stance_velocity_residual_mps": 5.0195463350837944e-06,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_NPC_Common_01_RunTurnR",
+      "max_baked_target_error_m": 3.4313139139620823e-07,
+      "nominal_forward_speed_mps": 1.2982454697291057,
+      "stance_velocity_residual_mps": 5.0195463350837944e-06,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_Idle",
+      "max_baked_target_error_m": 4.405933452240383e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_Walk",
+      "max_baked_target_error_m": 4.6289636394408544e-07,
+      "nominal_forward_speed_mps": 0.24166666648604654,
+      "stance_velocity_residual_mps": 8.666495365955393e-06,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_Run",
+      "max_baked_target_error_m": 5.101335873789695e-07,
+      "nominal_forward_speed_mps": 1.824193686246872,
+      "stance_velocity_residual_mps": 7.83546074480317e-06,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_Jump",
+      "max_baked_target_error_m": 5.380949403425392e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_TurnL45",
+      "max_baked_target_error_m": 4.899854376154358e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 4.495732439024922e-07
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_TurnR45",
+      "max_baked_target_error_m": 4.7145164071191475e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 5.897265149743822e-07
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_TurnL90",
+      "max_baked_target_error_m": 4.334163538291748e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 4.1516517745718456e-07
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_TurnR90",
+      "max_baked_target_error_m": 6.006965629924843e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 3.974031017152842e-07
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_WalkTurnL",
+      "max_baked_target_error_m": 4.770699320310986e-07,
+      "nominal_forward_speed_mps": 0.24166658520698547,
+      "stance_velocity_residual_mps": 1.381764357590821e-05,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_WalkTurnR",
+      "max_baked_target_error_m": 4.883967821768637e-07,
+      "nominal_forward_speed_mps": 0.24166656895117325,
+      "stance_velocity_residual_mps": 1.473417445312316e-05,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_RunTurnL",
+      "max_baked_target_error_m": 6.125809190003415e-07,
+      "nominal_forward_speed_mps": 1.824193350970745,
+      "stance_velocity_residual_mps": 1.2272913339550021e-05,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_RunTurnR",
+      "max_baked_target_error_m": 4.5807439532695406e-07,
+      "nominal_forward_speed_mps": 1.8241934850811958,
+      "stance_velocity_residual_mps": 7.954931555129467e-06,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_Idle",
+      "max_baked_target_error_m": 3.672010162577512e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_Walk",
+      "max_baked_target_error_m": 3.761620986868244e-07,
+      "nominal_forward_speed_mps": 0.2666666263883764,
+      "stance_velocity_residual_mps": 9.470435312050779e-06,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_Run",
+      "max_baked_target_error_m": 3.2816403427042423e-07,
+      "nominal_forward_speed_mps": 2.012902781367302,
+      "stance_velocity_residual_mps": 1.0039092670167589e-05,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_Jump",
+      "max_baked_target_error_m": 3.21326533747432e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_TurnL45",
+      "max_baked_target_error_m": 4.0377747728941526e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 4.5326236409709244e-07
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_TurnR45",
+      "max_baked_target_error_m": 5.006878857735229e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 5.45522943377062e-07
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_TurnL90",
+      "max_baked_target_error_m": 4.308471767545033e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 4.6079296159941634e-07
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_TurnR90",
+      "max_baked_target_error_m": 4.719811965439276e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 4.893052168743094e-07
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_WalkTurnL",
+      "max_baked_target_error_m": 4.097141946812725e-07,
+      "nominal_forward_speed_mps": 0.266666593876752,
+      "stance_velocity_residual_mps": 1.1972227586009473e-05,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_WalkTurnR",
+      "max_baked_target_error_m": 4.676686175607209e-07,
+      "nominal_forward_speed_mps": 0.2666666182604703,
+      "stance_velocity_residual_mps": 1.152764462586671e-05,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_RunTurnL",
+      "max_baked_target_error_m": 3.9789169796760945e-07,
+      "nominal_forward_speed_mps": 2.0129033625125885,
+      "stance_velocity_residual_mps": 9.497360032717824e-06,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_RunTurnR",
+      "max_baked_target_error_m": 3.6171782296712266e-07,
+      "nominal_forward_speed_mps": 2.0129033476114273,
+      "stance_velocity_residual_mps": 1.0766024510972763e-05,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_Idle",
+      "max_baked_target_error_m": 3.1680303253932744e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_Walk",
+      "max_baked_target_error_m": 3.397987559733206e-07,
+      "nominal_forward_speed_mps": 0.12941176891326905,
+      "stance_velocity_residual_mps": 6.6526801139286836e-06,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_Run",
+      "max_baked_target_error_m": 3.6010283153040923e-07,
+      "nominal_forward_speed_mps": 0.5849998891353607,
+      "stance_velocity_residual_mps": 9.314548875280383e-06,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_Jump",
+      "max_baked_target_error_m": 3.488272401904948e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_TurnL45",
+      "max_baked_target_error_m": 4.2670431921709637e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 4.3245470109377654e-07
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_TurnR45",
+      "max_baked_target_error_m": 4.023313522338867e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 4.0998508012883676e-07
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_TurnL90",
+      "max_baked_target_error_m": 4.300734308261219e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 4.3806626189020573e-07
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_TurnR90",
+      "max_baked_target_error_m": 5.172656463894183e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 4.2173182064547854e-07
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_WalkTurnL",
+      "max_baked_target_error_m": 4.4460680329309977e-07,
+      "nominal_forward_speed_mps": 0.1294118324915568,
+      "stance_velocity_residual_mps": 1.0982155799865723e-05,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_WalkTurnR",
+      "max_baked_target_error_m": 3.987278986054555e-07,
+      "nominal_forward_speed_mps": 0.12941172122955322,
+      "stance_velocity_residual_mps": 1.3180614062772804e-05,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_RunTurnL",
+      "max_baked_target_error_m": 5.1100338099844e-07,
+      "nominal_forward_speed_mps": 0.5850000008940697,
+      "stance_velocity_residual_mps": 1.2472191805223327e-05,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_RunTurnR",
+      "max_baked_target_error_m": 5.249355719628494e-07,
+      "nominal_forward_speed_mps": 0.585000067949295,
+      "stance_velocity_residual_mps": 1.0953154258907072e-05,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_Idle",
+      "max_baked_target_error_m": 3.839760639287569e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_Walk",
+      "max_baked_target_error_m": 4.238326148190466e-07,
+      "nominal_forward_speed_mps": 0.202222208182017,
+      "stance_velocity_residual_mps": 9.033213703842882e-06,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_Run",
+      "max_baked_target_error_m": 4.256623046721727e-07,
+      "nominal_forward_speed_mps": 1.3876833468675613,
+      "stance_velocity_residual_mps": 1.0129458216382417e-05,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_Jump",
+      "max_baked_target_error_m": 5.462855929083633e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_TurnL45",
+      "max_baked_target_error_m": 4.924151790695877e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 6.366214849809999e-07
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_TurnR45",
+      "max_baked_target_error_m": 5.068585679440186e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 4.777675730550706e-07
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_TurnL90",
+      "max_baked_target_error_m": 4.6743116204017766e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 4.6373505352721914e-07
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_TurnR90",
+      "max_baked_target_error_m": 5.625064995341561e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 6.516170622136065e-07
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_WalkTurnL",
+      "max_baked_target_error_m": 4.6361533361983434e-07,
+      "nominal_forward_speed_mps": 0.20222223467297024,
+      "stance_velocity_residual_mps": 1.1033140146414363e-05,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_WalkTurnR",
+      "max_baked_target_error_m": 4.944401986311989e-07,
+      "nominal_forward_speed_mps": 0.20222226778666177,
+      "stance_velocity_residual_mps": 1.483204578291377e-05,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_RunTurnL",
+      "max_baked_target_error_m": 4.6932744228910274e-07,
+      "nominal_forward_speed_mps": 1.3876832872629166,
+      "stance_velocity_residual_mps": 1.3741294673886003e-05,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_RunTurnR",
+      "max_baked_target_error_m": 5.280984981855556e-07,
+      "nominal_forward_speed_mps": 1.3876833468675613,
+      "stance_velocity_residual_mps": 9.32750798874734e-06,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_Idle",
+      "max_baked_target_error_m": 6.909785899288404e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_Walk",
+      "max_baked_target_error_m": 5.664401593431297e-07,
+      "nominal_forward_speed_mps": 0.3111109191721136,
+      "stance_velocity_residual_mps": 1.936022723370804e-05,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_Run",
+      "max_baked_target_error_m": 5.666361254999502e-07,
+      "nominal_forward_speed_mps": 2.3483868837356567,
+      "stance_velocity_residual_mps": 8.842605688184916e-06,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_Jump",
+      "max_baked_target_error_m": 6.33781263772748e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_TurnL45",
+      "max_baked_target_error_m": 6.605434495002478e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 5.294108069983278e-07
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_TurnR45",
+      "max_baked_target_error_m": 6.08763045543894e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 5.465395729271563e-07
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_TurnL90",
+      "max_baked_target_error_m": 6.767325894752498e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 6.413128093780672e-07
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_TurnR90",
+      "max_baked_target_error_m": 7.481807595868821e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 6.756653814765593e-07
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_WalkTurnL",
+      "max_baked_target_error_m": 5.859018341105432e-07,
+      "nominal_forward_speed_mps": 0.3111110817302357,
+      "stance_velocity_residual_mps": 1.7215839760346625e-05,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_WalkTurnR",
+      "max_baked_target_error_m": 6.795975119466412e-07,
+      "nominal_forward_speed_mps": 0.3111112199046395,
+      "stance_velocity_residual_mps": 1.6605644368520592e-05,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_RunTurnL",
+      "max_baked_target_error_m": 6.645650601678419e-07,
+      "nominal_forward_speed_mps": 2.348386749625206,
+      "stance_velocity_residual_mps": 1.38612520525099e-05,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_RunTurnR",
+      "max_baked_target_error_m": 7.404242902281788e-07,
+      "nominal_forward_speed_mps": 2.3483875691890717,
+      "stance_velocity_residual_mps": 9.41074102210548e-06,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_Idle",
+      "max_baked_target_error_m": 3.1994149913763833e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_Walk",
+      "max_baked_target_error_m": 3.5521380427659204e-07,
+      "nominal_forward_speed_mps": 0.23111122995615005,
+      "stance_velocity_residual_mps": 8.343372928403537e-06,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_Run",
+      "max_baked_target_error_m": 2.927613661347106e-07,
+      "nominal_forward_speed_mps": 1.635484528541565,
+      "stance_velocity_residual_mps": 9.186079430250398e-06,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_Jump",
+      "max_baked_target_error_m": 5.446573162823041e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_TurnL45",
+      "max_baked_target_error_m": 3.3922649734712273e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 4.298797767386334e-07
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_TurnR45",
+      "max_baked_target_error_m": 3.80604543568412e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 4.473451689564608e-07
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_TurnL90",
+      "max_baked_target_error_m": 4.2696442550106056e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 4.789859998358914e-07
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_TurnR90",
+      "max_baked_target_error_m": 4.3622497225715063e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 4.290395989682665e-07
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_WalkTurnL",
+      "max_baked_target_error_m": 3.6408876546831773e-07,
+      "nominal_forward_speed_mps": 0.23111116290092468,
+      "stance_velocity_residual_mps": 9.980174382186458e-06,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_WalkTurnR",
+      "max_baked_target_error_m": 3.112345721454236e-07,
+      "nominal_forward_speed_mps": 0.23111122101545334,
+      "stance_velocity_residual_mps": 8.711458941696133e-06,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_RunTurnL",
+      "max_baked_target_error_m": 3.40125328615705e-07,
+      "nominal_forward_speed_mps": 1.635484528541565,
+      "stance_velocity_residual_mps": 6.754287256955928e-06,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_RunTurnR",
+      "max_baked_target_error_m": 4.3622497225715063e-07,
+      "nominal_forward_speed_mps": 1.6354843616485595,
+      "stance_velocity_residual_mps": 8.767557577125253e-06,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_Idle",
+      "max_baked_target_error_m": 2.1658006092531433e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_Walk",
+      "max_baked_target_error_m": 1.9556887072930765e-07,
+      "nominal_forward_speed_mps": 0.09066658567737888,
+      "stance_velocity_residual_mps": 4.288124687343282e-06,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_Run",
+      "max_baked_target_error_m": 1.562846970811712e-07,
+      "nominal_forward_speed_mps": 0.6843869430678231,
+      "stance_velocity_residual_mps": 3.722786061674879e-06,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_Jump",
+      "max_baked_target_error_m": 2.425733297482089e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_TurnL45",
+      "max_baked_target_error_m": 2.3395297628801439e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 1.796873415035637e-07
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_TurnR45",
+      "max_baked_target_error_m": 2.216469463801908e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 1.8799110089133875e-07
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_TurnL90",
+      "max_baked_target_error_m": 3.1918151622104614e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 2.6492976276696357e-07
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_TurnR90",
+      "max_baked_target_error_m": 2.2611008443673727e-07,
+      "nominal_forward_speed_mps": 0,
+      "stance_velocity_residual_mps": 0,
+      "turn_stance_drift_m_per_frame": 2.4268772415671244e-07
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_WalkTurnL",
+      "max_baked_target_error_m": 2.1542358837725164e-07,
+      "nominal_forward_speed_mps": 0.09066666904333476,
+      "stance_velocity_residual_mps": 6.965858559406886e-06,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_WalkTurnR",
+      "max_baked_target_error_m": 2.425733297482089e-07,
+      "nominal_forward_speed_mps": 0.09066665454490765,
+      "stance_velocity_residual_mps": 6.083470916513435e-06,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_RunTurnL",
+      "max_baked_target_error_m": 2.79967400849699e-07,
+      "nominal_forward_speed_mps": 0.6843874284199306,
+      "stance_velocity_residual_mps": 5.772118231619229e-06,
+      "turn_stance_drift_m_per_frame": 0
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_RunTurnR",
+      "max_baked_target_error_m": 2.4314476359010817e-07,
+      "nominal_forward_speed_mps": 0.6843876072338649,
+      "stance_velocity_residual_mps": 4.757929335469033e-06,
+      "turn_stance_drift_m_per_frame": 0
+    }
+  ],
+  "glb": [
+    {
+      "file": "Exports/Creatures/SK_ER_MOB_AshHound_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 12,
+      "weight_sum_error": 2.9802322387695312e-08
+    },
+    {
+      "file": "Exports/Creatures/SK_ER_MOB_Bear_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 12,
+      "weight_sum_error": 2.9802322387695312e-08
+    },
+    {
+      "file": "Exports/Creatures/SK_ER_MOB_Boar_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 12,
+      "weight_sum_error": 2.9802322387695312e-08
+    },
+    {
+      "file": "Exports/Creatures/SK_ER_MOB_Deer_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 12,
+      "weight_sum_error": 2.9802322387695312e-08
+    },
+    {
+      "file": "Exports/Creatures/SK_ER_MOB_Goat_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 12,
+      "weight_sum_error": 2.9802322387695312e-08
+    },
+    {
+      "file": "Exports/Creatures/SK_ER_MOB_Hare_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 12,
+      "weight_sum_error": 2.9802322387695312e-08
+    },
+    {
+      "file": "Exports/Creatures/SK_ER_MOB_Wolf_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 12,
+      "weight_sum_error": 2.9802322387695312e-08
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Back_Quiver_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 0
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Back_TravelPack_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 0
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Beard_Long_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 0
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Beard_Short_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 0
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Cloak_Long_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 2.60770320892334e-08
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Cloak_Short_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 2.9802322387695312e-08
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Face_Eyepatch_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 0
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Face_Scar_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 0
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Hair_Cropped_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 0
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Hair_Long_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 2.9802322387695312e-08
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Hair_Short_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 0
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Hair_Tied_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 0
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_HandL_Shield_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 0
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_HandL_Torch_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 0
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_HandR_Axe_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 0
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_HandR_Bow_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 0
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_HandR_Lantern_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 0
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_HandR_Pick_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 0
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_HandR_Staff_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 0
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_HandR_Sword_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 0
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Head_Female_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 7.450580596923828e-09
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Head_Male_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 7.450580596923828e-09
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Headwear_LedgerHelm_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 0
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Headwear_OpenHood_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 0
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Lower_Armored_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 2.7008354663848877e-08
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Lower_Robe_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 5.960464477539063e-08
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Lower_Trousers_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 0
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Upper_Archer_F_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 2.9802322387695312e-08
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Upper_Archer_M_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 2.9802322387695312e-08
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Upper_Padded_F_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 2.9802322387695312e-08
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Upper_Padded_M_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 2.9802322387695312e-08
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Upper_Plate_F_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 2.9802322387695312e-08
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Upper_Plate_M_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 2.9802322387695312e-08
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Upper_Priest_F_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 2.9802322387695312e-08
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Upper_Priest_M_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 2.9802322387695312e-08
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Upper_Scholar_F_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 2.9802322387695312e-08
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Upper_Scholar_M_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 2.9802322387695312e-08
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Upper_Tunic_F_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 2.9802322387695312e-08
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Upper_Tunic_M_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 2.9802322387695312e-08
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Waist_Book_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 0
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Waist_Pouch_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 0
+    },
+    {
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Waist_Scrolls_01.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 1,
+      "clips": 0,
+      "weight_sum_error": 0
+    },
+    {
+      "file": "Exports/NPC_Presets/SK_ER_npc_elad.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 8,
+      "clips": 12,
+      "weight_sum_error": 5.960464477539063e-08
+    },
+    {
+      "file": "Exports/NPC_Presets/SK_ER_npc_maren.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 7,
+      "clips": 12,
+      "weight_sum_error": 5.960464477539063e-08
+    },
+    {
+      "file": "Exports/NPC_Presets/SK_ER_npc_rau.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 7,
+      "clips": 12,
+      "weight_sum_error": 2.9802322387695312e-08
+    },
+    {
+      "file": "Exports/NPC_Presets/SK_ER_npc_sera.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 8,
+      "clips": 12,
+      "weight_sum_error": 2.9802322387695312e-08
+    },
+    {
+      "file": "Exports/NPC_Presets/SK_ER_npc_varkan.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 9,
+      "clips": 12,
+      "weight_sum_error": 2.9802322387695312e-08
+    },
+    {
+      "file": "Exports/NPC_Presets/SK_ER_npc_vir.glb",
+      "scenes": 1,
+      "skins": 1,
+      "meshes": 5,
+      "clips": 12,
+      "weight_sum_error": 2.9802322387695312e-08
+    }
+  ],
+  "roundtrip": [
+    {
+      "file": "SK_ER_MOB_AshHound_01.glb",
+      "imported_clips": 12,
+      "max_joint_position_error_m": 9.579719996717828e-07
+    },
+    {
+      "file": "SK_ER_MOB_Wolf_01.glb",
+      "imported_clips": 12,
+      "max_joint_position_error_m": 7.708740973275824e-07
+    },
+    {
+      "file": "SK_ER_MOB_Boar_01.glb",
+      "imported_clips": 12,
+      "max_joint_position_error_m": 8.280551716005499e-07
+    },
+    {
+      "file": "SK_ER_MOB_Bear_01.glb",
+      "imported_clips": 12,
+      "max_joint_position_error_m": 8.222687042547104e-07
+    },
+    {
+      "file": "SK_ER_MOB_Deer_01.glb",
+      "imported_clips": 12,
+      "max_joint_position_error_m": 9.052223629803787e-07
+    },
+    {
+      "file": "SK_ER_MOB_Goat_01.glb",
+      "imported_clips": 12,
+      "max_joint_position_error_m": 6.171401855313426e-07
+    },
+    {
+      "file": "SK_ER_MOB_Hare_01.glb",
+      "imported_clips": 12,
+      "max_joint_position_error_m": 3.3394895242176905e-07
+    },
+    {
+      "file": "SK_ER_npc_rau.glb",
+      "imported_clips": 12,
+      "max_joint_position_error_m": 3.7940344564301873e-07
+    },
+    {
+      "file": "SK_ER_npc_vir.glb",
+      "imported_clips": 12,
+      "max_joint_position_error_m": 3.5771767222941514e-07
+    },
+    {
+      "file": "SK_ER_npc_sera.glb",
+      "imported_clips": 12,
+      "max_joint_position_error_m": 3.7940344564301873e-07
+    },
+    {
+      "file": "SK_ER_npc_maren.glb",
+      "imported_clips": 12,
+      "max_joint_position_error_m": 3.7940344564301873e-07
+    },
+    {
+      "file": "SK_ER_npc_elad.glb",
+      "imported_clips": 12,
+      "max_joint_position_error_m": 3.7940344564301873e-07
+    },
+    {
+      "file": "SK_ER_npc_varkan.glb",
+      "imported_clips": 12,
+      "max_joint_position_error_m": 3.7940344564301873e-07
+    }
+  ],
+  "errors": [],
+  "scope": "Blender keyframes, normalized skinning, full-loop endpoints, evaluated foot contacts, GLB structure, 13 animated GLB roundtrips; no game build or engine runtime test."
+}

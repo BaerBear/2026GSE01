@@ -1,0 +1,622 @@
+{
+  "npc_palettes": [
+    {
+      "index": 0,
+      "name": "Ember_WornSage",
+      "replacements": {
+        "Skin": "M_ER_SkinLight",
+        "Hair": "M_ER_HairAsh",
+        "Cloth": "M_ER_Cloth",
+        "Linen": "M_ER_Linen",
+        "ClothVeil": "M_ER_Cloth",
+        "ClothAsh": "M_ER_Cloth"
+      }
+    },
+    {
+      "index": 1,
+      "name": "Rust_Linen",
+      "replacements": {
+        "Skin": "M_ER_Skin",
+        "Hair": "M_ER_Hair",
+        "Cloth": "M_ER_ClothRust",
+        "Linen": "M_ER_LinenLight",
+        "ClothVeil": "M_ER_ClothRust",
+        "ClothAsh": "M_ER_ClothRust"
+      }
+    },
+    {
+      "index": 2,
+      "name": "Forest_Leather",
+      "replacements": {
+        "Skin": "M_ER_SkinLight",
+        "Hair": "M_ER_HairChestnut",
+        "Cloth": "M_ER_ClothDeep",
+        "Linen": "M_ER_ClothGold",
+        "ClothVeil": "M_ER_ClothDeep",
+        "ClothAsh": "M_ER_ClothDeep"
+      }
+    },
+    {
+      "index": 3,
+      "name": "Ash_Archive",
+      "replacements": {
+        "Skin": "M_ER_SkinDark",
+        "Hair": "M_ER_Hair",
+        "Cloth": "M_ER_ClothAsh",
+        "Linen": "M_ER_LinenLight",
+        "ClothVeil": "M_ER_ClothAsh",
+        "ClothAsh": "M_ER_ClothAsh"
+      }
+    },
+    {
+      "index": 4,
+      "name": "Straw_Worker",
+      "replacements": {
+        "Skin": "M_ER_Skin",
+        "Hair": "M_ER_HairAsh",
+        "Cloth": "M_ER_Linen",
+        "Linen": "M_ER_ClothRust",
+        "ClothVeil": "M_ER_Linen",
+        "ClothAsh": "M_ER_Linen"
+      }
+    },
+    {
+      "index": 5,
+      "name": "River_Teal",
+      "replacements": {
+        "Skin": "M_ER_SkinDark",
+        "Hair": "M_ER_HairChestnut",
+        "Cloth": "M_ER_ClothDeep",
+        "Linen": "M_ER_ClothAsh",
+        "ClothVeil": "M_ER_ClothDeep",
+        "ClothAsh": "M_ER_ClothDeep"
+      }
+    },
+    {
+      "index": 6,
+      "name": "Veil_Ivory",
+      "replacements": {
+        "Skin": "M_ER_SkinLight",
+        "Hair": "M_ER_Hair",
+        "Cloth": "M_ER_ClothVeil",
+        "Linen": "M_ER_ClothGold",
+        "ClothVeil": "M_ER_ClothVeil",
+        "ClothAsh": "M_ER_ClothVeil"
+      }
+    }
+  ],
+  "town_themes": [
+    {
+      "index": 0,
+      "name": "Ember",
+      "label_ko": "라우의 모닥불 마을",
+      "replacements": {
+        "Roof": "M_ER_Roof",
+        "RoofSlate": "M_ER_Roof",
+        "Straw": "M_ER_Roof",
+        "Plaster": "M_ER_Plaster",
+        "StoneLight": "M_ER_Plaster",
+        "Earth": "M_ER_Earth",
+        "ClothGold": "M_ER_ClothGold"
+      }
+    },
+    {
+      "index": 1,
+      "name": "DryMill",
+      "label_ko": "메마른 방앗간 마을",
+      "replacements": {
+        "Roof": "M_ER_Straw",
+        "RoofSlate": "M_ER_Straw",
+        "Straw": "M_ER_Straw",
+        "Plaster": "M_ER_Plaster",
+        "StoneLight": "M_ER_Plaster",
+        "Earth": "M_ER_DryGrass",
+        "ClothGold": "M_ER_Linen"
+      }
+    },
+    {
+      "index": 2,
+      "name": "BlackPine",
+      "label_ko": "검은 소나무 마을",
+      "replacements": {
+        "Roof": "M_ER_RoofSlate",
+        "RoofSlate": "M_ER_RoofSlate",
+        "Straw": "M_ER_RoofSlate",
+        "Plaster": "M_ER_Plaster",
+        "StoneLight": "M_ER_Plaster",
+        "Earth": "M_ER_Moss",
+        "ClothGold": "M_ER_Cloth"
+      }
+    },
+    {
+      "index": 3,
+      "name": "AshWell",
+      "label_ko": "잿빛 우물 마을",
+      "replacements": {
+        "Roof": "M_ER_RoofSlate",
+        "RoofSlate": "M_ER_RoofSlate",
+        "Straw": "M_ER_RoofSlate",
+        "Plaster": "M_ER_Stone",
+        "StoneLight": "M_ER_Stone",
+        "Earth": "M_ER_Ash",
+        "ClothGold": "M_ER_ClothAsh"
+      }
+    },
+    {
+      "index": 4,
+      "name": "DawnBell",
+      "label_ko": "새벽 종탑 마을",
+      "replacements": {
+        "Roof": "M_ER_RoofSlate",
+        "RoofSlate": "M_ER_RoofSlate",
+        "Straw": "M_ER_RoofSlate",
+        "Plaster": "M_ER_PlasterPale",
+        "StoneLight": "M_ER_PlasterPale",
+        "Earth": "M_ER_StoneLight",
+        "ClothGold": "M_ER_ClothGold"
+      }
+    },
+    {
+      "index": 5,
+      "name": "RedQuarry",
+      "label_ko": "붉은 채석장 마을",
+      "replacements": {
+        "Roof": "M_ER_Roof",
+        "RoofSlate": "M_ER_Roof",
+        "Straw": "M_ER_Roof",
+        "Plaster": "M_ER_RedStone",
+        "StoneLight": "M_ER_RedStone",
+        "Earth": "M_ER_RedStone",
+        "ClothGold": "M_ER_ClothRust"
+      }
+    },
+    {
+      "index": 6,
+      "name": "MistFerry",
+      "label_ko": "안개 나루 마을",
+      "replacements": {
+        "Roof": "M_ER_RoofSlate",
+        "RoofSlate": "M_ER_RoofSlate",
+        "Straw": "M_ER_RoofSlate",
+        "Plaster": "M_ER_Plaster",
+        "StoneLight": "M_ER_Plaster",
+        "Earth": "M_ER_Earth",
+        "ClothGold": "M_ER_ClothDeep"
+      }
+    }
+  ],
+  "materials": {
+    "M_ER_Skin": {
+      "base_color_linear": [
+        0.47999998927116394,
+        0.28999999165534973,
+        0.18000000715255737,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_SkinLight": {
+      "base_color_linear": [
+        0.6200000047683716,
+        0.4000000059604645,
+        0.25999999046325684,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_SkinDark": {
+      "base_color_linear": [
+        0.25,
+        0.12999999523162842,
+        0.07500000298023224,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_Hair": {
+      "base_color_linear": [
+        0.04500000178813934,
+        0.027000000700354576,
+        0.01899999938905239,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_HairAsh": {
+      "base_color_linear": [
+        0.2199999988079071,
+        0.20999999344348907,
+        0.1899999976158142,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_HairChestnut": {
+      "base_color_linear": [
+        0.18000000715255737,
+        0.06400000303983688,
+        0.02500000037252903,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_Eye": {
+      "base_color_linear": [
+        0.012000000104308128,
+        0.017000000923871994,
+        0.017000000923871994,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_EyeWhite": {
+      "base_color_linear": [
+        0.5,
+        0.46000000834465027,
+        0.3499999940395355,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_Scar": {
+      "base_color_linear": [
+        0.28999999165534973,
+        0.10499999672174454,
+        0.07000000029802322,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_Linen": {
+      "base_color_linear": [
+        0.33000001311302185,
+        0.2800000011920929,
+        0.1899999976158142,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_LinenLight": {
+      "base_color_linear": [
+        0.47999998927116394,
+        0.41999998688697815,
+        0.28999999165534973,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_Cloth": {
+      "base_color_linear": [
+        0.1599999964237213,
+        0.20499999821186066,
+        0.18000000715255737,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_ClothDeep": {
+      "base_color_linear": [
+        0.06800000369548798,
+        0.10499999672174454,
+        0.10000000149011612,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_ClothAsh": {
+      "base_color_linear": [
+        0.20499999821186066,
+        0.23000000417232513,
+        0.24500000476837158,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_ClothRust": {
+      "base_color_linear": [
+        0.28999999165534973,
+        0.10499999672174454,
+        0.0560000017285347,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_ClothGold": {
+      "base_color_linear": [
+        0.4399999976158142,
+        0.3199999928474426,
+        0.11500000208616257,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_ClothVeil": {
+      "base_color_linear": [
+        0.3700000047683716,
+        0.3499999940395355,
+        0.30000001192092896,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_Leather": {
+      "base_color_linear": [
+        0.11999999731779099,
+        0.05700000002980232,
+        0.02500000037252903,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_LeatherEdge": {
+      "base_color_linear": [
+        0.23000000417232513,
+        0.125,
+        0.05400000140070915,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_Wood": {
+      "base_color_linear": [
+        0.17000000178813934,
+        0.08500000089406967,
+        0.03500000014901161,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_WoodCut": {
+      "base_color_linear": [
+        0.36000001430511475,
+        0.2199999988079071,
+        0.10000000149011612,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_WoodDark": {
+      "base_color_linear": [
+        0.06499999761581421,
+        0.039000000804662704,
+        0.02500000037252903,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_Plaster": {
+      "base_color_linear": [
+        0.44999998807907104,
+        0.38999998569488525,
+        0.2800000011920929,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_PlasterPale": {
+      "base_color_linear": [
+        0.5799999833106995,
+        0.550000011920929,
+        0.4399999976158142,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_Stone": {
+      "base_color_linear": [
+        0.27000001072883606,
+        0.30000001192092896,
+        0.30000001192092896,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_StoneLight": {
+      "base_color_linear": [
+        0.4300000071525574,
+        0.44999998807907104,
+        0.4300000071525574,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_StoneDark": {
+      "base_color_linear": [
+        0.11999999731779099,
+        0.1550000011920929,
+        0.1550000011920929,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_RedStone": {
+      "base_color_linear": [
+        0.36000001430511475,
+        0.1599999964237213,
+        0.0949999988079071,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_Roof": {
+      "base_color_linear": [
+        0.23000000417232513,
+        0.10499999672174454,
+        0.054999999701976776,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_RoofSlate": {
+      "base_color_linear": [
+        0.11999999731779099,
+        0.18000000715255737,
+        0.20999999344348907,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_Straw": {
+      "base_color_linear": [
+        0.49000000953674316,
+        0.36000001430511475,
+        0.15000000596046448,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_Needle": {
+      "base_color_linear": [
+        0.04699999839067459,
+        0.12999999523162842,
+        0.10000000149011612,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_NeedleLight": {
+      "base_color_linear": [
+        0.09000000357627869,
+        0.20499999821186066,
+        0.12999999523162842,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_Leaf": {
+      "base_color_linear": [
+        0.17000000178813934,
+        0.26499998569488525,
+        0.10999999940395355,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_Moss": {
+      "base_color_linear": [
+        0.17000000178813934,
+        0.23499999940395355,
+        0.12999999523162842,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_Grass": {
+      "base_color_linear": [
+        0.25,
+        0.30000001192092896,
+        0.12999999523162842,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_DryGrass": {
+      "base_color_linear": [
+        0.4099999964237213,
+        0.33000001311302185,
+        0.17000000178813934,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_Earth": {
+      "base_color_linear": [
+        0.20000000298023224,
+        0.14499999582767487,
+        0.08500000089406967,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_Ash": {
+      "base_color_linear": [
+        0.23499999940395355,
+        0.23999999463558197,
+        0.22499999403953552,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_Water": {
+      "base_color_linear": [
+        0.07999999821186066,
+        0.17499999701976776,
+        0.1899999976158142,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_Flower": {
+      "base_color_linear": [
+        0.5899999737739563,
+        0.49000000953674316,
+        0.28999999165534973,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_Paper": {
+      "base_color_linear": [
+        0.6100000143051147,
+        0.5299999713897705,
+        0.3499999940395355,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_Iron": {
+      "base_color_linear": [
+        0.2199999988079071,
+        0.26499998569488525,
+        0.2750000059604645,
+        1.0
+      ],
+      "roughness": 0.5799999833106995
+    },
+    "M_ER_IronDark": {
+      "base_color_linear": [
+        0.07199999690055847,
+        0.10499999672174454,
+        0.10999999940395355,
+        1.0
+      ],
+      "roughness": 0.5799999833106995
+    },
+    "M_ER_Brass": {
+      "base_color_linear": [
+        0.4300000071525574,
+        0.28999999165534973,
+        0.10499999672174454,
+        1.0
+      ],
+      "roughness": 0.5799999833106995
+    },
+    "M_ER_Ember": {
+      "base_color_linear": [
+        0.949999988079071,
+        0.27000001072883606,
+        0.02500000037252903,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_WarmGlass": {
+      "base_color_linear": [
+        0.949999988079071,
+        0.5299999713897705,
+        0.11999999731779099,
+        1.0
+      ],
+      "roughness": 0.8199999928474426
+    },
+    "M_ER_WhiteGate": {
+      "base_color_linear": [
+        0.6800000071525574,
+        0.6899999976158142,
+        0.6100000143051147,
+        1.0
+      ],
+      "roughness": 0.5799999833106995
+    }
+  }
+}

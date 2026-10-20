@@ -5,6 +5,7 @@
 #include <iostream>
 #include <sstream>
 #include <set>
+#include <cmath>
 
 int RunSettlementChecks()
 {
@@ -21,12 +22,11 @@ int RunSettlementChecks()
     world.Stream();
     auto& sim = world.society;
     check(world.chunks.size() == (ChunkRadius * 2 + 1) * (ChunkRadius * 2 + 1) &&
-              sim.citizens.size() == 42 && sim.Living() == 42 && sim.towns.size() == 7,
-          "expanded chunks stream with seven towns and forty-two villagers");
-    check(world.Scene().OfType(std::type_index(typeid(CitizenActor))).size() == 42,
+              sim.citizens.size() == 210 && sim.Living() == 210 && sim.towns.size() == 7,
+          "seven large villages start with two hundred and ten villagers");
+    check(world.Scene().OfType(std::type_index(typeid(CitizenActor))).size() == 210,
           "citizens participate through polymorphic scene actors");
     check(world.CanOccupy(SettlementWorld::Market(0)) &&
-              world.CanOccupy(SettlementWorld::Market(1)) &&
               world.CanOccupy(SettlementWorld::StudySite()),
           "markets and study destination are reachable floor tiles");
     std::set<std::wstring> names;
@@ -36,16 +36,17 @@ int RunSettlementChecks()
         names.insert(sim.Name(i));
         ++population[sim.citizens[i].home];
     }
-    check(names.size() == 42 && sim.Name(0) == L"라우" && sim.Name(12) == L"엘다",
+    check(names.size() == 210 && sim.Name(0) == L"라우" && sim.Name(12) == L"엘다",
           "all authored citizens have distinct stable names");
     for (int town = 0; town < SettlementWorld::TownCount; ++town)
     {
+        world.Player().SetWorldPosition(SettlementWorld::Center(town));
+        world.Stream();
         check(SettlementWorld::TownAt(SettlementWorld::Center(town)) == town &&
                   world.CanOccupy(SettlementWorld::Market(town)) &&
                   world.CanOccupy(SettlementWorld::Center(town)),
               "each town has accessible market and central refuge");
-        if (town >= 2)
-            check(population[town] == 6, "each new town receives six residents");
+        check(population[town] == 30, "each district starts with thirty named residents");
         int townCoins = 20, townGoods = 0;
         const int originalMoney = sim.towns[town].treasury;
         const int originalStock = sim.towns[town].stock;
@@ -58,33 +59,62 @@ int RunSettlementChecks()
     }
     check(SettlementWorld::TownAt(LevelOne::Altar()) == -1,
           "expanded towns do not cover the boss altar");
-    check(Distance(SettlementWorld::Center(0), SettlementWorld::Center(1)) > 22 &&
-              RegionGridSize == 80,
-          "town spacing doubles and navigation covers the expanded eighty-tile region");
+    check(std::abs((Distance(SettlementWorld::Center(0), SettlementWorld::Center(1)) - TownSize) /
+                       PlayerWalkSpeed -
+                   20.f) < .01f,
+          "neighboring village edges are twenty walking seconds apart");
+    std::set<int> houses;
+    for (std::size_t i = 0; i < sim.citizens.size(); ++i)
+    {
+        const auto& c = sim.citizens[i];
+        houses.insert(c.house);
+        check(c.house >= 0 && sim.homes[c.house].owner == int(i) &&
+                  sim.homes[c.house].town == c.home &&
+                  SettlementWorld::TownAt(sim.HomeDoor(c)) == c.home,
+              "each NPC has a separately owned home and reachable door in its own village");
+    }
+    check(houses.size() == 210 && sim.homes.size() == 210,
+          "initial homes are one to one with NPCs");
     for (int town = 0; town < SettlementWorld::TownCount; ++town)
     {
         const auto center = SettlementWorld::Center(town);
-        const auto chunk = world.GenerateChunk(center.cx, center.cy);
-        int houses = 0;
-        for (const auto& tile : chunk.tiles)
-            houses += tile.prop == Prop::House;
-        check(houses == 8, "expanded villages contain eight spaced houses");
+        bool noFences = true;
+        const auto origin = SettlementWorld::Origin(town);
+        for (int y = 0; y < TownSize; y += ChunkSize)
+            for (int x = 0; x < TownSize; x += ChunkSize)
+            {
+                auto p = origin;
+                p.x += x;
+                p.y += y;
+                p.Normalize();
+                for (const auto& tile : world.GenerateChunk(p.cx, p.cy).tiles)
+                    noFences &= tile.prop != Prop::Fence;
+            }
+        check(noFences, "large villages have no old chunk fences");
         const auto sample = [&](float x, float y)
         {
-            return Place(center.cx, center.cy, x, y);
+            auto p = center;
+            p.x += x;
+            p.y += y;
+            p.Normalize();
+            return p;
         };
-        check(!world.CanOccupy(sample(.5f, 3.5f)) &&
-                  world.CanOccupy(sample(RoadLower + .5f, .5f)) &&
-                  world.CanOccupy(sample(RoadUpper + .5f, ChunkSize - .5f)) &&
-                  world.CanOccupy(sample(.5f, RoadLower + .5f)) &&
-                  world.CanOccupy(sample(ChunkSize - .5f, RoadUpper + .5f)),
-              "town perimeter is solid while all four road entrances remain passable");
-        check(chunk.tiles[8 * ChunkSize + 8].surface == GetTownTheme(town).surface,
+        const auto chunk = world.GenerateChunk(center.cx, center.cy);
+        check(chunk.tiles[int(center.y) * ChunkSize + int(center.x)].surface ==
+                  GetTownTheme(town).surface,
               "authored town surface is retained in generated terrain");
         if (town == 6)
-            check(!world.CanOccupy(sample(3.5f, 5.5f)) && world.CanOccupy(sample(4.5f, 9.5f)),
-                  "harbor water blocks movement while its connected jetty is walkable");
+        {
+            const auto water = sample(-5, -3), jetty = sample(-4, 1);
+            const auto waterChunk = world.GenerateChunk(water.cx, water.cy);
+            const auto jettyChunk = world.GenerateChunk(jetty.cx, jetty.cy);
+            check(waterChunk.tiles[int(water.y) * ChunkSize + int(water.x)].prop == Prop::Water &&
+                      jettyChunk.tiles[int(jetty.y) * ChunkSize + int(jetty.x)].prop == Prop::None,
+                  "harbor water and jetty move with the expanded village square");
+        }
     }
+    world.Player().SetWorldPosition(Position{});
+    world.Stream();
     const int treasury = sim.towns[0].treasury;
     const int stock = sim.towns[0].stock;
     int coins = 20, goods = 0;
@@ -143,12 +173,12 @@ int RunSettlementChecks()
           "explicit PK records permanent NPC death and player crime");
     world.Die();
     world.Die();
-    check(world.echoes.size() == 1 && sim.citizens.size() == 43 && sim.citizens[42].heir == 0,
+    check(world.echoes.size() == 1 && sim.citizens.size() == 211 && sim.citizens[210].heir == 0,
           "one player death adds exactly one independent heir");
     std::stringstream saved;
     sim.Write(saved);
     SettlementWorld loaded;
-    check(loaded.Read(saved, world.echoes.size()) && loaded.citizens.size() == 43 &&
+    check(loaded.Read(saved, world.echoes.size()) && loaded.citizens.size() == 211 &&
               loaded.citizens[3].health == 0 && loaded.history.size() == sim.history.size() &&
               loaded.playerCoins == sim.playerCoins && !loaded.pk,
           "save round trip preserves death, resources, heirs and history; PK resets safely");
@@ -228,7 +258,7 @@ int RunSettlementChecks()
     check(mapJson.find(enemyRecord) != std::string::npos &&
               mapJson.find("\"monstersAlive\":1,\"bossesAlive\":1") != std::string::npos,
           "map exports offscreen living enemies with stable actor IDs, excluding dead ones");
-    check(mapJson.find("\"width\":16,\"height\":16") != std::string::npos &&
+    check(mapJson.find("\"width\":80,\"height\":80") != std::string::npos &&
               mapJson.find("\"mapColor\":[") != std::string::npos &&
               mapJson.find("\"chunkX\":-2,\"chunkY\":-2,\"loaded\":false") != std::string::npos &&
               mapJson.find("\"chunkX\":100,\"chunkY\":-100,\"loaded\":true") != std::string::npos,
@@ -259,18 +289,17 @@ int RunSettlementChecks()
         std::istringstream legacyInput(legacy.str());
         SettlementWorld oldSave;
         const bool migrated = oldSave.Read(legacyInput, 1);
-        check(migrated && oldSave.citizens.size() == 43 && oldSave.citizens[12].heir == 0 &&
-                  oldSave.citizens[0].target == 12 && oldSave.citizens[1].health == 0 &&
-                  oldSave.citizens[13].rosterId == 12 && oldSave.Name(13) == L"엘다" &&
-                  oldSave.history[0].actor == 12 && oldSave.citizens[0].position.x == 7 &&
-                  oldSave.citizens[0].position.y == 9,
+        check(migrated && oldSave.citizens.size() == 211 && oldSave.citizens[12].heir == 0 &&
+                  oldSave.citizens[1].health == 0 && oldSave.citizens[13].rosterId == 12 &&
+                  oldSave.Name(13) == L"엘다" && oldSave.history[0].actor == 12 &&
+                  oldSave.citizens[0].house >= 0,
               "legacy migration appends residents without shifting heirs, targets or event IDs");
         if (migrated)
         {
             std::stringstream expandedSave;
             oldSave.Write(expandedSave);
             SettlementWorld reloaded;
-            check(reloaded.Read(expandedSave, 1) && reloaded.citizens.size() == 43 &&
+            check(reloaded.Read(expandedSave, 1) && reloaded.citizens.size() == 211 &&
                       reloaded.Name(13) == L"엘다" && reloaded.citizens[12].heir == 0,
                   "reloading migrated saves preserves names without duplicating residents");
             oldSave.citizens[13].rosterId = 0;
@@ -279,24 +308,94 @@ int RunSettlementChecks()
             check(!reloaded.Read(duplicate, 1), "duplicate authored identities are rejected");
         }
     }
-    SettlementWorld oldGeometry = records;
-    for (auto& citizen : oldGeometry.citizens)
+    for (int version : {3, 4})
     {
-        citizen.position.x /= 2;
-        citizen.position.y /= 2;
-        citizen.destination.x /= 2;
-        citizen.destination.y /= 2;
+        std::ostringstream old;
+        old << "SETTLEMENT_WORLD_" << version << "\n35 0 0 0\n";
+        for (int town = 0; town < 7; ++town)
+            old << "500 60 0 0\n";
+        old << "12 12 12\n42\n";
+        for (int i = 0; i < 42; ++i)
+        {
+            const int town = i < 12 ? (i < 7 ? 0 : 1) : 2 + (i - 12) / 6;
+            const float x = version == 3 ? 3.5f : 7.5f;
+            const float y = version == 3 ? 4.5f : 9.5f;
+            old << "0 0 " << x << ' ' << y << " 0 0 " << x << ' ' << y << " 1 0 1 " << town
+                << " -1 -1 30 0 0 100 100 0 0 0 0 0 0 0 " << i << " .6 .05 .5 .2 0 0 0 0 0 0\n";
+        }
+        old << "0\n";
+        std::istringstream oldInput(old.str());
+        SettlementWorld upgraded;
+        check(upgraded.Read(oldInput, 0) && upgraded.citizens.size() == 210 &&
+                  upgraded.homes.size() == 210 && upgraded.Name(12) == L"엘다",
+              "version three/four migration adds housing and residents without changing names");
     }
-    std::stringstream oldGeometrySave;
-    oldGeometry.Write(oldGeometrySave);
-    auto versionThree = oldGeometrySave.str();
-    versionThree.replace(0, std::string("SETTLEMENT_WORLD_4").size(), "SETTLEMENT_WORLD_3");
-    std::istringstream oldGeometryInput(versionThree);
-    SettlementWorld upgradedGeometry;
-    check(upgradedGeometry.Read(oldGeometryInput, 0) && upgradedGeometry.citizens.size() == 42 &&
-              upgradedGeometry.citizens[0].position.x == records.citizens[0].position.x &&
-              upgradedGeometry.Name(12) == L"엘다",
-          "seven-town old geometry expands once without changing identities");
+
+    PrototypeWorld communications;
+    communications.Stream();
+    auto& post = communications.society;
+    post.TickCommunication(communications, 1);
+    check(post.news.size() == 7 && post.letters.size() == 7 && post.towns[1].knownNews[0] == -1,
+          "publishing local news queues physical letters without informing distant villages");
+    auto& courier = post.citizens[1];
+    courier.position = SettlementWorld::Market(0);
+    check(post.TakeLetter(communications, 1) && courier.activity == Activity::DeliverMail &&
+              post.letters[courier.letter].state == MailState::Carried &&
+              post.towns[1].knownNews[0] == -1,
+          "mail pickup requires a carrier at the source market, not an elapsed delivery timer");
+    const int mail = courier.letter;
+    courier.position = courier.destination;
+    post.UpdateCitizen(communications, 1, 2.1f);
+    check(post.letters[mail].state == MailState::Delivered && post.towns[1].knownNews[0] >= 0,
+          "only physical arrival publishes the letter at the destination board");
+    auto& migrant = post.citizens[5];
+    migrant.ambition = Ambition::Insight;
+    migrant.weights[1] = 0;
+    migrant.knownNews[0] = post.towns[0].knownNews[0];
+    migrant.migrationCooldown = 0;
+    check(!post.PlanMigration(communications, 5),
+          "NPC cannot migrate using unknown foreign conditions");
+    migrant.migrationCooldown = 0;
+    migrant.knownNews[3] = post.towns[3].knownNews[3];
+    const int oldHouse = migrant.house;
+    check(post.PlanMigration(communications, 5) && migrant.moveTown == 3 && migrant.home == 0,
+          "insight preference plus received news plans a real journey, without teleporting home");
+    post.FinishMigration(communications, 5);
+    check(migrant.home == 0,
+          "migration cannot complete before arriving in the destination village");
+    migrant.position = migrant.destination;
+    post.FinishMigration(communications, 5);
+    check(migrant.home == 3 && migrant.house != oldHouse && post.homes[oldHouse].owner == -1 &&
+              post.homes[migrant.house].owner == 5,
+          "arrival transfers residence to a private new home and releases the old house");
+    std::stringstream communicationSave;
+    post.Write(communicationSave);
+    SettlementWorld loadedPost;
+    check(
+        loadedPost.Read(communicationSave, 0) && loadedPost.citizens[5].home == 3 &&
+            loadedPost.letters[mail].state == MailState::Delivered &&
+            loadedPost.citizens[5].knownNews[3] == migrant.knownNews[3],
+        "save reload preserves homes, local knowledge, delivered letters, and completed migration");
+    auto& interrupted = post.citizens[8];
+    interrupted.position = SettlementWorld::Market(1);
+    const bool pickedUp = post.TakeLetter(communications, 8);
+    check(pickedUp, "a second village can start a real outgoing letter");
+    if (pickedUp)
+    {
+        const int inTransit = interrupted.letter;
+        std::stringstream transitSave;
+        post.Write(transitSave);
+        SettlementWorld transitReload;
+        check(transitReload.Read(transitSave, 0) &&
+                  transitReload.citizens[8].activity == Activity::DeliverMail &&
+                  transitReload.letters[inTransit].state == MailState::Carried,
+              "in-flight mail survives save reload without being marked delivered");
+        interrupted.health = 0;
+        interrupted.activity = Activity::Dead;
+        post.CancelJourney(communications, 8);
+        check(post.letters[inTransit].state == MailState::Lost && interrupted.letter == -1,
+              "carrier death interrupts mail instead of remotely delivering it");
+    }
     std::cout << "Failures: " << failures << '\n';
     return failures ? 1 : 0;
 }

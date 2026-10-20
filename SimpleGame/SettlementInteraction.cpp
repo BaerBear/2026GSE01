@@ -15,6 +15,18 @@ namespace prototype
                             L", 깨달음 " + std::to_wstring(int(c.insight)) + L".";
         if (c.heir >= 0)
             text += L"\n낯익은 습관은 남았지만, 누군가의 삶을 모두 기억하지는 못해요.";
+        text += L"\n살 곳: " + std::wstring(TownName(c.home)) + L" · 개인 주택 #" +
+                std::to_wstring(c.house + 1);
+        if (c.moveTown >= 0)
+            text += L"\n전해 들은 소식을 따라 " + std::wstring(TownName(c.moveTown)) +
+                    L"로 이사하고 있어요.";
+        int newest = -1;
+        for (int report : c.knownNews)
+            if (report >= 0 && news[report].town != c.home)
+                newest = (std::max)(newest, report);
+        if (newest >= 0)
+            text += L"\n전해 들은 소식: " + std::wstring(TownName(news[newest].town)) +
+                    L"의 살림과 치안에 관한 이야기예요. 최신 상황인지는 아직 몰라요.";
         if (c.clues & 1u)
             text += L"\n직접 본 사실: 폐탑에 흰 문 모양의 문양이 있었어요. 뜻은 아직 몰라요.";
         else
@@ -42,6 +54,9 @@ namespace prototype
         case SocietyEvent::Death:
             return who + L" → " + other + L" 살해 · 전투 사망 확인";
         case SocietyEvent::Rumor:
+            if (e.amount >= 1000)
+                return (e.actor < 0 ? std::wstring(L"마을 게시판") : who) + L" → " + other +
+                       L" 마을 소식 전달 · 전언이며 현재 상황은 미확인";
             return who + L" → " + other +
                    L" 소문 전달: 먼 곳에서도 같은 자장가를 들었다는 이야기 (미확인·최초 출처 불명)";
         case SocietyEvent::Insight:
@@ -55,6 +70,18 @@ namespace prototype
         case SocietyEvent::Ledger:
             return e.amount == 1 ? L"방앗간 등록 장부 발견"
                                  : L"등록 장부 공개 · 주민들이 사실을 알게 됨";
+        case SocietyEvent::MailSent:
+            return std::wstring(TownName(e.town)) + L" 우편 발송 대기 · 편지 #" +
+                   std::to_wstring(e.amount);
+        case SocietyEvent::MailDelivered:
+            return who + L" 우편 배달 완료 → " + TownName(e.town);
+        case SocietyEvent::MailLost:
+            return who + L" 우편 운송 중단 · 편지 #" + std::to_wstring(e.amount);
+        case SocietyEvent::MigrationPlanned:
+            return who + L" 이주 결정 · " + TownName(e.amount) + L" → " + TownName(e.town);
+        case SocietyEvent::Migration:
+            return who + L" 이주 및 새 집 입주 완료 · " + TownName(e.amount) + L" → " +
+                   TownName(e.town);
         }
         return L"기록";
     }
@@ -104,7 +131,8 @@ namespace prototype
         {
             ledger = 2;
             for (auto& c : citizens)
-                if (c.home == town && c.health > 0)
+                if (TownAt(c.position) == town && c.health > 0 &&
+                    Distance(c.position, Market(town)) < 5)
                     c.clues |= 2u;
             world.notice =
                 L"장부를 공개했습니다. 방앗간 주민이 이 사실을 알게 되었고 기록은 다음 삶에도 남습니다.";
@@ -163,7 +191,8 @@ namespace prototype
                         : L"장부의 기록을 공개했어요. 이것만으로 생명의 기원을 단정할 수는 없어요.";
                 if (ledger == 2)
                     for (auto& resident : citizens)
-                        if (resident.home == 1 && resident.health > 0)
+                        if (TownAt(resident.position) == 1 && resident.health > 0 &&
+                            Distance(resident.position, Market(1)) < 5)
                             resident.clues |= 2u;
             }
             else

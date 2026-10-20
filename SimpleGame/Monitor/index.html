@@ -28,7 +28,7 @@
       <p class="muted">전체 마을·기본 생활권과 현재 로드 지역을 자동으로 한 화면에 표시합니다. 무한 확장 월드의 미생성 지역은 포함하지 않습니다.</p>
       <div class="map-legend" aria-label="지도 범례">
         <span class="npc-dot">● NPC</span><span class="enemy-dot">● 적</span><span class="boss-dot">● 보스</span><span class="player-dot">● 플레이어</span>
-        <span>색 테두리: 마을 경계</span><span>밝은 바닥: 로드됨 / 어두운 바닥: 생활권</span>
+        <span>색 테두리: 마을 생활권(울타리 아님)</span><span>작은 사각형: 개인 주택</span><span>밝은 바닥: 로드됨 / 어두운 바닥: 생활권</span>
       </div>
       <canvas id="world-map" role="img" aria-label="마을 경계와 NPC, 적, 플레이어 위치를 표시하는 쿼터뷰 지도">지도를 표시하려면 Canvas를 지원하는 브라우저가 필요합니다.</canvas>
       <p id="map-status" class="muted" role="status">지도 데이터 수신 대기 중</p>
@@ -38,6 +38,11 @@
     <div class="section-title"><h2>마을별 상태</h2><span id="world-time" class="muted"></span></div>
     <p class="muted">소속 주민 통계는 거점 기준, 현재 체류 인원은 실제 위치 기준입니다. 자산·직업·활동 집계는 생존 주민 기준입니다.</p>
     <section id="towns" class="towns" aria-label="마을 현황"></section>
+    <section class="panel communication-panel" aria-label="마을 사이 소통">
+      <div class="section-title"><h2>편지와 이주</h2><span id="communication-counts" class="muted">수신 대기 중</span></div>
+      <p class="muted">소식은 시장 게시판, 직접 만난 NPC, 실제 운반자의 편지로 전달됩니다. 이주는 목적지에 도착하고 개인 집을 확보한 뒤 완료됩니다.</p>
+      <ul id="mail-list"><li>수신 대기 중</li></ul>
+    </section>
     <section class="panel">
       <div class="section-title"><h2>NPC 상태</h2><span id="result-count" class="muted"></span></div>
       <div class="filters">
@@ -62,6 +67,8 @@
             <option value="incidents">살인 + 소문</option>
             <option value="killing">살인 / 전투 사망</option>
             <option value="rumor">소문 전달</option>
+            <option value="mail">우편</option>
+            <option value="migration">이주</option>
             <option value="all">전체 사건</option>
           </select></label>
           <label>이름 / 내용<input id="event-search" type="search" placeholder="사건 검색"></label>

@@ -26,7 +26,9 @@ namespace prototype
         Raid,
         Study,
         Patrol,
-        Dead
+        Dead,
+        DeliverMail,
+        Migrate
     };
     enum class Ambition
     {
@@ -46,7 +48,48 @@ namespace prototype
         Ledger,
         Treatment,
         Fine,
-        Rumor
+        Rumor,
+        MailSent,
+        MailDelivered,
+        MigrationPlanned,
+        Migration,
+        MailLost
+    };
+
+    using NewsKnowledge = std::array<int, 7>;
+
+    inline NewsKnowledge UnknownNews()
+    {
+        NewsKnowledge result;
+        result.fill(-1);
+        return result;
+    }
+
+    struct Home
+    {
+        int town = 0, lot = 0, owner = -1;
+    };
+
+    struct TownNews
+    {
+        int town = 0, source = -1;
+        double time = 0;
+        float wealth = 0, safety = 0, insight = 0;
+    };
+
+    enum class MailState
+    {
+        Waiting,
+        Carried,
+        Delivered,
+        Lost
+    };
+
+    struct Letter
+    {
+        int news = -1, from = 0, to = 0, carrier = -1;
+        MailState state = MailState::Waiting;
+        double created = 0, completed = 0;
     };
 
     struct Citizen
@@ -65,15 +108,20 @@ namespace prototype
             relationship{}; // trust, fear, respect, resentment, dependency, intimacy
         unsigned clues = 0;
         std::uint64_t decisions = 0;
+        int house = -1, letter = -1, moveTown = -1, moveNews = -1;
+        float migrationCooldown = 45, informationTimer = 0;
+        NewsKnowledge knownNews = UnknownNews();
         // Navigation is transient and rebuilt from the same terrain seed after load.
         std::vector<Position> route;
         std::size_t waypoint = 0;
+        float repath = 0;
     };
 
     struct Settlement
     {
         int treasury = 500, stock = 60, relief = 0;
         bool restored = false;
+        NewsKnowledge knownNews = UnknownNews(); // Local board, no instant world broadcast.
     };
 
     struct SocietyRecord
@@ -85,10 +133,16 @@ namespace prototype
 
     class SettlementWorld
     {
-      public:
+    public:
         static constexpr int TownCount = 7;
-        static constexpr int InitialCitizenCount = 42;
+        static constexpr int LegacyCitizenCount = 42;
+        static constexpr int ResidentsPerTown = 30;
+        static constexpr int InitialCitizenCount = TownCount * ResidentsPerTown;
+        static constexpr int HouseLotCount = 400;
         std::vector<Citizen> citizens;
+        std::vector<Home> homes;
+        std::vector<TownNews> news;
+        std::vector<Letter> letters;
         std::array<Settlement, TownCount> towns{};
         std::array<float, 3> wildlife{{12, 12, 12}};
         std::vector<SocietyRecord> history;
@@ -99,6 +153,13 @@ namespace prototype
 
         static int TownAt(const Position& position);
         static Position Center(int town);
+        static Position Origin(int town);
+        static Position LotPosition(int town, int lot);
+        static Position Landmark(int town);
+        static bool IsRoad(const Position& position);
+        static bool InSociety(const Position& position);
+        static int NavigationCell(Position position);
+        static Position NavigationPosition(int cell);
         static Position Market(int town);
         static Position StudySite();
         static Position RuinSite();
@@ -115,6 +176,16 @@ namespace prototype
         int ConversationTarget(const PrototypeWorld& world) const;
         std::size_t Living() const;
         int Price(int town) const;
+        Position HomeDoor(const Citizen& citizen) const;
+        int AllocateHome(int owner, int town);
+        void EnsureHomes();
+        void TickCommunication(PrototypeWorld& world, float dt);
+        void PublishNews(PrototypeWorld& world, int town, int source);
+        bool PlanMigration(PrototypeWorld& world, std::size_t index);
+        bool TakeLetter(PrototypeWorld& world, std::size_t index);
+        void FinishMigration(PrototypeWorld& world, std::size_t index);
+        void CancelJourney(PrototypeWorld& world, std::size_t index);
+        float NewsScore(const Citizen& citizen, const TownNews& report) const;
         void Initialize(PrototypeWorld& world);
         void BeginTick(PrototypeWorld& world, float dt);
         void UpdateCitizen(PrototypeWorld& world, std::size_t index, float dt);
@@ -128,21 +199,26 @@ namespace prototype
         // Atomic resource transfers shared by NPC and player transactions.
         bool Exchange(int town, int& coins, int& goods, bool buy, int price);
 
-      private:
+    private:
         std::size_t actorsCreated = 0, heirsCreated = 0;
         bool terrainReady = false;
-        std::array<bool, RegionGridSize * RegionGridSize> walkable{};
+        std::vector<unsigned char> walkable;
         float playerAttackTimer = 0, logTimer = 0;
+        float communicationTimer = 0, publicationTimer = 0;
+        int pathBudget = 4;
         std::uint64_t pathsBuilt = 0, choicesMade = 0;
         void Decide(PrototypeWorld& world, std::size_t index);
         void Move(Citizen& citizen, float dt);
         void Damage(PrototypeWorld& world, int attacker, int victim, float amount, bool robbery);
-        void Record(PrototypeWorld& world, SocietyEvent kind, int actor, int subject, int amount,
-                    int town);
-        void SetActivity(Citizen& citizen, Activity activity, Position destination,
+        void Record(
+            PrototypeWorld& world, SocietyEvent kind, int actor, int subject, int amount, int town);
+        void SetActivity(Citizen& citizen,
+                         Activity activity,
+                         Position destination,
                          int target = -1);
         void PrepareTerrain(const PrototypeWorld& world);
         void AddResidents(int first, int end);
         int TradingTown(const Citizen& citizen, bool buy, int excluded = -1) const;
+        bool LearnNews(PrototypeWorld& world, int receiver, int report, int sender);
     };
 }

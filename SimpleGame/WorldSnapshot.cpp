@@ -49,10 +49,20 @@ namespace prototype
         }
     } // namespace
 
-    std::string BuildWorldSnapshot(const PrototypeWorld& world, std::uint64_t sequence,
+    std::string BuildWorldSnapshot(const PrototypeWorld& world,
+                                   std::uint64_t sequence,
                                    std::int64_t capturedAtUnixMs)
     {
         const auto& society = world.society;
+        std::size_t mailWaiting = 0, mailCarried = 0, mailDelivered = 0, migrating = 0;
+        for (const auto& letter : society.letters)
+        {
+            mailWaiting += letter.state == MailState::Waiting;
+            mailCarried += letter.state == MailState::Carried;
+            mailDelivered += letter.state == MailState::Delivered;
+        }
+        for (const auto& citizen : society.citizens)
+            migrating += citizen.health > 0 && citizen.moveTown >= 0;
         std::size_t killings = 0, rumors = 0;
         std::deque<std::size_t> incidents;
         for (std::size_t i = 0; i < society.history.size(); ++i)
@@ -85,14 +95,19 @@ namespace prototype
             << ",\"capturedAtUnixMs\":" << capturedAtUnixMs
             << ",\"worldTimeSeconds\":" << Number(world.clock)
             << ",\"layout\":{\"chunkSize\":" << ChunkSize << ",\"streamRadius\":" << ChunkRadius
-            << ",\"regionTiles\":" << RegionGridSize << ",\"tileWidthPixels\":" << TileHalfWidth * 2
+            << ",\"regionTiles\":" << SocietyGridSize << ",\"townSizeTiles\":" << TownSize
+            << ",\"townGapTiles\":" << TownTravelGap << ",\"walkSpeed\":" << PlayerWalkSpeed
+            << ",\"tileWidthPixels\":" << TileHalfWidth * 2
             << ",\"tileHeightPixels\":" << TileHalfHeight * 2 << '}'
             << ",\"summary\":{\"npcTotal\":" << society.citizens.size() << ",\"npcAlive\":" << alive
             << ",\"npcDead\":" << society.citizens.size() - alive
             << ",\"monstersAlive\":" << monsters << ",\"bossesAlive\":" << bosses
             << ",\"loadedChunks\":" << world.chunks.size()
             << ",\"eventTotal\":" << society.history.size() << ",\"killingsTotal\":" << killings
-            << ",\"rumorReportsTotal\":" << rumors << "},\"towns\":[";
+            << ",\"rumorReportsTotal\":" << rumors << ",\"homesTotal\":" << society.homes.size()
+            << ",\"lettersTotal\":" << society.letters.size() << ",\"mailWaiting\":" << mailWaiting
+            << ",\"mailCarried\":" << mailCarried << ",\"mailDelivered\":" << mailDelivered
+            << ",\"migrating\":" << migrating << "},\"towns\":[";
 
         for (std::size_t townId = 0; townId < society.towns.size(); ++townId)
         {
@@ -103,7 +118,7 @@ namespace prototype
             std::int64_t coins = 0, goods = 0, crime = 0;
             double health = 0, maximumHealth = 0, insight = 0;
             std::array<int, 6> professions{};
-            std::array<int, 7> activities{};
+            std::array<int, 9> activities{};
             for (const auto& citizen : society.citizens)
             {
                 if (citizen.health > 0 && SettlementWorld::TownAt(citizen.position) == int(townId))
@@ -131,11 +146,10 @@ namespace prototype
             Text(out, GetTownTheme(int(townId)).description);
             out << ",\"position\":";
             Location(out, SettlementWorld::Center(int(townId)));
-            const auto center = SettlementWorld::Center(int(townId));
             const auto accent = GetTownTheme(int(townId)).accent;
             out << ",\"bounds\":{\"origin\":";
-            Location(out, Place(center.cx, center.cy, 0, 0));
-            out << ",\"width\":" << ChunkSize << ",\"height\":" << ChunkSize << '}'
+            Location(out, SettlementWorld::Origin(int(townId)));
+            out << ",\"width\":" << TownSize << ",\"height\":" << TownSize << '}'
                 << ",\"mapColor\":[" << accent.r << ',' << accent.g << ',' << accent.b << ']';
             out << ",\"treasury\":" << town.treasury << ",\"stock\":" << town.stock
                 << ",\"relief\":" << town.relief
@@ -197,7 +211,16 @@ namespace prototype
                                                                                  : "none")
                 << "\",\"targetId\":" << citizen.target << ",\"heirIndex\":" << citizen.heir
                 << ",\"clues\":" << citizen.clues << ",\"decisions\":" << citizen.decisions
-                << ",\"weights\":";
+                << ",\"houseId\":" << citizen.house << ",\"movingToTownId\":" << citizen.moveTown
+                << ",\"migrationNewsId\":" << citizen.moveNews << ",\"letterId\":" << citizen.letter
+                << ",\"knownNews\":[";
+            for (std::size_t k = 0; k < citizen.knownNews.size(); ++k)
+            {
+                if (k)
+                    out << ',';
+                out << citizen.knownNews[k];
+            }
+            out << ']' << ",\"weights\":";
             Numbers(out, citizen.weights);
             out << ",\"relationship\":";
             Numbers(out, citizen.relationship);
@@ -225,12 +248,71 @@ namespace prototype
         out << "],\"player\":{\"position\":";
         Location(out, world.Player().WorldPosition());
         out << ",\"health\":" << Number(world.Player().health) << '}';
+        out << ",\"homes\":[";
+        for (std::size_t i = 0; i < society.homes.size(); ++i)
+        {
+            if (i)
+                out << ',';
+            const auto& home = society.homes[i];
+            out << "{\"id\":" << i << ",\"townId\":" << home.town << ",\"ownerId\":" << home.owner
+                << ",\"position\":";
+            Location(out, SettlementWorld::LotPosition(home.town, home.lot));
+            out << '}';
+        }
+        // Current local knowledge is small; lifetime news/mail history stays in the save.
+        std::set<int> visibleNews;
+        for (const auto& citizen : society.citizens)
+            for (int report : citizen.knownNews)
+                if (report >= 0)
+                    visibleNews.insert(report);
+        for (const auto& town : society.towns)
+            for (int report : town.knownNews)
+                if (report >= 0)
+                    visibleNews.insert(report);
+        out << "],\"townNews\":[";
+        bool reportComma = false;
+        for (int id : visibleNews)
+        {
+            if (reportComma)
+                out << ',';
+            reportComma = true;
+            const auto& report = society.news[id];
+            out << "{\"id\":" << id << ",\"townId\":" << report.town
+                << ",\"sourceNpcId\":" << report.source << ",\"time\":" << Number(report.time)
+                << ",\"wealth\":" << Number(report.wealth)
+                << ",\"safety\":" << Number(report.safety)
+                << ",\"insight\":" << Number(report.insight) << '}';
+        }
+        out << "],\"letters\":[";
+        bool letterComma = false;
+        const std::size_t recentMail =
+            society.letters.size() > 100 ? society.letters.size() - 100 : 0;
+        for (std::size_t i = 0; i < society.letters.size(); ++i)
+        {
+            const auto& letter = society.letters[i];
+            if (i < recentMail && letter.state != MailState::Waiting &&
+                letter.state != MailState::Carried)
+                continue;
+            if (letterComma)
+                out << ',';
+            letterComma = true;
+            out << "{\"id\":" << i << ",\"newsId\":" << letter.news
+                << ",\"fromTownId\":" << letter.from << ",\"toTownId\":" << letter.to
+                << ",\"carrierNpcId\":" << letter.carrier << ",\"state\":" << int(letter.state)
+                << ",\"created\":" << Number(letter.created)
+                << ",\"completed\":" << Number(letter.completed) << '}';
+        }
+        out << ']';
 
         // A finite overview of the full simulation region plus active streaming.
         // Do not generate unseen terrain or expand the game world for monitoring.
         std::set<PrototypeWorld::ChunkKey> overview;
-        for (int cy = -RegionChunkRadius; cy <= RegionChunkRadius; ++cy)
-            for (int cx = -RegionChunkRadius; cx <= RegionChunkRadius; ++cx)
+        for (int cy = SocietyGridOrigin / ChunkSize;
+             cy < (SocietyGridOrigin + SocietyGridSize) / ChunkSize;
+             ++cy)
+            for (int cx = SocietyGridOrigin / ChunkSize;
+                 cx < (SocietyGridOrigin + SocietyGridSize) / ChunkSize;
+                 ++cx)
                 overview.emplace(cx, cy);
         for (const auto& chunk : world.chunks)
             overview.insert(chunk.first);
@@ -258,13 +340,24 @@ namespace prototype
                 << ",\"kind\":" << int(event.kind) << ",\"category\":\""
                 << (event.kind == SocietyEvent::Death   ? "killing"
                     : event.kind == SocietyEvent::Rumor ? "rumor"
-                                                        : "other")
+                    : (event.kind == SocietyEvent::Migration ||
+                       event.kind == SocietyEvent::MigrationPlanned)
+                        ? "migration"
+                    : (event.kind == SocietyEvent::MailSent ||
+                       event.kind == SocietyEvent::MailDelivered ||
+                       event.kind == SocietyEvent::MailLost)
+                        ? "mail"
+                        : "other")
                 << "\",\"verification\":\""
                 << (event.kind == SocietyEvent::Rumor ? "unverified" : "confirmed") << '"'
                 << ",\"actor\":" << event.actor << ",\"subject\":" << event.subject
                 << ",\"townId\":" << event.town << ",\"amount\":" << event.amount
                 << ",\"actorName\":";
-            Text(out, event.actor < 0 ? L"플레이어" : society.Name(std::size_t(event.actor)));
+            Text(out,
+                 event.actor < 0
+                     ? (event.kind == SocietyEvent::Rumor && event.amount >= 1000 ? L"마을 게시판"
+                                                                                  : L"플레이어")
+                     : society.Name(std::size_t(event.actor)));
             out << ",\"subjectName\":";
             Text(out, event.subject < 0 ? L"플레이어" : society.Name(std::size_t(event.subject)));
             out << ",\"text\":";

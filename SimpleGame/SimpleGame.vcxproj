@@ -188,6 +188,11 @@
     <ClInclude Include="PerformanceLog.h" />
     <ClInclude Include="WorldMonitor.h" />
     <ClInclude Include="WorldSnapshot.h" />
+    <ClInclude Include="ModelAsset.h" />
+    <ClInclude Include="ArtLibrary.h" />
+    <ClInclude Include="ModelCanvasRenderer.h" />
+    <ClInclude Include="ThirdParty\cgltf\cgltf.h" />
+    <ClInclude Include="ThirdParty\nlohmann\json.hpp" />
     <ClInclude Include="TownTheme.h" />
     <ClInclude Include="TownSceneryRenderer.h" />
     <ClInclude Include="ShaderLoader.h" />
@@ -288,6 +293,8 @@
     <ClCompile Include="SceneCanvas.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <!-- Work around MSVC C1001 in Utc/src/p2/main.cpp during LTCG; retain /O2. -->
+      <WholeProgramOptimization Condition="'$(Configuration)'=='Release'">false</WholeProgramOptimization>
     </ClCompile>
     <ClCompile Include="FrameProfiler.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
@@ -329,6 +336,30 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
+    <ClCompile Include="TownLayout.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="ModelAsset.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="ArtLibrary.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="ModelCanvasRenderer.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="ArtChecks.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="SettlementCommunication.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
     <ClCompile Include="TownSceneryRenderer.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
@@ -365,8 +396,25 @@
     <None Include="..\Docs\모니터링_시스템.md" />
     <None Include="..\Docs\월드확장과사망규칙_2026-10-13.md" />
     <None Include="..\Docs\마을풍경과경계_2026-10-13.md" />
+    <None Include="..\Docs\대형마을_주거_소식과이주_2026-10-20.md" />
+    <None Include="..\Docs\Art_에셋로더_2026-10-20.md" />
+    <None Include="ThirdParty\README.md" />
+    <None Include="ThirdParty\cgltf\LICENSE" />
+    <None Include="ThirdParty\nlohmann\LICENSE.MIT" />
   </ItemGroup>
+  <ItemDefinitionGroup>
+    <ClCompile><LanguageStandard>stdcpp17</LanguageStandard></ClCompile>
+  </ItemDefinitionGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ItemGroup>
+    <ArtRuntime Include="$(ProjectDir)..\Art\**\*.json;$(ProjectDir)..\Art\**\*.glb;$(ProjectDir)..\Art\**\*.gltf;$(ProjectDir)..\Art\**\*.bin" />
+    <UpToDateCheckInput Include="@(ArtRuntime)" />
+    <UpToDateCheckOutput Include="@(ArtRuntime->'$(TargetDir)Art\%(RecursiveDir)%(Filename)%(Extension)')" />
+  </ItemGroup>
+  <Target Name="CopyArtRuntime" AfterTargets="Build">
+    <MakeDir Directories="@(ArtRuntime->'$(TargetDir)Art\%(RecursiveDir)')" />
+    <Copy SourceFiles="@(ArtRuntime)" DestinationFiles="@(ArtRuntime->'$(TargetDir)Art\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
   <ItemGroup>
     <PrototypeShader Include="$(ProjectDir)Shaders\*.vs;$(ProjectDir)Shaders\*.fs" />
     <UpToDateCheckInput Include="@(PrototypeShader)" />

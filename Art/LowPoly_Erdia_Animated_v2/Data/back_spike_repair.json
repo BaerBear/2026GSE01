@@ -1,0 +1,61 @@
+{
+  "species": [
+    {
+      "species": "AshHound",
+      "clips": 12,
+      "fixed_torso_roots": 4,
+      "fixed_haunches": 2,
+      "minimum_knee_drop_below_hip_m": 0.10067518055438995,
+      "maximum_segment_length_error_m": 8.868847511944722e-08
+    },
+    {
+      "species": "Wolf",
+      "clips": 12,
+      "fixed_torso_roots": 4,
+      "fixed_haunches": 2,
+      "minimum_knee_drop_below_hip_m": 0.1140042394399643,
+      "maximum_segment_length_error_m": 1.1156814172519347e-07
+    },
+    {
+      "species": "Boar",
+      "clips": 12,
+      "fixed_torso_roots": 4,
+      "fixed_haunches": 2,
+      "minimum_knee_drop_below_hip_m": 0.04830589145421982,
+      "maximum_segment_length_error_m": 7.184307446173044e-08
+    },
+    {
+      "species": "Bear",
+      "clips": 12,
+      "fixed_torso_roots": 4,
+      "fixed_haunches": 2,
+      "minimum_knee_drop_below_hip_m": 0.08239270746707916,
+      "maximum_segment_length_error_m": 1.0151044538275755e-07
+    },
+    {
+      "species": "Deer",
+      "clips": 12,
+      "fixed_torso_roots": 4,
+      "fixed_haunches": 2,
+      "minimum_knee_drop_below_hip_m": 0.10293573141098022,
+      "maximum_segment_length_error_m": 1.2942688032424599e-07
+    },
+    {
+      "species": "Goat",
+      "clips": 12,
+      "fixed_torso_roots": 4,
+      "fixed_haunches": 2,
+      "minimum_knee_drop_below_hip_m": 0.07584761083126068,
+      "maximum_segment_length_error_m": 8.51498881959678e-08
+    },
+    {
+      "species": "Hare",
+      "clips": 12,
+      "fixed_torso_roots": 4,
+      "fixed_haunches": 2,
+      "minimum_knee_drop_below_hip_m": 0.06144044175744057,
+      "maximum_segment_length_error_m": 7.0100902527237e-08
+    }
+  ],
+  "change": "Three-segment solve with bounded proximal angles; pelvis-fixed haunches and torso-anchored root rings. Existing names and bind poses retained."
+}

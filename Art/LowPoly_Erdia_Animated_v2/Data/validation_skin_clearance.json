@@ -1,0 +1,479 @@
+{
+  "robe_clips": [
+    {
+      "clip": "AN_ER_NPC_Common_01_Idle",
+      "intersecting_frames": []
+    },
+    {
+      "clip": "AN_ER_NPC_Common_01_Jump",
+      "intersecting_frames": []
+    },
+    {
+      "clip": "AN_ER_NPC_Common_01_Run",
+      "intersecting_frames": []
+    },
+    {
+      "clip": "AN_ER_NPC_Common_01_RunTurnL",
+      "intersecting_frames": []
+    },
+    {
+      "clip": "AN_ER_NPC_Common_01_RunTurnR",
+      "intersecting_frames": []
+    },
+    {
+      "clip": "AN_ER_NPC_Common_01_TurnL45",
+      "intersecting_frames": []
+    },
+    {
+      "clip": "AN_ER_NPC_Common_01_TurnL90",
+      "intersecting_frames": []
+    },
+    {
+      "clip": "AN_ER_NPC_Common_01_TurnR45",
+      "intersecting_frames": []
+    },
+    {
+      "clip": "AN_ER_NPC_Common_01_TurnR90",
+      "intersecting_frames": []
+    },
+    {
+      "clip": "AN_ER_NPC_Common_01_Walk",
+      "intersecting_frames": []
+    },
+    {
+      "clip": "AN_ER_NPC_Common_01_WalkTurnL",
+      "intersecting_frames": []
+    },
+    {
+      "clip": "AN_ER_NPC_Common_01_WalkTurnR",
+      "intersecting_frames": []
+    }
+  ],
+  "robe_intersecting_frames": 0,
+  "tested_robe_frames": 394,
+  "creature_clips": [
+    {
+      "action": "AN_ER_MOB_AshHound_01_Idle",
+      "minimum_deformed_triangle_area_m2": 1.514359797676335e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_Jump",
+      "minimum_deformed_triangle_area_m2": 1.537211962835093e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_Run",
+      "minimum_deformed_triangle_area_m2": 2.628576650162378e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_RunTurnL",
+      "minimum_deformed_triangle_area_m2": 2.1718637629511057e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_RunTurnR",
+      "minimum_deformed_triangle_area_m2": 2.6285131087916463e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_TurnL45",
+      "minimum_deformed_triangle_area_m2": 6.05786723199903e-07,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_TurnL90",
+      "minimum_deformed_triangle_area_m2": 5.890737437661394e-07,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_TurnR45",
+      "minimum_deformed_triangle_area_m2": 5.489748082333662e-07,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_TurnR90",
+      "minimum_deformed_triangle_area_m2": 1.234309984048626e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_Walk",
+      "minimum_deformed_triangle_area_m2": 1.8344913469010704e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_WalkTurnL",
+      "minimum_deformed_triangle_area_m2": 1.2467755720983824e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_AshHound_01_WalkTurnR",
+      "minimum_deformed_triangle_area_m2": 1.2620509507598545e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_Idle",
+      "minimum_deformed_triangle_area_m2": 2.6285701331694037e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_Jump",
+      "minimum_deformed_triangle_area_m2": 2.6284997651148774e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_Run",
+      "minimum_deformed_triangle_area_m2": 2.628521121152335e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_RunTurnL",
+      "minimum_deformed_triangle_area_m2": 1.4000791757975953e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_RunTurnR",
+      "minimum_deformed_triangle_area_m2": 1.222395619177988e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_TurnL45",
+      "minimum_deformed_triangle_area_m2": 1.4444203974956598e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_TurnL90",
+      "minimum_deformed_triangle_area_m2": 2.628544054724118e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_TurnR45",
+      "minimum_deformed_triangle_area_m2": 2.628553118791969e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_TurnR90",
+      "minimum_deformed_triangle_area_m2": 2.371650141496455e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_Walk",
+      "minimum_deformed_triangle_area_m2": 2.628548292875775e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_WalkTurnL",
+      "minimum_deformed_triangle_area_m2": 1.5609353779094396e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Wolf_01_WalkTurnR",
+      "minimum_deformed_triangle_area_m2": 1.5532687397645866e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_Idle",
+      "minimum_deformed_triangle_area_m2": 7.358930997076756e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_Jump",
+      "minimum_deformed_triangle_area_m2": 7.358473636493471e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_Run",
+      "minimum_deformed_triangle_area_m2": 7.358473636493471e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_RunTurnL",
+      "minimum_deformed_triangle_area_m2": 1.8549370049949499e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_RunTurnR",
+      "minimum_deformed_triangle_area_m2": 1.8547082028114786e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_TurnL45",
+      "minimum_deformed_triangle_area_m2": 4.579206293389365e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_TurnL90",
+      "minimum_deformed_triangle_area_m2": 4.332770264685328e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_TurnR45",
+      "minimum_deformed_triangle_area_m2": 2.072060842481176e-07,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_TurnR90",
+      "minimum_deformed_triangle_area_m2": 3.070095526434405e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_Walk",
+      "minimum_deformed_triangle_area_m2": 7.358749894996857e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_WalkTurnL",
+      "minimum_deformed_triangle_area_m2": 7.358548396751501e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Boar_01_WalkTurnR",
+      "minimum_deformed_triangle_area_m2": 7.358556677206357e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_Idle",
+      "minimum_deformed_triangle_area_m2": 2.6285965516390135e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_Jump",
+      "minimum_deformed_triangle_area_m2": 2.628583435242325e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_Run",
+      "minimum_deformed_triangle_area_m2": 2.628573463849794e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_RunTurnL",
+      "minimum_deformed_triangle_area_m2": 2.6285511079946317e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_RunTurnR",
+      "minimum_deformed_triangle_area_m2": 2.6285965516390135e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_TurnL45",
+      "minimum_deformed_triangle_area_m2": 2.6285485828950273e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_TurnL90",
+      "minimum_deformed_triangle_area_m2": 2.6285239466121835e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_TurnR45",
+      "minimum_deformed_triangle_area_m2": 2.628552427902801e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_TurnR90",
+      "minimum_deformed_triangle_area_m2": 2.6284814870551073e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_Walk",
+      "minimum_deformed_triangle_area_m2": 2.6285713525288907e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_WalkTurnL",
+      "minimum_deformed_triangle_area_m2": 2.6285607185608334e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Bear_01_WalkTurnR",
+      "minimum_deformed_triangle_area_m2": 2.6285780422400617e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_Idle",
+      "minimum_deformed_triangle_area_m2": 3.896667842369467e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_Jump",
+      "minimum_deformed_triangle_area_m2": 3.89638358377066e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_Run",
+      "minimum_deformed_triangle_area_m2": 1.5899592585355506e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_RunTurnL",
+      "minimum_deformed_triangle_area_m2": 4.943623382740817e-07,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_RunTurnR",
+      "minimum_deformed_triangle_area_m2": 1.3273211142709164e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_TurnL45",
+      "minimum_deformed_triangle_area_m2": 3.412870363681063e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_TurnL90",
+      "minimum_deformed_triangle_area_m2": 2.3173864767953197e-07,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_TurnR45",
+      "minimum_deformed_triangle_area_m2": 2.8239008568590785e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_TurnR90",
+      "minimum_deformed_triangle_area_m2": 7.49633128541386e-07,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_Walk",
+      "minimum_deformed_triangle_area_m2": 3.896743800680575e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_WalkTurnL",
+      "minimum_deformed_triangle_area_m2": 2.2029313034124846e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Deer_01_WalkTurnR",
+      "minimum_deformed_triangle_area_m2": 2.189667834505448e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_Idle",
+      "minimum_deformed_triangle_area_m2": 2.4296361914307168e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_Jump",
+      "minimum_deformed_triangle_area_m2": 3.0417937760591357e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_Run",
+      "minimum_deformed_triangle_area_m2": 2.93002924002452e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_RunTurnL",
+      "minimum_deformed_triangle_area_m2": 1.3806684237833287e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_RunTurnR",
+      "minimum_deformed_triangle_area_m2": 1.1726304501646417e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_TurnL45",
+      "minimum_deformed_triangle_area_m2": 6.490760671680482e-07,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_TurnL90",
+      "minimum_deformed_triangle_area_m2": 8.432496512793432e-07,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_TurnR45",
+      "minimum_deformed_triangle_area_m2": 2.044271637311162e-07,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_TurnR90",
+      "minimum_deformed_triangle_area_m2": 9.818185447857114e-07,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_Walk",
+      "minimum_deformed_triangle_area_m2": 1.4050645440598044e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_WalkTurnL",
+      "minimum_deformed_triangle_area_m2": 1.5573936807564553e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Goat_01_WalkTurnR",
+      "minimum_deformed_triangle_area_m2": 1.056018752645502e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_Idle",
+      "minimum_deformed_triangle_area_m2": 2.83664910778991e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_Jump",
+      "minimum_deformed_triangle_area_m2": 6.973551898060776e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_Run",
+      "minimum_deformed_triangle_area_m2": 1.012703890344454e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_RunTurnL",
+      "minimum_deformed_triangle_area_m2": 2.2525702369615906e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_RunTurnR",
+      "minimum_deformed_triangle_area_m2": 1.188483649926951e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_TurnL45",
+      "minimum_deformed_triangle_area_m2": 2.836510036436391e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_TurnL90",
+      "minimum_deformed_triangle_area_m2": 2.8366451710005147e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_TurnR45",
+      "minimum_deformed_triangle_area_m2": 2.8367370678087587e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_TurnR90",
+      "minimum_deformed_triangle_area_m2": 2.836766738277316e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_Walk",
+      "minimum_deformed_triangle_area_m2": 4.308683923593823e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_WalkTurnL",
+      "minimum_deformed_triangle_area_m2": 1.553728412725668e-06,
+      "collapsed_triangles": 0
+    },
+    {
+      "action": "AN_ER_MOB_Hare_01_WalkTurnR",
+      "minimum_deformed_triangle_area_m2": 1.7804603468768327e-06,
+      "collapsed_triangles": 0
+    }
+  ],
+  "tested_creature_frames": 3424,
+  "collapsed_skin_triangles": 0,
+  "scope": "All integer keyframes of 12 NPC clips: retained shoe triangles versus open robe shell. All integer keyframes of 84 creature clips: evaluated surface degeneracy. Continuous joint topology replaces detached leg pieces. Not game-engine collision or arbitrary animation-blend verification."
+}

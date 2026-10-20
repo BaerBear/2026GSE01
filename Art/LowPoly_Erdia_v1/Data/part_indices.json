@@ -1,0 +1,112 @@
+{
+  "schema": "erdia.modular-appearance.v1",
+  "slots": {
+    "head": {
+      "0": null,
+      "1": "SM_ER_NPC_Head_Male_01",
+      "2": "SM_ER_NPC_Head_Female_01"
+    },
+    "hair": {
+      "0": null,
+      "1": "SM_ER_NPC_Hair_Short_01",
+      "2": "SM_ER_NPC_Hair_Long_01",
+      "3": "SM_ER_NPC_Hair_Tied_01",
+      "4": "SM_ER_NPC_Hair_Cropped_01"
+    },
+    "upper": {
+      "0": null,
+      "1": "SM_ER_NPC_Upper_Tunic_M_01",
+      "2": "SM_ER_NPC_Upper_Tunic_F_01",
+      "3": "SM_ER_NPC_Upper_Padded_M_01",
+      "4": "SM_ER_NPC_Upper_Padded_F_01",
+      "5": "SM_ER_NPC_Upper_Plate_M_01",
+      "6": "SM_ER_NPC_Upper_Plate_F_01",
+      "7": "SM_ER_NPC_Upper_Archer_M_01",
+      "8": "SM_ER_NPC_Upper_Archer_F_01",
+      "9": "SM_ER_NPC_Upper_Scholar_M_01",
+      "10": "SM_ER_NPC_Upper_Scholar_F_01",
+      "11": "SM_ER_NPC_Upper_Priest_M_01",
+      "12": "SM_ER_NPC_Upper_Priest_F_01"
+    },
+    "lower": {
+      "0": null,
+      "1": "SM_ER_NPC_Lower_Trousers_01",
+      "2": "SM_ER_NPC_Lower_Armored_01",
+      "3": "SM_ER_NPC_Lower_Robe_01"
+    },
+    "cloak": {
+      "0": null,
+      "1": "SM_ER_NPC_Cloak_Short_01",
+      "2": "SM_ER_NPC_Cloak_Long_01"
+    },
+    "headwear": {
+      "0": null,
+      "1": "SM_ER_NPC_Headwear_OpenHood_01",
+      "2": "SM_ER_NPC_Headwear_LedgerHelm_01"
+    },
+    "beard": {
+      "0": null,
+      "1": "SM_ER_NPC_Beard_Short_01",
+      "2": "SM_ER_NPC_Beard_Long_01"
+    },
+    "face_detail": {
+      "0": null,
+      "1": "SM_ER_NPC_Face_Scar_01",
+      "2": "SM_ER_NPC_Face_Eyepatch_01"
+    },
+    "back": {
+      "0": null,
+      "1": "SM_ER_NPC_Back_TravelPack_01",
+      "2": "SM_ER_NPC_Back_Quiver_01"
+    },
+    "waist": {
+      "0": null,
+      "1": "SM_ER_NPC_Waist_Pouch_01",
+      "2": "SM_ER_NPC_Waist_Book_01",
+      "3": "SM_ER_NPC_Waist_Scrolls_01"
+    },
+    "hand_r": {
+      "0": null,
+      "1": "SM_ER_NPC_HandR_Sword_01",
+      "2": "SM_ER_NPC_HandR_Bow_01",
+      "3": "SM_ER_NPC_HandR_Staff_01",
+      "4": "SM_ER_NPC_HandR_Lantern_01",
+      "5": "SM_ER_NPC_HandR_Axe_01",
+      "6": "SM_ER_NPC_HandR_Pick_01"
+    },
+    "hand_l": {
+      "0": null,
+      "1": "SM_ER_NPC_HandL_Shield_01",
+      "2": "SM_ER_NPC_HandL_Torch_01"
+    }
+  },
+  "rules": {
+    "schema": "erdia.modular-appearance.v1",
+    "required_slots": [
+      "head",
+      "upper",
+      "lower"
+    ],
+    "optional_zero_means": "no geometry; hair 0 means bald; do not export empty meshes",
+    "gender_is_art_proposal": true,
+    "fit_rules": [
+      "head=1 uses odd upper indices 1,3,5,7,9,11; head=2 uses even 2,4,6,8,10,12",
+      "headwear 1 or 2 requires hair 0",
+      "beard 1 or 2 requires head 1",
+      "hair 2 requires back 0; use tied hair 3 with backpacks or quivers",
+      "all lower variants fit both genders",
+      "uniform scale applies to the whole assembled NPC",
+      "all parts use shared foot origin; never center each part independently"
+    ],
+    "authoring_units": "meters",
+    "authoring_up": "Z",
+    "authoring_front": "-Y",
+    "neutral_skull_height_m": 0.6,
+    "neutral_body_height_m": 1.8,
+    "gltf_axes": "standard glTF Y-up; conversion is baked by exporter; preserve transforms",
+    "runtime_integration": "not implemented; reference data only; attach appearance to stable rosterId or persistent heir ID, never current vector index",
+    "dynamic_heirs": "allocate and persist a new complete appearance record once per actual heir; presets are examples, not a generation algorithm",
+    "material_override_note": "material palettes reuse geometry; palette_index 0 is a valid palette, not no-material",
+    "rigging": "static A-pose meshes; no armature, weights, animations or runtime attachment code"
+  }
+}

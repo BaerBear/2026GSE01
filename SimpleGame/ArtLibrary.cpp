@@ -1,0 +1,347 @@
+#include "ArtLibrary.h"
+#include "PerformanceLog.h"
+#include "FrameProfiler.h"
+#include "ThirdParty/nlohmann/json.hpp"
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+#include <algorithm>
+#include <cmath>
+#include <cstdlib>
+#include <fstream>
+#include <set>
+#include <stdexcept>
+
+namespace prototype
+{
+    using Json = nlohmann::json;
+
+    namespace
+    {
+        Json ReadJson(const std::filesystem::path& file)
+        {
+            if (!std::filesystem::is_regular_file(file) ||
+                std::filesystem::file_size(file) > 8 * 1024 * 1024)
+                throw std::runtime_error("missing_or_oversized_manifest:" +
+                                         file.filename().u8string());
+            std::ifstream input(file);
+            return Json::parse(input);
+        }
+
+        void CheckParts(const Json& parts)
+        {
+            const int head = parts.at("head"), upper = parts.at("upper");
+            if (head < 1 || head > 2 || upper < 1 || upper > 12 ||
+                parts.at("lower").get<int>() < 1 || parts.at("lower").get<int>() > 3 ||
+                (upper % 2 == 1) != (head == 1) ||
+                (parts.value("headwear", 0) != 0 && parts.value("hair", 0) != 0) ||
+                (head == 2 && parts.value("beard", 0) != 0) ||
+                (parts.value("hair", 0) == 2 && parts.value("back", 0) != 0))
+                throw std::runtime_error("appearance_violates_handoff_rules");
+        }
+    }
+
+    struct ArtLibrary::State
+    {
+        std::filesystem::path root;
+        Json slots, palettes, appearances, buildings;
+        std::map<std::string, std::filesystem::path> catalog;
+        std::map<std::string, Json> metadata;
+        std::map<std::string, std::shared_ptr<const ModelAsset>> cache;
+        std::map<std::string, std::string> failed;
+        std::map<int, ArtAppearance> residents, houses;
+        std::set<int> failedResidents, failedHouses;
+    };
+
+    std::filesystem::path ArtLibrary::FindRoot(const std::filesystem::path& overridePath)
+    {
+        auto find = [](const std::filesystem::path& directory) -> std::filesystem::path
+        {
+            if (std::filesystem::is_regular_file(directory / "Data/mesh_catalog.json"))
+                return directory;
+            if (!std::filesystem::is_directory(directory))
+                return {};
+            std::vector<std::filesystem::path> packs;
+            for (const auto& entry : std::filesystem::directory_iterator(directory))
+                if (entry.is_directory() &&
+                    std::filesystem::is_regular_file(entry.path() / "Data/mesh_catalog.json"))
+                    packs.push_back(entry.path());
+            std::sort(packs.begin(), packs.end());
+            return packs.empty() ? std::filesystem::path() : packs.back();
+        };
+        try
+        {
+            if (!overridePath.empty())
+                return find(overridePath);
+            const DWORD configuredLength = GetEnvironmentVariableW(L"GSE_ART_ROOT", nullptr, 0);
+            if (configuredLength > 1 && configuredLength < 32768)
+            {
+                std::vector<wchar_t> configured(configuredLength);
+                const DWORD read =
+                    GetEnvironmentVariableW(L"GSE_ART_ROOT", configured.data(), configuredLength);
+                if (read && read < configuredLength)
+                    return find(configured.data());
+            }
+            wchar_t buffer[32768]{};
+            const auto count = GetModuleFileNameW(nullptr, buffer, 32768);
+            if (!count || count >= 32768)
+                return {};
+            auto directory = std::filesystem::path(std::wstring(buffer, count)).parent_path();
+            for (int level = 0; level < 5 && !directory.empty(); ++level)
+            {
+                const auto pack = find(directory / "Art");
+                if (!pack.empty())
+                    return pack;
+                directory = directory.parent_path();
+            }
+        }
+        catch (const std::exception&)
+        {
+        }
+        return {};
+    }
+
+    bool ArtLibrary::Open(const std::filesystem::path& root, std::string& error)
+    {
+        try
+        {
+            if (root.empty())
+                throw std::runtime_error("art_pack_not_found");
+            auto staged = std::make_shared<State>();
+            staged->root = std::filesystem::canonical(root);
+            const auto catalog = ReadJson(staged->root / "Data/mesh_catalog.json");
+            for (const auto& entry : catalog.at("assets"))
+            {
+                const auto name = entry.at("mesh").get<std::string>();
+                const auto relative = std::filesystem::u8path(entry.at("file").get<std::string>());
+                if (relative.is_absolute() || name.empty() || staged->catalog.count(name))
+                    throw std::runtime_error("invalid_or_duplicate_catalog_entry");
+                const auto path = std::filesystem::weakly_canonical(staged->root / relative);
+                const auto within = path.lexically_relative(staged->root);
+                if (within.empty() || *within.begin() == ".." ||
+                    !std::filesystem::is_regular_file(path))
+                    throw std::runtime_error("catalog_file_missing_or_outside_pack:" + name);
+                staged->catalog.emplace(name, path);
+                staged->metadata.emplace(name, entry);
+            }
+            staged->slots = ReadJson(staged->root / "Data/part_indices.json").at("slots");
+            staged->palettes = ReadJson(staged->root / "Data/material_palettes.json");
+            staged->appearances =
+                ReadJson(staged->root / "Data/npc_appearance_presets.json").at("presets");
+            staged->buildings = ReadJson(staged->root / "Data/building_prefabs.json").at("presets");
+            std::set<int> identities;
+            for (const auto& preset : staged->appearances)
+            {
+                CheckParts(preset.at("parts"));
+                if (preset.contains("rosterId") &&
+                    !identities.insert(preset.at("rosterId").get<int>()).second)
+                    throw std::runtime_error("duplicate_roster_appearance");
+                for (const auto& part : preset.at("parts").items())
+                {
+                    const auto& slots = staged->slots.at(part.key());
+                    const auto& mesh = slots.at(std::to_string(part.value().get<int>()));
+                    if (!mesh.is_null() && !staged->catalog.count(mesh.get<std::string>()))
+                        throw std::runtime_error("unknown_part_mesh");
+                }
+            }
+            state = std::move(staged);
+            error.clear();
+            PerformanceLog::Get().Event(
+                "art_catalog meshes=" + std::to_string(state->catalog.size()) + " appearances=" +
+                std::to_string(state->appearances.size()) + " root=" + state->root.u8string());
+            return true;
+        }
+        catch (const std::exception& exception)
+        {
+            error = exception.what();
+            return false;
+        }
+    }
+
+    std::shared_ptr<const ModelAsset> ArtLibrary::Mesh(const std::string& mesh)
+    {
+        if (!state)
+            return {};
+        const auto found = state->catalog.find(mesh);
+        if (found == state->catalog.end() || state->failed.count(mesh))
+            return {};
+        const auto cached = state->cache.find(mesh);
+        if (cached != state->cache.end())
+            return cached->second;
+        std::string error;
+        auto model = ModelAsset::Load(found->second, state->root, error);
+        if (!model)
+        {
+            state->failed[mesh] = error;
+            PerformanceLog::Get().Event("art_load_failed mesh=" + mesh + " reason=" + error);
+            return {};
+        }
+        FrameProfiler::Get().MeshLoaded();
+        PerformanceLog::Get().Event("art_load mesh=" + mesh +
+                                    " primitives=" + std::to_string(model->primitives.size()) +
+                                    " nodes=" + std::to_string(model->nodeCount) +
+                                    " skins=" + std::to_string(model->skinCount) +
+                                    " clips=" + std::to_string(model->clips.size()));
+        state->cache[mesh] = model;
+        return model;
+    }
+
+    const ArtAppearance* ArtLibrary::Resident(int rosterId, int heirId)
+    {
+        if (!state)
+            return nullptr;
+        // Expanded residents / successors use a stable source preset; never use vector index.
+        const int key = heirId >= 0 ? -heirId - 1 : rosterId;
+        const auto existing = state->residents.find(key);
+        if (existing != state->residents.end())
+            return &existing->second;
+        if (!state->failedResidents.insert(key).second)
+            return nullptr;
+        try
+        {
+            const Json* chosen = nullptr;
+            const Json* fallback = nullptr;
+            const int fallbackId = (heirId >= 0 ? heirId : (std::max)(0, rosterId)) % 42;
+            for (const auto& preset : state->appearances)
+                if (preset.contains("rosterId"))
+                {
+                    if (preset.at("rosterId").get<int>() == fallbackId)
+                        fallback = &preset;
+                    if (heirId < 0 && preset.at("rosterId").get<int>() == rosterId)
+                        chosen = &preset;
+                }
+            if (!chosen)
+                chosen = fallback;
+            if (!chosen)
+                return nullptr;
+            ArtAppearance result;
+            result.scale = chosen->value("scale", 1.f);
+            if (!std::isfinite(result.scale) || result.scale <= 0 || result.scale > 10)
+                throw std::runtime_error("invalid_appearance_scale");
+            for (const auto& part : chosen->at("parts").items())
+            {
+                const auto& entry =
+                    state->slots.at(part.key()).at(std::to_string(part.value().get<int>()));
+                if (entry.is_null())
+                    continue;
+                const auto mesh = Mesh(entry.get<std::string>());
+                if (!mesh)
+                    return nullptr;
+                result.parts.push_back({mesh, ModelIdentity()}); // Preserve the shared foot origin.
+            }
+            const int palette = chosen->value("palette_index", 0);
+            for (const auto& option : state->palettes.at("npc_palettes"))
+                if (option.at("index").get<int>() == palette)
+                    for (const auto& replacement : option.at("replacements").items())
+                    {
+                        const auto name = replacement.value().get<std::string>();
+                        ModelMaterial material;
+                        material.name = name;
+                        material.base = state->palettes.at("materials")
+                                            .at(name)
+                                            .at("base_color_linear")
+                                            .get<std::array<float, 4>>();
+                        result.replacements["M_ER_" + replacement.key()] = material;
+                    }
+            return &state->residents.emplace(key, std::move(result)).first->second;
+        }
+        catch (const std::exception& exception)
+        {
+            PerformanceLog::Get().Event(std::string("art_appearance_failed reason=") +
+                                        exception.what());
+            return nullptr;
+        }
+    }
+
+    const ArtAppearance* ArtLibrary::Building(int town)
+    {
+        if (!state)
+            return nullptr;
+        const auto existing = state->houses.find(town);
+        if (existing != state->houses.end())
+            return &existing->second;
+        if (!state->failedHouses.insert(town).second)
+            return nullptr;
+        try
+        {
+            for (const auto& recipe : state->buildings)
+            {
+                if (recipe.at("town_index").get<int>() != town)
+                    continue;
+                ArtAppearance house;
+                for (const auto& node : recipe.at("nodes"))
+                {
+                    auto mesh = Mesh(node.at("mesh").get<std::string>());
+                    if (!mesh)
+                        return nullptr;
+                    const auto position = node.at("position").get<std::array<float, 3>>();
+                    const float angle = node.at("rotation_z");
+                    // Blender (x,y,z) -> glTF (x,z,-y); rotation about glTF Y.
+                    const float c = std::cos(angle), s = std::sin(angle);
+                    auto transform = ModelIdentity();
+                    transform[0] = c;
+                    transform[2] = -s;
+                    transform[8] = s;
+                    transform[10] = c;
+                    transform[12] = position[0];
+                    transform[13] = position[2];
+                    transform[14] = -position[1];
+                    house.parts.push_back({mesh, transform});
+                }
+                for (const auto& option : state->palettes.at("town_themes"))
+                    if (option.at("index").get<int>() ==
+                        recipe.at("material_theme_index").get<int>())
+                        for (const auto& replacement : option.at("replacements").items())
+                        {
+                            const auto name = replacement.value().get<std::string>();
+                            ModelMaterial material;
+                            material.name = name;
+                            material.base = state->palettes.at("materials")
+                                                .at(name)
+                                                .at("base_color_linear")
+                                                .get<std::array<float, 4>>();
+                            house.replacements["M_ER_" + replacement.key()] = material;
+                        }
+                return &state->houses.emplace(town, std::move(house)).first->second;
+            }
+        }
+        catch (const std::exception& exception)
+        {
+            PerformanceLog::Get().Event(std::string("art_building_failed reason=") +
+                                        exception.what());
+        }
+        return nullptr;
+    }
+
+    std::size_t ArtLibrary::CatalogSize() const
+    {
+        return state ? state->catalog.size() : 0;
+    }
+
+    std::filesystem::path ArtLibrary::Root() const
+    {
+        return state ? state->root : std::filesystem::path();
+    }
+
+    bool ArtLibrary::Socket(const std::string& mesh,
+                            const std::string& socket,
+                            ModelPoint& point) const
+    {
+        if (!state)
+            return false;
+        try
+        {
+            const auto found = state->metadata.find(mesh);
+            if (found == state->metadata.end() || !found->second.contains("sockets") ||
+                !found->second.at("sockets").contains(socket))
+                return false;
+            const auto p = found->second.at("sockets").at(socket).get<ModelPoint>();
+            point = {{p[0], p[2], -p[1]}};
+            return true;
+        }
+        catch (const std::exception&)
+        {
+            return false;
+        }
+    }
+}

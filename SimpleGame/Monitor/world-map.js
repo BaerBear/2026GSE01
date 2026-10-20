@@ -147,6 +147,22 @@ class WorldOverview
             ctx.globalAlpha = 1;
             polygon(WorldOverview.corners(...town.origin, town.bounds.width, town.bounds.height), null, town.color, 2);
         }
+        for (const town of towns)
+            for (const other of towns)
+            {
+                if (other.id <= town.id)
+                    continue;
+                const [x, y] = local(town.position), [ox, oy] = local(other.position);
+                const pitch = data.layout.townSizeTiles + data.layout.townGapTiles;
+                if (Math.abs(Math.hypot(ox - x, oy - y) - pitch) < 1 && (x === ox || y === oy))
+                    polygon(WorldOverview.corners(x, y, ox - x || 2, oy - y || 2), "#c6b99055");
+            }
+        for (const home of data.homes ?? [])
+        {
+            const [x, y] = local(home.position);
+            polygon(WorldOverview.corners(x - .6, y - .6, 1.2, 1.2),
+                home.ownerId >= 0 ? "#d9cfb4" : "#7b8b7b");
+        }
         // Labels use their own band above the village center; dots stay on the ground.
         ctx.font = '12px "Malgun Gothic", sans-serif';
         ctx.textAlign = "center";

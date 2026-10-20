@@ -111,7 +111,7 @@ namespace prototype
             float dx = sx + sy, dy = sy - sx, len = std::sqrt(dx * dx + dy * dy);
             facingX = dx / len;
             facingY = dy / len;
-            float speed = running ? 3.8f : 2.1f;
+            float speed = running ? PlayerRunSpeed : PlayerWalkSpeed;
             dx = dx / len * speed * dt;
             dy = dy / len * speed * dt;
             Position before = WorldPosition(), candidate = WorldPosition();

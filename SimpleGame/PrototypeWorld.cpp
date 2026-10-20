@@ -114,10 +114,9 @@ namespace prototype
     Chunk PrototypeWorld::GenerateChunk(std::int64_t cx, std::int64_t cy) const
     {
         Chunk chunk;
-        const int town = SettlementWorld::TownAt(Place(cx, cy, 0, 0));
         chunk.refuge = Refuge(cx, cy);
         if (LevelOne::InRegion(Place(cx, cy, 0, 0)))
-            chunk.refuge = town >= 0;
+            chunk.refuge = false;
         for (int y = 0; y < ChunkSize; ++y)
             for (int x = 0; x < ChunkSize; ++x)
             {
@@ -126,8 +125,11 @@ namespace prototype
                     WorldHash(cx * ChunkSize + x + offset, cy * ChunkSize + y - offset);
                 Tile& tile = chunk.tiles[y * ChunkSize + x];
                 tile.tone = .86f + float(hash % 21) / 100.f;
-                const bool road =
-                    x == RoadLower || x == RoadUpper || y == RoadLower || y == RoadUpper;
+                const auto location = Place(cx, cy, x + .5f, y + .5f);
+                const int town = SettlementWorld::TownAt(location);
+                const bool road = SettlementWorld::IsRoad(location);
+                tile.town = town;
+                tile.road = road;
                 if (!road)
                     tile.prop =
                         hash % 11 == 0 ? Prop::Tree : (hash % 17 == 0 ? Prop::Rock : Prop::None);
@@ -142,32 +144,37 @@ namespace prototype
                 if (town >= 0)
                 {
                     tile.surface = GetTownTheme(town).surface;
-                    tile.boundary = x == 0 || y == 0 || x == ChunkSize - 1 || y == ChunkSize - 1;
+                    const auto origin = SettlementWorld::Origin(town);
+                    const int tx = int((cx - origin.cx) * ChunkSize + x - origin.x);
+                    const int ty = int((cy - origin.cy) * ChunkSize + y - origin.y);
+                    const auto center = SettlementWorld::Center(town);
+                    const int px = int((cx - center.cx) * ChunkSize + x - center.x + .5f);
+                    const int py = int((cy - center.cy) * ChunkSize + y - center.y + .5f);
+                    tile.boundary = tx == 0 || ty == 0 || tx == TownSize - 1 || ty == TownSize - 1;
                     tile.prop = Prop::None;
-                    if (town == 2 && ((x == 2 && y == 6) || (x == 3 && y == 10) ||
-                                      (x == 5 && y == 14) || (x == 10 && y == 1)))
+                    // Scenery clusters stay near the square; homes own separate scene actors.
+                    if (town == 2 && ((px == -6 && py == -2) || (px == -5 && py == 2) ||
+                                      (px == -3 && py == 6) || (px == 2 && py == -7)))
                         tile.prop = Prop::Tree;
-                    if ((town == 3 || town == 5) && ((x == 2 && y == 5) || (x == 4 && y == 10)))
+                    if ((town == 3 || town == 5) &&
+                        ((px == -6 && py == -3) || (px == -4 && py == 2)))
                         tile.prop = Prop::Rock;
-                    if (town == 6 && x >= 1 && x <= 4 && y >= 5 && y <= 10 && !road)
+                    if (town == 6 && px >= -7 && px <= -4 && py >= -3 && py <= 2 && !road)
                     {
                         tile.surface = SurfaceStyle::Water;
                         tile.prop = Prop::Water;
                     }
-                    if (town == 6 && x == 4 && (y == 9 || y == 10))
+                    if (town == 6 && px == -4 && (py == 1 || py == 2))
                     {
                         tile.surface = SurfaceStyle::Boardwalk;
                         tile.prop = Prop::None; // A walkable jetty connected to the crossroad.
                     }
-                    if ((y == 3 || y == ChunkSize - 4) && (x == 3 || x == 6 || x == ChunkSize - 6))
-                        tile.prop = Prop::House;
-                    if (x == ChunkSize - 4 && (y == 6 || y == ChunkSize - 6))
-                        tile.prop = Prop::House;
-                    if (x == RoadUpper + 4 && y == RoadUpper - 4)
+                    if (px == 4 && py == -4)
                         tile.prop = town == 0 ? Prop::Ruin : Prop::TownLandmark;
-                    if (tile.boundary && !road)
-                        tile.prop = Prop::Fence;
                 }
+                if (road &&
+                    !(town >= 0 && Distance(location, SettlementWorld::Landmark(town)) < .1f))
+                    tile.prop = Prop::None;
             }
         EnsureConnected(chunk);
         return chunk;
@@ -475,7 +482,8 @@ namespace prototype
     {
         if (!saveEnabled)
             return false;
-        if (echoes.size() > 1000000 || society.history.size() > 1000000)
+        if (echoes.size() > 1000000 || society.history.size() > 1000000 ||
+            society.news.size() > 999000 || society.letters.size() > 1000000)
         {
             storageError = L"프로토타입 저장 기록 한도를 넘었습니다. 기존 파일은 유지되며 기록 "
                            L"분할이 필요합니다.";
@@ -484,7 +492,13 @@ namespace prototype
         std::wstring temporary = savePath + L".tmp";
         std::ofstream out(temporary.c_str(), std::ios::binary | std::ios::trunc);
         society.Initialize(*this);
-        out << std::setprecision(17) << "GSE_KO_PROTO_4\n";
+        for (const auto& citizen : society.citizens)
+            if (citizen.house < 0)
+            {
+                storageError = L"마을의 주택 부지가 부족합니다. 기존 저장은 보존합니다.";
+                return false;
+            }
+        out << std::setprecision(17) << "GSE_KO_PROTO_5\n";
         WritePosition(out, Player().WorldPosition());
         out << Player().health << ' ' << feeling << ' ' << mysteryStage << ' ' << guideConversations
             << ' ' << guideChoice << ' ' << clock << '\n';
@@ -502,7 +516,8 @@ namespace prototype
         bool ok = bool(out);
         out.close();
         ok = ok && !out.fail();
-        if (!ok || !MoveFileExW(temporary.c_str(), savePath.c_str(),
+        if (!ok || !MoveFileExW(temporary.c_str(),
+                                savePath.c_str(),
                                 MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
         {
             storageError = L"저장 실패: 기존 저장은 유지됩니다. 폴더 쓰기 권한을 확인하세요.";
@@ -537,14 +552,19 @@ namespace prototype
         unsigned int conversations = 0;
         double time = 0;
         std::size_t count = 0;
-        bool ok = bool(in >> version) &&
-                  (version == "GSE_KO_PROTO_1" || version == "GSE_KO_PROTO_2" ||
-                   version == "GSE_KO_PROTO_3" || version == "GSE_KO_PROTO_4") &&
-                  ReadPosition(in, p, version == "GSE_KO_PROTO_4" ? ChunkSize : 8) &&
-                  bool(in >> hp >> mood >> stage >> conversations >> choice >> time) &&
-                  std::isfinite(hp) && hp > 0 && hp <= 448 && mood >= 0 && mood < 3 && stage >= 0 &&
-                  stage <= 2 && choice >= -1 && choice < 3 && std::isfinite(time) && time >= 0 &&
-                  time <= 1e9 && ReadLife(in, l) && bool(in >> count);
+        bool ok =
+            bool(in >> version) &&
+            (version == "GSE_KO_PROTO_1" || version == "GSE_KO_PROTO_2" ||
+             version == "GSE_KO_PROTO_3" || version == "GSE_KO_PROTO_4" ||
+             version == "GSE_KO_PROTO_5") &&
+            ReadPosition(in,
+                         p,
+                         (version == "GSE_KO_PROTO_4" || version == "GSE_KO_PROTO_5") ? ChunkSize
+                                                                                      : 8) &&
+            bool(in >> hp >> mood >> stage >> conversations >> choice >> time) &&
+            std::isfinite(hp) && hp > 0 && hp <= 448 && mood >= 0 && mood < 3 && stage >= 0 &&
+            stage <= 2 && choice >= -1 && choice < 3 && std::isfinite(time) && time >= 0 &&
+            time <= 1e9 && ReadLife(in, l) && bool(in >> count);
         if (ok)
         {
             auto start = in.tellg();
@@ -557,7 +577,11 @@ namespace prototype
         for (std::size_t i = 0; ok && i < count; ++i)
         {
             Echo e;
-            ok = ReadPosition(in, e.birth, version == "GSE_KO_PROTO_4" ? ChunkSize : 8) &&
+            ok = ReadPosition(in,
+                              e.birth,
+                              (version == "GSE_KO_PROTO_4" || version == "GSE_KO_PROTO_5")
+                                  ? ChunkSize
+                                  : 8) &&
                  ReadLife(in, e.inherited) && bool(in >> e.conversations >> e.lastChoice) &&
                  e.lastChoice >= -1 && e.lastChoice < 3;
             if (ok)
@@ -572,9 +596,17 @@ namespace prototype
                 loadedCombat.seed = 0;
                 ok = hp <= 100;
             }
-            if (ok && (version == "GSE_KO_PROTO_3" || version == "GSE_KO_PROTO_4"))
+            if (ok && (version == "GSE_KO_PROTO_3" || version == "GSE_KO_PROTO_4" ||
+                       version == "GSE_KO_PROTO_5"))
                 ok = loadedSociety.Read(in, count) &&
                      (loadedSociety.history.empty() || loadedSociety.history.back().time <= time);
+            if (ok)
+            {
+                for (const auto& report : loadedSociety.news)
+                    ok = ok && report.time <= time;
+                for (const auto& letter : loadedSociety.letters)
+                    ok = ok && letter.created <= time && letter.completed <= time;
+            }
             in >> std::ws;
             ok = ok && in.eof() && (stage == 0 || count >= 2);
         }
@@ -587,9 +619,8 @@ namespace prototype
         }
         in.close();
         // Preserve the old geometry's coordinates before the first expanded-world save.
-        if (version != "GSE_KO_PROTO_4" &&
-            !CopyFileW(savePath.c_str(), (savePath + L".before_world_expansion.bak").c_str(),
-                       TRUE) &&
+        if (version != "GSE_KO_PROTO_5" &&
+            !CopyFileW(savePath.c_str(), (savePath + L".before_large_towns.bak").c_str(), TRUE) &&
             GetLastError() != ERROR_FILE_EXISTS)
         {
             saveEnabled = false;
@@ -600,6 +631,7 @@ namespace prototype
         Player().SetWorldPosition(p);
         chunkActors.clear();
         echoActors.clear();
+        homeActors.clear();
         guideActor = 0;
         chunks.clear();
         collision.clear();

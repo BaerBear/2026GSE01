@@ -1,0 +1,88 @@
+{
+  "species": [
+    {
+      "species_id": "AshHound",
+      "label_ko": "재먹는 들개",
+      "category": "위험 동물",
+      "mesh": "SM_ER_MOB_AshHound_01",
+      "rig": "SK_ER_MOB_AshHound_01",
+      "triangles": 1988,
+      "bone_count": 27,
+      "file": "Exports/Creatures/SK_ER_MOB_AshHound_01.glb",
+      "species_index": 1,
+      "hindlimb_family": "canid_digitigrade"
+    },
+    {
+      "species_id": "Wolf",
+      "label_ko": "검은 숲 늑대",
+      "category": "위험 동물",
+      "mesh": "SM_ER_MOB_Wolf_01",
+      "rig": "SK_ER_MOB_Wolf_01",
+      "triangles": 1956,
+      "bone_count": 27,
+      "file": "Exports/Creatures/SK_ER_MOB_Wolf_01.glb",
+      "species_index": 2,
+      "hindlimb_family": "canid_digitigrade"
+    },
+    {
+      "species_id": "Boar",
+      "label_ko": "붉은 등 멧돼지",
+      "category": "위험 동물",
+      "mesh": "SM_ER_MOB_Boar_01",
+      "rig": "SK_ER_MOB_Boar_01",
+      "triangles": 2200,
+      "bone_count": 27,
+      "file": "Exports/Creatures/SK_ER_MOB_Boar_01.glb",
+      "species_index": 3,
+      "hindlimb_family": "suid_unguligrade"
+    },
+    {
+      "species_id": "Bear",
+      "label_ko": "잿빛 불곰",
+      "category": "위험 동물",
+      "mesh": "SM_ER_MOB_Bear_01",
+      "rig": "SK_ER_MOB_Bear_01",
+      "triangles": 2232,
+      "bone_count": 27,
+      "file": "Exports/Creatures/SK_ER_MOB_Bear_01.glb",
+      "species_index": 4,
+      "hindlimb_family": "ursid_plantigrade"
+    },
+    {
+      "species_id": "Deer",
+      "label_ko": "뿔사슴",
+      "category": "초식동물",
+      "mesh": "SM_ER_MOB_Deer_01",
+      "rig": "SK_ER_MOB_Deer_01",
+      "triangles": 2280,
+      "bone_count": 27,
+      "file": "Exports/Creatures/SK_ER_MOB_Deer_01.glb",
+      "species_index": 5,
+      "hindlimb_family": "cervid_unguligrade"
+    },
+    {
+      "species_id": "Goat",
+      "label_ko": "바위 염소",
+      "category": "초식동물",
+      "mesh": "SM_ER_MOB_Goat_01",
+      "rig": "SK_ER_MOB_Goat_01",
+      "triangles": 2232,
+      "bone_count": 27,
+      "file": "Exports/Creatures/SK_ER_MOB_Goat_01.glb",
+      "species_index": 6,
+      "hindlimb_family": "caprine_unguligrade"
+    },
+    {
+      "species_id": "Hare",
+      "label_ko": "잿빛 산토끼",
+      "category": "초식동물",
+      "mesh": "SM_ER_MOB_Hare_01",
+      "rig": "SK_ER_MOB_Hare_01",
+      "triangles": 2120,
+      "bone_count": 27,
+      "file": "Exports/Creatures/SK_ER_MOB_Hare_01.glb",
+      "species_index": 7,
+      "hindlimb_family": "lagomorph_folded_hindlimb"
+    }
+  ]
+}

@@ -32,6 +32,10 @@ namespace prototype
         const float dt = context.dt;
         if (world.Player().health <= 0 || !LevelOne::InRegion(world.Player().WorldPosition()))
             return;
+        const auto location = WorldPosition();
+        if (!world.chunks.count({location.cx, location.cy}) ||
+            Distance(location, world.Player().WorldPosition()) > ChunkSize * 2)
+            return;
 
         flash = (std::max)(0.f, flash - dt);
         cooldown = (std::max)(0.f, cooldown - dt);

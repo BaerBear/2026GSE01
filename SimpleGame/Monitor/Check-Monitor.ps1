@@ -57,15 +57,19 @@ Assert-Equal @($state.enemies.id | Sort-Object -Unique).Count $state.summary.mon
 if ($null -eq $state.player.position) { throw 'Missing map player position' }
 foreach ($town in $state.towns)
 {
-    Assert-Equal $town.bounds.width $state.layout.chunkSize "Town $($town.id) map width"
-    Assert-Equal $town.bounds.height $state.layout.chunkSize "Town $($town.id) map height"
-    Assert-Equal $town.bounds.origin.chunkX $town.position.chunkX "Town $($town.id) map X"
-    Assert-Equal $town.bounds.origin.chunkY $town.position.chunkY "Town $($town.id) map Y"
+    Assert-Equal $town.bounds.width $state.layout.townSizeTiles "Town $($town.id) map width"
+    Assert-Equal $town.bounds.height $state.layout.townSizeTiles "Town $($town.id) map height"
     Assert-Equal @($town.mapColor).Count 3 "Town $($town.id) map color"
     $chunks = @($state.worldMap.chunks | Where-Object {
         $_.chunkX -eq $town.position.chunkX -and $_.chunkY -eq $town.position.chunkY
     })
     Assert-Equal $chunks.Count 1 "Town $($town.id) included in map"
+}
+foreach ($npc in $state.npcs)
+{
+    $home = @($state.homes | Where-Object { $_.id -eq $npc.houseId -and $_.ownerId -eq $npc.id })
+    Assert-Equal $home.Count 1 "NPC $($npc.id) owns a unique home"
+    Assert-Equal $home[0].townId $npc.homeTownId "NPC $($npc.id) home district"
 }
 foreach ($npc in $state.npcs)
 {

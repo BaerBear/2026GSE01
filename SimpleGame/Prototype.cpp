@@ -11,6 +11,8 @@
 #include "CitizenActor.h"
 #include "WorldMonitor.h"
 #include "TownSceneryRenderer.h"
+#include "ArtLibrary.h"
+#include "ModelCanvasRenderer.h"
 #include "Dependencies/freeglut.h"
 #include <algorithm>
 #include <array>
@@ -41,6 +43,8 @@ namespace prototype
             PostProcessor post;
             PrototypeWorld world;
             WorldMonitor monitor;
+            ArtLibrary art;
+            bool artPreview = false;
             std::array<bool, 256> keys{};
             float zoom = 1.0f;
             bool running = true, journal = false, visible = true;
@@ -48,12 +52,14 @@ namespace prototype
             bool societyPanel = true;
             int citizenPage = 0;
             unsigned lastTick = 0;
+
             struct GroundLight
             {
                 Position position;
                 float radius, strength;
                 Color color;
             };
+
             std::vector<GroundLight> groundLights;
 
             float LightFlicker() const
@@ -65,7 +71,8 @@ namespace prototype
             void GatherGroundLights()
             {
                 groundLights.clear();
-                for (const auto& entry : world.Scene().OfType(std::type_index(typeid(SceneryActor))))
+                for (const auto& entry :
+                     world.Scene().OfType(std::type_index(typeid(SceneryActor))))
                 {
                     const auto& actor = static_cast<const SceneryActor&>(*entry.second);
                     if (actor.kind != SceneryKind::Fire && actor.kind != SceneryKind::House &&
@@ -84,12 +91,15 @@ namespace prototype
                             groundLights.push_back({position, 2.5f, .1f, Ink(235, 203, 130)});
                     }
                     else
-                        groundLights.push_back({position, fire ? 3.4f : 1.5f,
+                        groundLights.push_back({position,
+                                                fire ? 3.4f : 1.5f,
                                                 (fire ? .2f : .065f) * LightFlicker(),
                                                 Ink(255, 177, 87)});
                 }
-                groundLights.push_back({world.Player().WorldPosition(), 1.7f,
-                                        .09f * LightFlicker(), Ink(255, 191, 103)});
+                groundLights.push_back({world.Player().WorldPosition(),
+                                        1.7f,
+                                        .09f * LightFlicker(),
+                                        Ink(255, 191, 103)});
             }
 
             Color IlluminateGround(Color ground, const Position& position) const
@@ -317,10 +327,15 @@ namespace prototype
                                 2 * s,
                                 Ink(122, 104, 74));
                     canvas.Rect(p.x + 10 * s, p.y - 26 * s, 8 * s, 10 * s, Ink(70, 64, 46));
-                    canvas.Rect(p.x + 11 * s, p.y - 25 * s, 6 * s, 8 * s,
+                    canvas.Rect(p.x + 11 * s,
+                                p.y - 25 * s,
+                                6 * s,
+                                8 * s,
                                 Light(Ink(230, 179, 92), 3.8f * LightFlicker()));
-                    canvas.Line({p.x + 13 * s, p.y - 23 * s}, {p.x + 13 * s, p.y - 19 * s},
-                                s, Light(Ink(255, 233, 175), 5 * LightFlicker()));
+                    canvas.Line({p.x + 13 * s, p.y - 23 * s},
+                                {p.x + 13 * s, p.y - 19 * s},
+                                s,
+                                Light(Ink(255, 233, 175), 5 * LightFlicker()));
                 }
                 if (player)
                     canvas.Oval({p.x, p.y + 2 * s}, 3 * s, 1.5f * s, Ink(215, 193, 133));
@@ -338,8 +353,10 @@ namespace prototype
                     .45f, 1.0f - Distance(position, world.Player().WorldPosition()) * .016f);
                 const Color ground = IlluminateGround(
                     Dim(Ink(palette.r, palette.g, palette.b), actor.tone * fade), position);
-                canvas.Quad({p.x, p.y - TileHalfHeight * zoom}, {p.x + TileHalfWidth * zoom, p.y},
-                            {p.x, p.y + TileHalfHeight * zoom}, {p.x - TileHalfWidth * zoom, p.y},
+                canvas.Quad({p.x, p.y - TileHalfHeight * zoom},
+                            {p.x + TileHalfWidth * zoom, p.y},
+                            {p.x, p.y + TileHalfHeight * zoom},
+                            {p.x - TileHalfWidth * zoom, p.y},
                             ground);
                 const auto hash = actor.variation;
                 auto point = [&](float x, float y)
@@ -355,7 +372,8 @@ namespace prototype
                     {
                         const float y = (i * 6 - 3 + std::sin(phase + i) * 1.5f) * zoom;
                         canvas.Line({p.x - 12 * zoom, p.y + y},
-                                    {p.x + 9 * zoom, p.y + y - 3 * zoom}, zoom,
+                                    {p.x + 9 * zoom, p.y + y - 3 * zoom},
+                                    zoom,
                                     Ink(110, 167, 180, .42f));
                     }
                     return;
@@ -376,16 +394,20 @@ namespace prototype
                     }
                     if (actor.surface == SurfaceStyle::Straw && hash % 2 == 0)
                     {
-                        canvas.Line(point(-.22f, .18f), point(.2f, .1f), zoom,
-                                    Ink(132, 121, 78, .6f));
-                        canvas.Line(point(-.1f, -.2f), point(.13f, .12f), zoom,
-                                    Ink(121, 110, 72, .6f));
+                        canvas.Line(
+                            point(-.22f, .18f), point(.2f, .1f), zoom, Ink(132, 121, 78, .6f));
+                        canvas.Line(
+                            point(-.1f, -.2f), point(.13f, .12f), zoom, Ink(121, 110, 72, .6f));
                     }
                     if (actor.surface == SurfaceStyle::Moss && hash % 3 == 0)
-                        canvas.Oval({p.x - 5 * zoom, p.y + 2 * zoom}, 9 * zoom, 3 * zoom,
+                        canvas.Oval({p.x - 5 * zoom, p.y + 2 * zoom},
+                                    9 * zoom,
+                                    3 * zoom,
                                     Ink(79, 108, 76, .38f));
                     if (actor.surface == SurfaceStyle::RedGravel && hash % 2 == 0)
-                        canvas.Triangle(point(-.17f, .1f), point(.05f, -.08f), point(.15f, .2f),
+                        canvas.Triangle(point(-.17f, .1f),
+                                        point(.05f, -.08f),
+                                        point(.15f, .2f),
                                         Ink(135, 92, 73, .55f));
                     if (actor.surface == SurfaceStyle::Ash && hash % 4 == 0)
                     {
@@ -397,21 +419,27 @@ namespace prototype
                         const auto trim = Ink(theme.boundary.r, theme.boundary.g, theme.boundary.b);
                         if (position.x < 1 || position.x >= ChunkSize - 1)
                             canvas.Line(point(position.x < 1 ? .5f : -.5f, -.5f),
-                                        point(position.x < 1 ? .5f : -.5f, .5f), 2 * zoom, trim);
+                                        point(position.x < 1 ? .5f : -.5f, .5f),
+                                        2 * zoom,
+                                        trim);
                         if (position.y < 1 || position.y >= ChunkSize - 1)
                             canvas.Line(point(-.5f, position.y < 1 ? .5f : -.5f),
-                                        point(.5f, position.y < 1 ? .5f : -.5f), 2 * zoom, trim);
+                                        point(.5f, position.y < 1 ? .5f : -.5f),
+                                        2 * zoom,
+                                        trim);
                     }
                 }
                 if (hash % 3 == 0)
-                    canvas.Line({p.x - 6 * zoom, p.y + 2 * zoom}, {p.x + 7 * zoom, p.y - 2 * zoom},
-                                zoom, Dim(ground, .75f));
+                    canvas.Line({p.x - 6 * zoom, p.y + 2 * zoom},
+                                {p.x + 7 * zoom, p.y - 2 * zoom},
+                                zoom,
+                                Dim(ground, .75f));
                 if (!road && hash % 4 == 0)
                 {
-                    canvas.Line({p.x, p.y}, {p.x - 3 * zoom, p.y - 5 * zoom}, zoom,
-                                Ink(59, 70, 59, .7f));
-                    canvas.Line({p.x, p.y}, {p.x + 2 * zoom, p.y - 7 * zoom}, zoom,
-                                Ink(63, 75, 63, .7f));
+                    canvas.Line(
+                        {p.x, p.y}, {p.x - 3 * zoom, p.y - 5 * zoom}, zoom, Ink(59, 70, 59, .7f));
+                    canvas.Line(
+                        {p.x, p.y}, {p.x + 2 * zoom, p.y - 7 * zoom}, zoom, Ink(63, 75, 63, .7f));
                 }
             }
 
@@ -454,12 +482,16 @@ namespace prototype
                 {
                     const int town = SettlementWorld::TownAt(position);
                     const bool restored = town >= 0 && world.society.towns[town].restored;
-                    canvas.Rect(p.x - 8 * zoom, p.y - 29 * zoom, 16 * zoom, 27 * zoom,
-                                Ink(93, 98, 85));
-                    canvas.Line({p.x, p.y - 42 * zoom}, {p.x, p.y - 20 * zoom}, 3 * zoom,
+                    canvas.Rect(
+                        p.x - 8 * zoom, p.y - 29 * zoom, 16 * zoom, 27 * zoom, Ink(93, 98, 85));
+                    canvas.Line({p.x, p.y - 42 * zoom},
+                                {p.x, p.y - 20 * zoom},
+                                3 * zoom,
                                 restored ? Light(Ink(229, 187, 92), 3) : Ink(154, 162, 143));
                     canvas.Line({p.x - 8 * zoom, p.y - 35 * zoom},
-                                {p.x + 8 * zoom, p.y - 35 * zoom}, 3 * zoom, Ink(180, 176, 145));
+                                {p.x + 8 * zoom, p.y - 35 * zoom},
+                                3 * zoom,
+                                Ink(180, 176, 145));
                     break;
                 }
                 case SceneryKind::HuntingGround:
@@ -474,7 +506,8 @@ namespace prototype
                     Person(p, Ink(137, 113, 71), false, true);
                     break;
                 case SceneryKind::Echo:
-                    Person(p, Dim(MoodColor(world.echoes[actor.record].inherited.Mood()), .65f),
+                    Person(p,
+                           Dim(MoodColor(world.echoes[actor.record].inherited.Mood()), .65f),
                            false);
                     break;
                 case SceneryKind::Soul:
@@ -543,11 +576,17 @@ namespace prototype
                 // Foundation touches the exact same ground plane as the contact shadow.
                 canvas.Quad(left, front, point(9, 9, 3), point(-9, 9, 3), Ink(70, 69, 57));
                 canvas.Quad(front, right, point(9, -9, 3), point(9, 9, 3), Ink(48, 53, 47));
-                canvas.Quad(point(-5, 9, 0), point(1, 9, 0), point(1, 9, 20), point(-5, 9, 20),
+                canvas.Quad(point(-5, 9, 0),
+                            point(1, 9, 0),
+                            point(1, 9, 20),
+                            point(-5, 9, 20),
                             Ink(39, 39, 31));
                 canvas.Line(front, frontTop, 1.5f * zoom, Ink(48, 43, 34));
                 // The window follows the right wall plane, not the screen axes.
-                canvas.Quad(point(9, -5, 16), point(9, 2, 16), point(9, 2, 25), point(9, -5, 25),
+                canvas.Quad(point(9, -5, 16),
+                            point(9, 2, 16),
+                            point(9, 2, 25),
+                            point(9, -5, 25),
                             Light(Ink(225, 169, 73), 2.6f * LightFlicker()));
                 canvas.Line(point(9, -1.5f, 16), point(9, -1.5f, 25), zoom, Ink(69, 57, 37));
                 // Two visible hip-roof faces share a ridge and the wall's eave plane.
@@ -562,16 +601,24 @@ namespace prototype
                 canvas.Line(leftEave, frontEave, 1.5f * zoom, Dim(roof, .55f));
                 canvas.Line(frontEave, rightEave, 1.5f * zoom, Dim(roof, .48f));
                 if (town == 2 || town == 6)
-                    canvas.Line(point(-6, 9, 27), point(5, 9, 27), zoom,
+                    canvas.Line(point(-6, 9, 27),
+                                point(5, 9, 27),
+                                zoom,
                                 Ink(theme.accent.r, theme.accent.g, theme.accent.b));
                 if (market)
                 {
                     for (float x : {-7.f, 7.f})
                         canvas.Line(point(x, 13, 0), point(x, 13, 13), 2 * zoom, Ink(88, 66, 43));
-                    canvas.Quad(point(-8, 14, 10), point(8, 14, 10), point(8, 14, 13),
-                                point(-8, 14, 13), Ink(105, 78, 47));
-                    canvas.Quad(point(-8, 10, 13), point(8, 10, 13), point(8, 14, 13),
-                                point(-8, 14, 13), Ink(140, 106, 64));
+                    canvas.Quad(point(-8, 14, 10),
+                                point(8, 14, 10),
+                                point(8, 14, 13),
+                                point(-8, 14, 13),
+                                Ink(105, 78, 47));
+                    canvas.Quad(point(-8, 10, 13),
+                                point(8, 10, 13),
+                                point(8, 14, 13),
+                                point(-8, 14, 13),
+                                Ink(140, 106, 64));
                     canvas.Oval(point(-4, 12, 16), 3 * zoom, 3 * zoom, Ink(167, 135, 75));
                     canvas.Oval(point(4, 12, 16), 3 * zoom, 3 * zoom, Ink(119, 151, 83));
                 }
@@ -585,19 +632,22 @@ namespace prototype
                     float(std::fmod(world.clock * 1.4 + double(record % 100), 6.2831853));
                 const float pulse = .85f + .15f * std::sin(phase);
                 const Vec2 center{p.x, p.y - (23 + std::sin(phase) * 4) * zoom};
-                canvas.Oval(center, 10 * zoom, 12 * zoom,
-                            Light(Ink(108, 184, 217, .12f), 1.3f * pulse));
+                canvas.Oval(
+                    center, 10 * zoom, 12 * zoom, Light(Ink(108, 184, 217, .12f), 1.3f * pulse));
                 const auto tint = MoodColor(world.echoes[record].inherited.Mood());
                 for (int i = 3; i >= 1; --i)
                 {
                     const Vec2 tail{center.x + std::sin(phase - i * .5f) * i * 1.5f * zoom,
                                     center.y + i * 4 * zoom};
-                    canvas.Oval(tail, (4 - i * .6f) * zoom, 3 * zoom,
+                    canvas.Oval(tail,
+                                (4 - i * .6f) * zoom,
+                                3 * zoom,
                                 Light(Ink(122, 195, 220, .35f - i * .07f), pulse));
                 }
-                canvas.Oval(center, 4 * zoom, 5 * zoom,
-                            Light(Ink(177, 231, 241, .8f), 2 * pulse));
-                canvas.Oval({center.x - zoom, center.y - zoom}, 1.5f * zoom, 2 * zoom,
+                canvas.Oval(center, 4 * zoom, 5 * zoom, Light(Ink(177, 231, 241, .8f), 2 * pulse));
+                canvas.Oval({center.x - zoom, center.y - zoom},
+                            1.5f * zoom,
+                            2 * zoom,
                             Light(tint, 2.8f * pulse));
             }
 
@@ -618,7 +668,16 @@ namespace prototype
                                         Ink(147, 65, 63),
                                         Ink(109, 105, 165),
                                         Ink(85, 129, 160)};
-                Person(p, colors[int(c.profession)], false, c.profession == Profession::Keeper);
+                const auto appearance = artPreview ? art.Resident(c.rosterId, c.heir) : nullptr;
+                if (appearance)
+                    DrawArtAppearance(canvas,
+                                      *appearance,
+                                      p,
+                                      zoom,
+                                      float(std::fmod(world.clock, 10000.0)),
+                                      Distance(c.position, c.destination) > .2f);
+                else
+                    Person(p, colors[int(c.profession)], false, c.profession == Profession::Keeper);
                 canvas.Rect(p.x - 13 * zoom, p.y - 49 * zoom, 26 * zoom, 3 * zoom, Ink(29, 31, 34));
                 canvas.Rect(p.x - 13 * zoom,
                             p.y - 49 * zoom,
@@ -635,6 +694,7 @@ namespace prototype
             void DrawWorld()
             {
                 GatherGroundLights();
+
                 struct DrawItem
                 {
                     const Actor* actor;
@@ -683,7 +743,8 @@ namespace prototype
                     const auto scenery = dynamic_cast<const SceneryActor*>(item.actor);
                     if (scenery && (scenery->kind == SceneryKind::House ||
                                     scenery->kind == SceneryKind::Market))
-                        BuildingShadow(Project(item.position), scenery->kind == SceneryKind::Market);
+                        BuildingShadow(Project(item.position),
+                                       scenery->kind == SceneryKind::Market);
                 }
                 for (const auto& item : groundEffects)
                 {
@@ -708,6 +769,43 @@ namespace prototype
                                  });
                 for (const auto& item : objects)
                 {
+                    if (artPreview)
+                    {
+                        const auto scenery = dynamic_cast<const SceneryActor*>(item.actor);
+                        if (scenery && scenery->kind == SceneryKind::House)
+                            if (const auto house = art.Building(scenery->town))
+                            {
+                                // Art houses are 4 meters wide; fit the existing one-tile collision footprint.
+                                DrawArtAppearance(
+                                    canvas, *house, Project(item.position), zoom * .5f, 0, false);
+                                continue;
+                            }
+                        std::string mesh;
+                        if (scenery && scenery->kind == SceneryKind::Tree)
+                            mesh = scenery->town == 2 ? "SM_ER_Tree_Pine_Tall_01"
+                                                      : "SM_ER_Tree_Broadleaf_01";
+                        if (scenery && scenery->kind == SceneryKind::Rock)
+                            mesh = "SM_ER_Rock_Medium_01";
+                        if (scenery && scenery->kind == SceneryKind::Grave)
+                            mesh = "SM_ER_Grave_01";
+                        if (dynamic_cast<const EnemyActor*>(item.actor))
+                            mesh = static_cast<const EnemyActor*>(item.actor)->boss
+                                       ? "SM_ER_Boss_01"
+                                       : "SM_ER_Enemy_01";
+                        if (!mesh.empty())
+                            if (const auto model = art.Mesh(mesh))
+                            {
+                                ArtAppearance appearance;
+                                appearance.parts.push_back({model, ModelIdentity()});
+                                DrawArtAppearance(canvas,
+                                                  appearance,
+                                                  Project(item.position),
+                                                  zoom,
+                                                  float(std::fmod(world.clock, 10000.0)),
+                                                  true);
+                                continue;
+                            }
+                    }
                     if (auto enemy = dynamic_cast<const EnemyActor*>(item.actor))
                         DrawEnemy(*enemy, item.position);
                     else if (auto citizen = dynamic_cast<const CitizenActor*>(item.actor))
@@ -741,8 +839,10 @@ namespace prototype
                     if (!OnScreen(p))
                         continue;
                     for (int layer = 3; layer >= 0; --layer)
-                        canvas.Oval({p.x, p.y - 12 * zoom}, (88 + layer * 30) * zoom,
-                                    (7 + layer * 4) * zoom, Ink(125, 159, 170, .013f));
+                        canvas.Oval({p.x, p.y - 12 * zoom},
+                                    (88 + layer * 30) * zoom,
+                                    (7 + layer * 4) * zoom,
+                                    Ink(125, 159, 170, .013f));
                 }
                 // Screen-space particles are a single effect, not individual world objects.
                 for (int i = 0; i < 36; ++i)
@@ -757,8 +857,11 @@ namespace prototype
             void WorldRing(Position center, float radius, Color color, float width = 1)
             {
                 // Isometric projection of a world-space circle: sqrt(2) times the tile axes.
-                canvas.Ring(Project(center), radius * TileHalfWidth * 1.41421356f * zoom,
-                            radius * TileHalfHeight * 1.41421356f * zoom, color, width);
+                canvas.Ring(Project(center),
+                            radius * TileHalfWidth * 1.41421356f * zoom,
+                            radius * TileHalfHeight * 1.41421356f * zoom,
+                            color,
+                            width);
             }
 
             void DrawLandmark(const SceneryActor& actor, Position position)
@@ -823,9 +926,10 @@ namespace prototype
                     return;
                 const float radius = enemy.boss ? 2.2f : .9f;
                 const auto p = Project(enemy.strike);
-                canvas.Oval(
-                    p, radius * TileHalfWidth * 1.41421356f * zoom,
-                    radius * TileHalfHeight * 1.41421356f * zoom, Ink(215, 54, 61, .16f));
+                canvas.Oval(p,
+                            radius * TileHalfWidth * 1.41421356f * zoom,
+                            radius * TileHalfHeight * 1.41421356f * zoom,
+                            Ink(215, 54, 61, .16f));
                 WorldRing(enemy.strike, radius, Light(Ink(237, 80, 70), 1.4f), 2);
                 const float progress = 1.f - enemy.warning / (enemy.boss ? 1.1f : .5f);
                 WorldRing(
@@ -1003,7 +1107,8 @@ namespace prototype
                     if (Distance(citizen.position, world.Player().WorldPosition()) > 5)
                         continue;
                     const auto p = Project(citizen.position);
-                    canvas.Text(p.x - 52, p.y - 69 * zoom,
+                    canvas.Text(p.x - 52,
+                                p.y - 69 * zoom,
                                 world.society.Name(i) + L" · " +
                                     (int(i) == conversationTarget
                                          ? L"대화 대상"
@@ -1018,8 +1123,12 @@ namespace prototype
                 {
                     const auto p = Project(SettlementWorld::Market(town));
                     if (OnScreen(p))
-                        canvas.Text(p.x - 65, p.y - 86 * zoom, SettlementWorld::TownName(town), 14,
-                                    Ink(224, 191, 131), 210);
+                        canvas.Text(p.x - 65,
+                                    p.y - 86 * zoom,
+                                    SettlementWorld::TownName(town),
+                                    14,
+                                    Ink(224, 191, 131),
+                                    210);
                 }
                 world.Scene().VisitVisible(
                     [&](const Actor& actor, const Position& position)
@@ -1031,18 +1140,39 @@ namespace prototype
                         if (npc->kind == SceneryKind::Gate)
                         {
                             const auto& theme = GetTownTheme(npc->town);
-                            canvas.Text(
-                                p.x - 80, p.y - 73 * zoom,
-                                std::wstring(SettlementWorld::TownName(npc->town)) + L" · 입구", 12,
-                                Ink(theme.accent.r, theme.accent.g, theme.accent.b), 220);
+                            canvas.Text(p.x - 80,
+                                        p.y - 73 * zoom,
+                                        std::wstring(SettlementWorld::TownName(npc->town)) +
+                                            L" · 입구",
+                                        12,
+                                        Ink(theme.accent.r, theme.accent.g, theme.accent.b),
+                                        220);
+                        }
+                        else if (npc->kind == SceneryKind::House &&
+                                 npc->record < world.society.homes.size())
+                        {
+                            const auto& home = world.society.homes[npc->record];
+                            const auto title =
+                                home.owner < 0
+                                    ? std::wstring(L"빈집")
+                                    : world.society.Name(std::size_t(home.owner)) + L"의 집";
+                            canvas.TextCentered(
+                                {p.x, p.y - 74 * zoom}, title, 11, Ink(211, 202, 168), 190);
                         }
                         else if (npc->kind == SceneryKind::Guide)
-                            canvas.Text(p.x - 51, p.y - 65 * zoom, L"라우 · 모닥불지기", 14,
-                                        Ink(213, 196, 148), 150);
+                            canvas.Text(p.x - 51,
+                                        p.y - 65 * zoom,
+                                        L"라우 · 모닥불지기",
+                                        14,
+                                        Ink(213, 196, 148),
+                                        150);
                         else if (npc->kind == SceneryKind::Echo)
-                            canvas.Text(p.x - 38, p.y - 61 * zoom,
-                                        L"계승자 " + std::to_wstring(npc->record + 1), 14,
-                                        MoodColor(world.echoes[npc->record].inherited.Mood()), 180);
+                            canvas.Text(p.x - 38,
+                                        p.y - 61 * zoom,
+                                        L"계승자 " + std::to_wstring(npc->record + 1),
+                                        14,
+                                        MoodColor(world.echoes[npc->record].inherited.Mood()),
+                                        180);
                     });
                 // Draw the one actionable key prompt last so nearby labels do not cover it.
                 if (conversationTarget >= 0)
@@ -1057,22 +1187,32 @@ namespace prototype
             {
                 auto bevel = [&](float x, float y, float size, float cut, Color color)
                 {
-                    const Vec2 corners[] = {{x + cut, y}, {x + size - cut, y},
-                                            {x + size, y + cut}, {x + size, y + size - cut},
-                                            {x + size - cut, y + size}, {x + cut, y + size},
-                                            {x, y + size - cut}, {x, y + cut}};
+                    const Vec2 corners[] = {{x + cut, y},
+                                            {x + size - cut, y},
+                                            {x + size, y + cut},
+                                            {x + size, y + size - cut},
+                                            {x + size - cut, y + size},
+                                            {x + cut, y + size},
+                                            {x, y + size - cut},
+                                            {x, y + cut}};
                     for (int i = 1; i < 7; ++i)
                         canvas.Triangle(corners[0], corners[i], corners[i + 1], color);
                 };
                 bevel(centerX - 17, centerY - 14, 34, 6, Ink(4, 9, 8, .55f));
                 bevel(centerX - 16, centerY - 16, 32, 5, Ink(188, 157, 94));
                 bevel(centerX - 14.5f, centerY - 14.5f, 29, 4, Ink(28, 40, 34));
-                canvas.Line({centerX - 9, centerY - 13}, {centerX + 9, centerY - 13},
-                            1, Ink(242, 218, 157, .65f));
-                canvas.Line({centerX - 9, centerY + 13}, {centerX + 9, centerY + 13},
-                            1, Ink(8, 15, 12, .8f));
-                canvas.Triangle({centerX - 3, centerY + 18}, {centerX + 3, centerY + 18},
-                                {centerX, centerY + 22}, Ink(208, 180, 113));
+                canvas.Line({centerX - 9, centerY - 13},
+                            {centerX + 9, centerY - 13},
+                            1,
+                            Ink(242, 218, 157, .65f));
+                canvas.Line({centerX - 9, centerY + 13},
+                            {centerX + 9, centerY + 13},
+                            1,
+                            Ink(8, 15, 12, .8f));
+                canvas.Triangle({centerX - 3, centerY + 18},
+                                {centerX + 3, centerY + 18},
+                                {centerX, centerY + 22},
+                                Ink(208, 180, 113));
                 canvas.TextCentered({centerX, centerY}, key, 18, Ink(249, 231, 184), 32, true);
             }
 
@@ -1444,8 +1584,8 @@ namespace prototype
                 const float dt = std::min(.05f, (now - lastTick) * .001f);
                 lastTick = now;
                 const HWND activeWindow = GetActiveWindow();
-                const bool inputActive = visible && activeWindow &&
-                                         activeWindow == GetForegroundWindow();
+                const bool inputActive =
+                    visible && activeWindow && activeWindow == GetForegroundWindow();
                 if (!inputActive)
                 {
                     keys.fill(false);
@@ -1481,8 +1621,9 @@ namespace prototype
                 if (world.deathEffect > 0)
                     return;
                 if (key == ' ')
-                    world.Player().Dash(world, float(keys['d']) - float(keys['a']),
-                                       float(keys['s']) - float(keys['w']));
+                    world.Player().Dash(world,
+                                        float(keys['d']) - float(keys['a']),
+                                        float(keys['s']) - float(keys['w']));
                 if (key == 'n')
                     societyPanel = !societyPanel;
                 if (key == 'p')
@@ -1528,6 +1669,26 @@ namespace prototype
 
             void Special(int key)
             {
+                if (key == GLUT_KEY_F11)
+                {
+                    artPreview = !artPreview;
+                    world.notice =
+                        artPreview
+                            ? L"Art 에셋 미리보기 ON · CPU 투영 경로 / F11 원복, F12 다시 읽기"
+                            : L"Art 에셋 미리보기 OFF · 기존 렌더링";
+                    PerformanceLog::Get().Event("art_preview enabled=" +
+                                                std::to_string(artPreview));
+                }
+                if (key == GLUT_KEY_F12)
+                {
+                    std::string error;
+                    const auto root = art.Root().empty() ? ArtLibrary::FindRoot() : art.Root();
+                    world.notice = art.Open(root, error)
+                                       ? L"Art 목록과 모델 캐시를 새로 읽었습니다."
+                                       : L"Art 다시 읽기에 실패했습니다. 기존 데이터는 유지합니다.";
+                    if (!error.empty())
+                        PerformanceLog::Get().Event("art_reload_failed reason=" + error);
+                }
                 if (key == GLUT_KEY_PAGE_UP)
                     citizenPage = (std::max)(0, citizenPage - 1);
                 if (key == GLUT_KEY_PAGE_DOWN)
@@ -1597,6 +1758,8 @@ int RunPrototype(int argc, char** argv)
         return RunRendererChecks();
     if (argc > 1 && std::string(argv[1]) == "--check-settlements")
         return RunSettlementChecks();
+    if (argc > 1 && std::string(argv[1]) == "--check-art")
+        return RunArtChecks();
     glutInit(&argc, argv);
     glutInitContextVersion(3, 3);
     glutInitContextProfile(GLUT_CORE_PROFILE);
@@ -1631,6 +1794,11 @@ int RunPrototype(int argc, char** argv)
     PerformanceLog::Get().Event("build=Release timer_ms=16 internal_resolution=1280x800");
 #endif
     app = &instance;
+    {
+        std::string error;
+        if (!app->art.Open(ArtLibrary::FindRoot(), error))
+            PerformanceLog::Get().Event("art_optional_unavailable reason=" + error);
+    }
     if (!app->canvas.Initialize())
     {
         PerformanceLog::Get().Event("startup_failed canvas_initialization");

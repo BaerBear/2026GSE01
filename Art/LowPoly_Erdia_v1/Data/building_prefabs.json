@@ -1,0 +1,811 @@
+{
+  "units": "meters",
+  "rotation_unit": "radians, around authoring Z",
+  "presets": [
+    {
+      "prefab": "PF_ER_House_Ember_01",
+      "town_index": 0,
+      "material_theme_index": 0,
+      "nodes": [
+        {
+          "mesh": "SM_ER_Foundation_4m_01",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Wall_Doorway_2m_01",
+          "position": [
+            -1,
+            -2,
+            0.26
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Door_Timber_1m_01",
+          "position": [
+            -1,
+            -2.03,
+            0.26
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Wall_Window_2m_01",
+          "position": [
+            1,
+            -2,
+            0.26
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Wall_Window_2m_01",
+          "position": [
+            -2,
+            -1,
+            0.26
+          ],
+          "rotation_z": 1.5707963267948966
+        },
+        {
+          "mesh": "SM_ER_Wall_Timber_2m_01",
+          "position": [
+            -2,
+            1,
+            0.26
+          ],
+          "rotation_z": 1.5707963267948966
+        },
+        {
+          "mesh": "SM_ER_Wall_Timber_2m_01",
+          "position": [
+            -1,
+            2,
+            0.26
+          ],
+          "rotation_z": 3.141592653589793
+        },
+        {
+          "mesh": "SM_ER_Wall_Timber_2m_01",
+          "position": [
+            1,
+            2,
+            0.26
+          ],
+          "rotation_z": 3.141592653589793
+        },
+        {
+          "mesh": "SM_ER_Wall_Window_2m_01",
+          "position": [
+            2,
+            -1,
+            0.26
+          ],
+          "rotation_z": -1.5707963267948966
+        },
+        {
+          "mesh": "SM_ER_Wall_Timber_2m_01",
+          "position": [
+            2,
+            1,
+            0.26
+          ],
+          "rotation_z": -1.5707963267948966
+        },
+        {
+          "mesh": "SM_ER_Roof_Gable_4m_01",
+          "position": [
+            0,
+            0,
+            2.46
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Chimney_01",
+          "position": [
+            1,
+            1,
+            2.9
+          ],
+          "rotation_z": 0
+        }
+      ]
+    },
+    {
+      "prefab": "PF_ER_House_DryMill_01",
+      "town_index": 1,
+      "material_theme_index": 1,
+      "nodes": [
+        {
+          "mesh": "SM_ER_Foundation_4m_01",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Wall_Doorway_2m_01",
+          "position": [
+            -1,
+            -2,
+            0.26
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Door_Timber_1m_01",
+          "position": [
+            -1,
+            -2.03,
+            0.26
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Wall_Window_2m_01",
+          "position": [
+            1,
+            -2,
+            0.26
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Wall_Window_2m_01",
+          "position": [
+            -2,
+            -1,
+            0.26
+          ],
+          "rotation_z": 1.5707963267948966
+        },
+        {
+          "mesh": "SM_ER_Wall_Timber_2m_01",
+          "position": [
+            -2,
+            1,
+            0.26
+          ],
+          "rotation_z": 1.5707963267948966
+        },
+        {
+          "mesh": "SM_ER_Wall_Timber_2m_01",
+          "position": [
+            -1,
+            2,
+            0.26
+          ],
+          "rotation_z": 3.141592653589793
+        },
+        {
+          "mesh": "SM_ER_Wall_Timber_2m_01",
+          "position": [
+            1,
+            2,
+            0.26
+          ],
+          "rotation_z": 3.141592653589793
+        },
+        {
+          "mesh": "SM_ER_Wall_Window_2m_01",
+          "position": [
+            2,
+            -1,
+            0.26
+          ],
+          "rotation_z": -1.5707963267948966
+        },
+        {
+          "mesh": "SM_ER_Wall_Timber_2m_01",
+          "position": [
+            2,
+            1,
+            0.26
+          ],
+          "rotation_z": -1.5707963267948966
+        },
+        {
+          "mesh": "SM_ER_Roof_Thatch_4m_01",
+          "position": [
+            0,
+            0,
+            2.46
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Chimney_01",
+          "position": [
+            1,
+            1,
+            2.9
+          ],
+          "rotation_z": 0
+        }
+      ]
+    },
+    {
+      "prefab": "PF_ER_House_BlackPine_01",
+      "town_index": 2,
+      "material_theme_index": 2,
+      "nodes": [
+        {
+          "mesh": "SM_ER_Foundation_4m_01",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Wall_Doorway_2m_01",
+          "position": [
+            -1,
+            -2,
+            0.26
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Door_Timber_1m_01",
+          "position": [
+            -1,
+            -2.03,
+            0.26
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Wall_Window_2m_01",
+          "position": [
+            1,
+            -2,
+            0.26
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Wall_Window_2m_01",
+          "position": [
+            -2,
+            -1,
+            0.26
+          ],
+          "rotation_z": 1.5707963267948966
+        },
+        {
+          "mesh": "SM_ER_Wall_Timber_2m_01",
+          "position": [
+            -2,
+            1,
+            0.26
+          ],
+          "rotation_z": 1.5707963267948966
+        },
+        {
+          "mesh": "SM_ER_Wall_Timber_2m_01",
+          "position": [
+            -1,
+            2,
+            0.26
+          ],
+          "rotation_z": 3.141592653589793
+        },
+        {
+          "mesh": "SM_ER_Wall_Timber_2m_01",
+          "position": [
+            1,
+            2,
+            0.26
+          ],
+          "rotation_z": 3.141592653589793
+        },
+        {
+          "mesh": "SM_ER_Wall_Window_2m_01",
+          "position": [
+            2,
+            -1,
+            0.26
+          ],
+          "rotation_z": -1.5707963267948966
+        },
+        {
+          "mesh": "SM_ER_Wall_Timber_2m_01",
+          "position": [
+            2,
+            1,
+            0.26
+          ],
+          "rotation_z": -1.5707963267948966
+        },
+        {
+          "mesh": "SM_ER_Roof_Gable_4m_01",
+          "position": [
+            0,
+            0,
+            2.46
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Chimney_01",
+          "position": [
+            1,
+            1,
+            2.9
+          ],
+          "rotation_z": 0
+        }
+      ]
+    },
+    {
+      "prefab": "PF_ER_House_AshWell_01",
+      "town_index": 3,
+      "material_theme_index": 3,
+      "nodes": [
+        {
+          "mesh": "SM_ER_Foundation_4m_01",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Wall_Doorway_2m_01",
+          "position": [
+            -1,
+            -2,
+            0.26
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Door_Timber_1m_01",
+          "position": [
+            -1,
+            -2.03,
+            0.26
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Wall_StoneWindow_2m_01",
+          "position": [
+            1,
+            -2,
+            0.26
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Wall_StoneWindow_2m_01",
+          "position": [
+            -2,
+            -1,
+            0.26
+          ],
+          "rotation_z": 1.5707963267948966
+        },
+        {
+          "mesh": "SM_ER_Wall_Stone_2m_01",
+          "position": [
+            -2,
+            1,
+            0.26
+          ],
+          "rotation_z": 1.5707963267948966
+        },
+        {
+          "mesh": "SM_ER_Wall_Stone_2m_01",
+          "position": [
+            -1,
+            2,
+            0.26
+          ],
+          "rotation_z": 3.141592653589793
+        },
+        {
+          "mesh": "SM_ER_Wall_Stone_2m_01",
+          "position": [
+            1,
+            2,
+            0.26
+          ],
+          "rotation_z": 3.141592653589793
+        },
+        {
+          "mesh": "SM_ER_Wall_StoneWindow_2m_01",
+          "position": [
+            2,
+            -1,
+            0.26
+          ],
+          "rotation_z": -1.5707963267948966
+        },
+        {
+          "mesh": "SM_ER_Wall_Stone_2m_01",
+          "position": [
+            2,
+            1,
+            0.26
+          ],
+          "rotation_z": -1.5707963267948966
+        },
+        {
+          "mesh": "SM_ER_Roof_Gable_4m_01",
+          "position": [
+            0,
+            0,
+            2.46
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Chimney_01",
+          "position": [
+            1,
+            1,
+            2.9
+          ],
+          "rotation_z": 0
+        }
+      ]
+    },
+    {
+      "prefab": "PF_ER_House_DawnBell_01",
+      "town_index": 4,
+      "material_theme_index": 4,
+      "nodes": [
+        {
+          "mesh": "SM_ER_Foundation_4m_01",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Wall_Doorway_2m_01",
+          "position": [
+            -1,
+            -2,
+            0.26
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Door_Timber_1m_01",
+          "position": [
+            -1,
+            -2.03,
+            0.26
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Wall_StoneWindow_2m_01",
+          "position": [
+            1,
+            -2,
+            0.26
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Wall_StoneWindow_2m_01",
+          "position": [
+            -2,
+            -1,
+            0.26
+          ],
+          "rotation_z": 1.5707963267948966
+        },
+        {
+          "mesh": "SM_ER_Wall_Stone_2m_01",
+          "position": [
+            -2,
+            1,
+            0.26
+          ],
+          "rotation_z": 1.5707963267948966
+        },
+        {
+          "mesh": "SM_ER_Wall_Stone_2m_01",
+          "position": [
+            -1,
+            2,
+            0.26
+          ],
+          "rotation_z": 3.141592653589793
+        },
+        {
+          "mesh": "SM_ER_Wall_Stone_2m_01",
+          "position": [
+            1,
+            2,
+            0.26
+          ],
+          "rotation_z": 3.141592653589793
+        },
+        {
+          "mesh": "SM_ER_Wall_StoneWindow_2m_01",
+          "position": [
+            2,
+            -1,
+            0.26
+          ],
+          "rotation_z": -1.5707963267948966
+        },
+        {
+          "mesh": "SM_ER_Wall_Stone_2m_01",
+          "position": [
+            2,
+            1,
+            0.26
+          ],
+          "rotation_z": -1.5707963267948966
+        },
+        {
+          "mesh": "SM_ER_Roof_Gable_4m_01",
+          "position": [
+            0,
+            0,
+            2.46
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Chimney_01",
+          "position": [
+            1,
+            1,
+            2.9
+          ],
+          "rotation_z": 0
+        }
+      ]
+    },
+    {
+      "prefab": "PF_ER_House_RedQuarry_01",
+      "town_index": 5,
+      "material_theme_index": 5,
+      "nodes": [
+        {
+          "mesh": "SM_ER_Foundation_4m_01",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Wall_Doorway_2m_01",
+          "position": [
+            -1,
+            -2,
+            0.26
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Door_Timber_1m_01",
+          "position": [
+            -1,
+            -2.03,
+            0.26
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Wall_StoneWindow_2m_01",
+          "position": [
+            1,
+            -2,
+            0.26
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Wall_StoneWindow_2m_01",
+          "position": [
+            -2,
+            -1,
+            0.26
+          ],
+          "rotation_z": 1.5707963267948966
+        },
+        {
+          "mesh": "SM_ER_Wall_Stone_2m_01",
+          "position": [
+            -2,
+            1,
+            0.26
+          ],
+          "rotation_z": 1.5707963267948966
+        },
+        {
+          "mesh": "SM_ER_Wall_Stone_2m_01",
+          "position": [
+            -1,
+            2,
+            0.26
+          ],
+          "rotation_z": 3.141592653589793
+        },
+        {
+          "mesh": "SM_ER_Wall_Stone_2m_01",
+          "position": [
+            1,
+            2,
+            0.26
+          ],
+          "rotation_z": 3.141592653589793
+        },
+        {
+          "mesh": "SM_ER_Wall_StoneWindow_2m_01",
+          "position": [
+            2,
+            -1,
+            0.26
+          ],
+          "rotation_z": -1.5707963267948966
+        },
+        {
+          "mesh": "SM_ER_Wall_Stone_2m_01",
+          "position": [
+            2,
+            1,
+            0.26
+          ],
+          "rotation_z": -1.5707963267948966
+        },
+        {
+          "mesh": "SM_ER_Roof_Gable_4m_01",
+          "position": [
+            0,
+            0,
+            2.46
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Chimney_01",
+          "position": [
+            1,
+            1,
+            2.9
+          ],
+          "rotation_z": 0
+        }
+      ]
+    },
+    {
+      "prefab": "PF_ER_House_MistFerry_01",
+      "town_index": 6,
+      "material_theme_index": 6,
+      "nodes": [
+        {
+          "mesh": "SM_ER_Foundation_4m_01",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Wall_Doorway_2m_01",
+          "position": [
+            -1,
+            -2,
+            0.26
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Door_Timber_1m_01",
+          "position": [
+            -1,
+            -2.03,
+            0.26
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Wall_Window_2m_01",
+          "position": [
+            1,
+            -2,
+            0.26
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Wall_Window_2m_01",
+          "position": [
+            -2,
+            -1,
+            0.26
+          ],
+          "rotation_z": 1.5707963267948966
+        },
+        {
+          "mesh": "SM_ER_Wall_Timber_2m_01",
+          "position": [
+            -2,
+            1,
+            0.26
+          ],
+          "rotation_z": 1.5707963267948966
+        },
+        {
+          "mesh": "SM_ER_Wall_Timber_2m_01",
+          "position": [
+            -1,
+            2,
+            0.26
+          ],
+          "rotation_z": 3.141592653589793
+        },
+        {
+          "mesh": "SM_ER_Wall_Timber_2m_01",
+          "position": [
+            1,
+            2,
+            0.26
+          ],
+          "rotation_z": 3.141592653589793
+        },
+        {
+          "mesh": "SM_ER_Wall_Window_2m_01",
+          "position": [
+            2,
+            -1,
+            0.26
+          ],
+          "rotation_z": -1.5707963267948966
+        },
+        {
+          "mesh": "SM_ER_Wall_Timber_2m_01",
+          "position": [
+            2,
+            1,
+            0.26
+          ],
+          "rotation_z": -1.5707963267948966
+        },
+        {
+          "mesh": "SM_ER_Roof_Gable_4m_01",
+          "position": [
+            0,
+            0,
+            2.46
+          ],
+          "rotation_z": 0
+        },
+        {
+          "mesh": "SM_ER_Chimney_01",
+          "position": [
+            1,
+            1,
+            2.9
+          ],
+          "rotation_z": 0
+        }
+      ]
+    }
+  ]
+}

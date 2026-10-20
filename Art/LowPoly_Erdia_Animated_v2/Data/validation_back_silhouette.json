@@ -1,0 +1,173 @@
+{
+  "species": [
+    {
+      "species": "AshHound",
+      "samples": 956,
+      "maximum_leg_surface_above_torso_envelope_m": 0.00014206932892235624,
+      "dorsal_protrusion_frames_over_15mm": 0,
+      "minimum_knee_drop_below_hip_m": 0.10067504644393921,
+      "maximum_half_frame_paw_deviation_m": 0.004020690724900451,
+      "worst_interpolation": {
+        "action": "AN_ER_MOB_AshHound_01_RunTurnL",
+        "frame": 16.5,
+        "limb": "FR"
+      },
+      "worst_sample": {
+        "action": "AN_ER_MOB_AshHound_01_TurnL45",
+        "frame": 48.5,
+        "vertex": 309,
+        "pelvis_local_position": [
+          -0.17551986873149872,
+          0.5656623244285583,
+          0.8673648834228516
+        ],
+        "torso_top_z": 0.8672228140939292
+      }
+    },
+    {
+      "species": "Wolf",
+      "samples": 956,
+      "maximum_leg_surface_above_torso_envelope_m": 0.00011750858293846367,
+      "dorsal_protrusion_frames_over_15mm": 0,
+      "minimum_knee_drop_below_hip_m": 0.11400407552719116,
+      "maximum_half_frame_paw_deviation_m": 0.00424956753088887,
+      "worst_interpolation": {
+        "action": "AN_ER_MOB_Wolf_01_RunTurnR",
+        "frame": 16.5,
+        "limb": "FR"
+      },
+      "worst_sample": {
+        "action": "AN_ER_MOB_Wolf_01_Jump",
+        "frame": 23.5,
+        "vertex": 311,
+        "pelvis_local_position": [
+          -0.2982460856437683,
+          0.6205233931541443,
+          0.9806052446365356
+        ],
+        "torso_top_z": 0.9804877360535972
+      }
+    },
+    {
+      "species": "Boar",
+      "samples": 992,
+      "maximum_leg_surface_above_torso_envelope_m": -0.08728641446886387,
+      "dorsal_protrusion_frames_over_15mm": 0,
+      "minimum_knee_drop_below_hip_m": 0.0483059287071228,
+      "maximum_half_frame_paw_deviation_m": 0.0028617871451004865,
+      "worst_interpolation": {
+        "action": "AN_ER_MOB_Boar_01_TurnR90",
+        "frame": 35.5,
+        "limb": "FL"
+      },
+      "worst_sample": {
+        "action": "AN_ER_MOB_Boar_01_TurnL45",
+        "frame": 8.5,
+        "vertex": 525,
+        "pelvis_local_position": [
+          0.24667540192604065,
+          0.6109132170677185,
+          0.7227718234062195
+        ],
+        "torso_top_z": 0.8100582378750834
+      }
+    },
+    {
+      "species": "Bear",
+      "samples": 1040,
+      "maximum_leg_surface_above_torso_envelope_m": 0.0002173561498113319,
+      "dorsal_protrusion_frames_over_15mm": 0,
+      "minimum_knee_drop_below_hip_m": 0.08239281177520752,
+      "maximum_half_frame_paw_deviation_m": 0.0034295600602500228,
+      "worst_interpolation": {
+        "action": "AN_ER_MOB_Bear_01_Jump",
+        "frame": 32.5,
+        "limb": "FR"
+      },
+      "worst_sample": {
+        "action": "AN_ER_MOB_Bear_01_RunTurnL",
+        "frame": 4.0,
+        "vertex": 321,
+        "pelvis_local_position": [
+          -0.29215964674949646,
+          0.8065273761749268,
+          0.9273747801780701
+        ],
+        "torso_top_z": 0.9271574240282587
+      }
+    },
+    {
+      "species": "Deer",
+      "samples": 956,
+      "maximum_leg_surface_above_torso_envelope_m": -0.047894992828866334,
+      "dorsal_protrusion_frames_over_15mm": 0,
+      "minimum_knee_drop_below_hip_m": 0.10293573141098022,
+      "maximum_half_frame_paw_deviation_m": 0.004643170181673553,
+      "worst_interpolation": {
+        "action": "AN_ER_MOB_Deer_01_RunTurnR",
+        "frame": 16.5,
+        "limb": "FR"
+      },
+      "worst_sample": {
+        "action": "AN_ER_MOB_Deer_01_TurnR45",
+        "frame": 8.0,
+        "vertex": 403,
+        "pelvis_local_position": [
+          -0.1956426054239273,
+          0.47403886914253235,
+          1.2452819347381592
+        ],
+        "torso_top_z": 1.2931769275670255
+      }
+    },
+    {
+      "species": "Goat",
+      "samples": 944,
+      "maximum_leg_surface_above_torso_envelope_m": 8.22331005371213e-05,
+      "dorsal_protrusion_frames_over_15mm": 0,
+      "minimum_knee_drop_below_hip_m": 0.07584750652313232,
+      "maximum_half_frame_paw_deviation_m": 0.004043004910092094,
+      "worst_interpolation": {
+        "action": "AN_ER_MOB_Goat_01_RunTurnL",
+        "frame": 1.5,
+        "limb": "FR"
+      },
+      "worst_sample": {
+        "action": "AN_ER_MOB_Goat_01_TurnL90",
+        "frame": 52.5,
+        "vertex": 537,
+        "pelvis_local_position": [
+          0.1869109719991684,
+          0.47934266924858093,
+          0.810751736164093
+        ],
+        "torso_top_z": 0.8106695030635559
+      }
+    },
+    {
+      "species": "Hare",
+      "samples": 920,
+      "maximum_leg_surface_above_torso_envelope_m": 4.662365727314821e-05,
+      "dorsal_protrusion_frames_over_15mm": 0,
+      "minimum_knee_drop_below_hip_m": 0.06144040822982788,
+      "maximum_half_frame_paw_deviation_m": 0.0021873828450426312,
+      "worst_interpolation": {
+        "action": "AN_ER_MOB_Hare_01_RunTurnL",
+        "frame": 14.5,
+        "limb": "FL"
+      },
+      "worst_sample": {
+        "action": "AN_ER_MOB_Hare_01_Jump",
+        "frame": 20.0,
+        "vertex": 335,
+        "pelvis_local_position": [
+          -0.17499999701976776,
+          0.14719998836517334,
+          0.6320321559906006
+        ],
+        "torso_top_z": 0.6319855323333274
+      }
+    }
+  ],
+  "scope": "All 84 creature actions, integer and half-frame samples. Leg/haunch surface projected against the torso dorsal envelope in pelvis-normalized space; neck, tail, horns and intentional boar/hound dorsal decorations excluded. Evaluated bones also checked for inverted proximal flexion."
+}

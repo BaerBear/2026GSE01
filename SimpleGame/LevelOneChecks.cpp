@@ -22,12 +22,15 @@ int RunLevelOneChecks()
     };
     auto point = [](int index)
     {
-        Position p = Place(0, 0, float(index % RegionGridSize + RegionGridOrigin) + .5f,
+        Position p = Place(0,
+                           0,
+                           float(index % RegionGridSize + RegionGridOrigin) + .5f,
                            float(index / RegionGridSize + RegionGridOrigin) + .5f);
         p.Normalize();
         return p;
     };
     bool connected = true;
+    bool outskirtsSpawned = true;
     for (int seed = 0; seed < 32; ++seed)
     {
         PrototypeWorld world;
@@ -63,8 +66,92 @@ int RunLevelOneChecks()
             connected = connected && (!world.CanOccupy(point(i)) || visited[i]);
         connected = connected && world.CanOccupy(LevelOne::Altar()) &&
                     world.CanOccupy(world.Player().position);
+        world.combat.Update(world, .01f);
+        outskirtsSpawned = outskirtsSpawned && !world.combat.enemies.empty();
+        for (const auto& enemy : world.combat.enemies)
+            outskirtsSpawned =
+                outskirtsSpawned && SettlementWorld::TownAt(enemy.WorldPosition()) < 0 &&
+                world.CanOccupy(enemy.WorldPosition()) && world.Scene().Visible(enemy.Id());
     }
     check(connected, "32 seeds: every walkable level-one tile connects to camp and altar");
+    check(outskirtsSpawned,
+          "32 seeds: starting inside a large safe village still populates its loaded outskirts");
+
+    {
+        PrototypeWorld encounters;
+        encounters.combat.seed = 2026;
+        bool everyTown = true;
+        for (int town = 0; town < SettlementWorld::TownCount; ++town)
+        {
+            encounters.Player().SetWorldPosition(SettlementWorld::Center(town));
+            encounters.Stream();
+            const auto before = encounters.combat.enemies.size();
+            encounters.combat.Update(encounters, 3.f);
+            everyTown = everyTown && encounters.combat.enemies.size() == before + 1;
+        }
+        check(everyTown, "all seven villages can spawn enemies outside their own boundaries");
+
+        encounters.combat.enemies.clear();
+        std::array<ActorId, 10> regularIds{};
+        for (std::size_t i = 0; i < regularIds.size(); ++i)
+        {
+            auto& enemy = encounters.Scene().Create<EnemyActor>(0);
+            auto position = LevelOne::Altar();
+            position.y += float(i);
+            position.Normalize();
+            enemy.SetWorldPosition(position);
+            enemy.strike = position;
+            enemy.health = 12;
+            regularIds[i] = enemy.Id();
+        }
+        auto& boss = encounters.Scene().Create<EnemyActor>(0);
+        boss.SetWorldPosition(LevelOne::Altar());
+        boss.strike = boss.WorldPosition();
+        boss.boss = true;
+        boss.health = 123;
+        boss.maximumHealth = 620;
+        encounters.combat.kills = 12;
+        encounters.combat.bossActive = true;
+        const auto bossPosition = boss.WorldPosition();
+        encounters.Player().SetWorldPosition(SettlementWorld::Center(1));
+        encounters.Stream();
+        encounters.combat.Update(encounters, 6.f);
+        int nearby = 0;
+        bool preserved = true;
+        for (const auto id : regularIds)
+        {
+            const auto enemy = static_cast<const EnemyActor*>(encounters.Scene().Find(id));
+            preserved = preserved && enemy && enemy->health == 12;
+            if (enemy && Distance(enemy->WorldPosition(), encounters.Player().WorldPosition()) < 60)
+            {
+                ++nearby;
+                preserved = preserved && SettlementWorld::TownAt(enemy->WorldPosition()) < 0 &&
+                            encounters.CanOccupy(enemy->WorldPosition());
+            }
+        }
+        check(nearby == 1 && preserved && encounters.combat.enemies.size() == 11 &&
+                  boss.health == 123 && Distance(boss.WorldPosition(), bossPosition) < .001f,
+              "full regular pool reuses one dormant enemy near the new village, preserving IDs, "
+              "health and boss progress");
+        std::stringstream encounterSave;
+        encounters.combat.Write(encounterSave);
+        LevelOne restoredEncounters;
+        check(restoredEncounters.Read(encounterSave) && restoredEncounters.enemies.size() == 11,
+              "ten regular enemies plus the untouched boss remain compatible with saved combat");
+        Position nearbyPosition;
+        for (const auto& enemy : encounters.combat.enemies)
+            if (!enemy.boss &&
+                Distance(enemy.WorldPosition(), encounters.Player().WorldPosition()) < 60)
+                nearbyPosition = enemy.WorldPosition();
+        for (auto& enemy : encounters.combat.enemies)
+            if (!enemy.boss)
+                enemy.SetWorldPosition(nearbyPosition);
+        const auto previousSequence = encounters.combat.sequence;
+        encounters.combat.Update(encounters, 6.f);
+        check(encounters.combat.sequence == previousSequence &&
+                  encounters.combat.enemies.size() == 11,
+              "a full nearby encounter pool is left in place instead of teleporting or growing");
+    }
 
     PrototypeWorld world;
     world.combat.seed = 2026;
@@ -173,9 +260,9 @@ int RunLevelOneChecks()
                                          "1\n1 0 3.5 4.5 1 0 3.5 4.5 0 32 32 1 0\n0\n");
     LevelOne legacyCombat;
     check(legacyCombat.Read(legacyCombatInput) && legacyCombat.enemies.size() == 1 &&
-              legacyCombat.enemies[0].WorldPosition().x == 7 &&
-              legacyCombat.enemies[0].WorldPosition().y == 9,
-          "legacy combat coordinates expand without losing enemy state");
+              legacyCombat.enemies[0].health == 32 &&
+              SettlementWorld::TownAt(legacyCombat.enemies[0].WorldPosition()) < 0,
+          "legacy enemies retain their state and relocate outside enlarged safe villages");
     world.Die();
     world.Die();
     check(world.echoes.size() == 1 && world.combat.level == 1 && world.combat.weapon == 0 &&

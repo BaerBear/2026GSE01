@@ -15,11 +15,11 @@ namespace prototype
 
     class LevelOne
     {
-      private:
+    private:
         std::shared_ptr<SceneGraph> scene = std::make_shared<SceneGraph>();
         ActorId playerId = 0;
 
-      public:
+    public:
         LevelOne();
         LevelOne(const LevelOne&) = delete;
         LevelOne& operator=(const LevelOne&) = delete;
@@ -97,10 +97,11 @@ namespace prototype
         void GainExperience(PrototypeWorld& world, int amount);
         void Hurt(PrototypeWorld& world, float amount);
 
-      private:
+    private:
         float spawnTimer = 0;
         bool dirty = false;
         std::array<int, RegionGridSize * RegionGridSize> flow{};
+        int flowOriginX = RegionGridOrigin, flowOriginY = RegionGridOrigin;
         std::uint64_t Random();
         void Spawn(const PrototypeWorld& world);
         void AddDrop(Position position, DropKind kind, int value);

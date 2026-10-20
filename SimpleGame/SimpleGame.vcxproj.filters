@@ -62,6 +62,11 @@
     <ClInclude Include="PerformanceLog.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="WorldMonitor.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="WorldSnapshot.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="ModelAsset.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="ArtLibrary.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="ModelCanvasRenderer.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="ThirdParty\cgltf\cgltf.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="ThirdParty\nlohmann\json.hpp"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="TownTheme.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="TownSceneryRenderer.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="ShaderLoader.h"><Filter>헤더 파일</Filter></ClInclude>
@@ -109,6 +114,12 @@
     <ClCompile Include="WorldMonitor.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="WorldSnapshot.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="TownTheme.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="TownLayout.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="ModelAsset.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="ArtLibrary.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="ModelCanvasRenderer.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="ArtChecks.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="SettlementCommunication.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="TownSceneryRenderer.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="RendererChecks.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="ShaderLoader.cpp"><Filter>소스 파일</Filter></ClCompile>
@@ -134,5 +145,10 @@
     <None Include="..\Docs\모니터링_시스템.md" />
     <None Include="..\Docs\월드확장과사망규칙_2026-10-13.md" />
     <None Include="..\Docs\마을풍경과경계_2026-10-13.md" />
+    <None Include="..\Docs\대형마을_주거_소식과이주_2026-10-20.md" />
+    <None Include="..\Docs\Art_에셋로더_2026-10-20.md" />
+    <None Include="ThirdParty\README.md" />
+    <None Include="ThirdParty\cgltf\LICENSE" />
+    <None Include="ThirdParty\nlohmann\LICENSE.MIT" />
   </ItemGroup>
 </Project>

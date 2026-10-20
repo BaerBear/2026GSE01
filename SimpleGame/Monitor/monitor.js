@@ -178,6 +178,11 @@ function renderDetail()
         ["주민", "#" + npc.id + " " + npc.name + (npc.alive ? " · 생존" : " · 사망")],
         ["활동 / 목표", npc.activity + " / " + npc.ambition],
         ["현재 위치", positionText(npc.position)],
+        ["개인 집", npc.houseId >= 0 ? "주택 #" + (npc.houseId + 1) + " · " + townName(npc.homeTownId) : "없음"],
+        ["이주 / 운반", (npc.movingToTownId >= 0 ? townName(npc.movingToTownId) + "로 이주 중" : "이주 계획 없음") +
+            (npc.letterId >= 0 ? " · 편지 #" + npc.letterId + " 운반 중" : "")],
+        ["알고 있는 마을 소식", (npc.knownNews ?? []).map((id, town) => id >= 0 ? townName(town) + " (#" + id + ")" : null)
+            .filter(Boolean).join(" / ") || "전달받은 소식 없음"],
         ["목적지", positionText(npc.destination)],
         ["행동 대상", targetText],
         ["배고픔 / 범죄", format(npc.hunger) + " / " + npc.crime],
@@ -209,7 +214,8 @@ function renderEvents()
     {
         const entry = node("li");
         const category = event.category === "killing" ? "살인·전투 사망 / 확인됨" :
-            event.category === "rumor" ? "소문 / 내용 미확인" : "일반 사건";
+            event.category === "rumor" ? "소문 / 내용 미확인" :
+            event.category === "mail" ? "우편" : event.category === "migration" ? "이주" : "일반 사건";
         entry.append(node("strong", "#" + event.id + " · " + category),
             node("div", "[" + format(event.time) + "초] " + event.text));
         if (event.category === "killing" || event.category === "rumor")
@@ -220,6 +226,23 @@ function renderEvents()
     byId("incident-counts").textContent = "누적 살인·전투 사망 " + format(snapshot.summary.killingsTotal ?? 0) +
         "건 · 소문 전달 " + format(snapshot.summary.rumorReportsTotal ?? 0) + "건 · 조회 " + events.length + "건";
     byId("events").replaceChildren(...(events.length ? events : [node("li", "조건에 맞는 사건이 없습니다.", "muted")]));
+}
+
+function renderCommunication()
+{
+    const summary = snapshot.summary;
+    byId("communication-counts").textContent = "주택 " + (summary.homesTotal ?? 0) + "채 · 이주 중 " +
+        (summary.migrating ?? 0) + "명 · 편지 대기 " + (summary.mailWaiting ?? 0) + " / 운반 " +
+        (summary.mailCarried ?? 0) + " / 누적 도착 " + (summary.mailDelivered ?? 0);
+    const letters = [...(snapshot.letters ?? [])].sort((a, b) =>
+        (a.state >= 2) - (b.state >= 2) || b.id - a.id).slice(0, 50);
+    byId("mail-list").replaceChildren(...(letters.length ? letters.map(letter =>
+    {
+        const carrier = snapshot.npcs.find(npc => npc.id === letter.carrierNpcId);
+        return node("li", "편지 #" + letter.id + " · " + townName(letter.fromTownId) + " → " +
+            townName(letter.toTownId) + " · " + ["운반자 대기", "운반 중", "도착", "운송 중단"][letter.state] +
+            (carrier ? " · " + carrier.name : ""));
+    }) : [node("li", "아직 발송된 편지가 없습니다.", "muted")]));
 }
 
 async function poll()
@@ -249,6 +272,7 @@ async function poll()
             renderNpcs();
             renderDetail();
             renderEvents();
+            renderCommunication();
             worldMap.update(snapshot, selectedNpc);
             byId("download").disabled = false;
         }

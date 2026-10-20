@@ -5,27 +5,31 @@
 #include <algorithm>
 #include <cmath>
 #include <queue>
+#include <functional>
+#include <unordered_map>
+#include <tuple>
 
 namespace prototype
 {
     namespace
     {
         constexpr int MoneyLimit = 1000000;
+
         struct TownDefinition
         {
-            int x, y;
             const wchar_t* name;
             int price;
         };
+
         const std::array<TownDefinition, SettlementWorld::TownCount> TownDefinitions{
-            {{0, 0, L"라우의 모닥불 마을", 4},
-             {-1, 1, L"메마른 방앗간 마을", 7},
-             {-2, -1, L"검은 소나무 마을", 5},
-             {-1, -2, L"잿빛 우물 마을", 6},
-             {1, 2, L"새벽 종탑 마을", 8},
-             {2, -1, L"붉은 채석장 마을", 5},
-             {2, 2, L"안개 나루 마을", 7}}};
-        const std::array<const wchar_t*, SettlementWorld::InitialCitizenCount> ResidentNames{
+            {{L"라우의 모닥불 마을", 4},
+             {L"메마른 방앗간 마을", 7},
+             {L"검은 소나무 마을", 5},
+             {L"잿빛 우물 마을", 6},
+             {L"새벽 종탑 마을", 8},
+             {L"붉은 채석장 마을", 5},
+             {L"안개 나루 마을", 7}}};
+        const std::array<const wchar_t*, SettlementWorld::LegacyCitizenCount> ResidentNames{
             {L"라우", L"이든",   L"네아", L"로엔", L"카르", L"마렌", L"하르", L"리나", L"오린",
              L"벨",   L"드란",   L"테아", L"엘다", L"브란", L"미라", L"로크", L"세린", L"토르",
              L"이셀", L"다렌",   L"노아", L"바르", L"에린", L"가렌", L"루멘", L"시온", L"아델",
@@ -34,19 +38,12 @@ namespace prototype
 
         int Cell(Position p)
         {
-            p.Normalize();
-            if (!LevelOne::InRegion(p))
-                return -1;
-            return (int(p.cy) * ChunkSize + int(p.y) - RegionGridOrigin) * RegionGridSize +
-                   int(p.cx) * ChunkSize + int(p.x) - RegionGridOrigin;
+            return SettlementWorld::NavigationCell(p);
         }
 
         Position TileCenter(int cell)
         {
-            auto p = Place(0, 0, float(cell % RegionGridSize + RegionGridOrigin) + .5f,
-                           float(cell / RegionGridSize + RegionGridOrigin) + .5f);
-            p.Normalize();
-            return p;
+            return SettlementWorld::NavigationPosition(cell);
         }
 
         float Clamp(float value, float maximum)
@@ -55,24 +52,11 @@ namespace prototype
         }
     }
 
-    int SettlementWorld::TownAt(const Position& p)
-    {
-        for (int town = 0; town < TownCount; ++town)
-            if (p.cx == TownDefinitions[town].x && p.cy == TownDefinitions[town].y)
-                return town;
-        return -1;
-    }
-
-    Position SettlementWorld::Center(int town)
-    {
-        const auto& definition = TownDefinitions.at(static_cast<std::size_t>(town));
-        return Place(definition.x, definition.y, TownCenter, TownCenter);
-    }
-
     Position SettlementWorld::Market(int town)
     {
         auto p = Center(town);
         p.x -= 3;
+        p.Normalize();
         return p;
     }
 
@@ -80,6 +64,7 @@ namespace prototype
     {
         auto p = RuinSite();
         p.x -= 1;
+        p.Normalize();
         return p;
     }
 
@@ -92,15 +77,18 @@ namespace prototype
     {
         auto p = Center(town);
         p.y -= 3;
+        p.Normalize();
         return p;
     }
 
     Position SettlementWorld::HuntingSite(int site)
     {
-        const Position sites[] = {Place(-2, 0, TownCenter - 1, TownCenter),
-                                  Place(1, -1, TownCenter, TownCenter - 1),
-                                  Place(2, 1, TownCenter, TownCenter - 1)};
-        return sites[site % 3];
+        const Position sites[] = {Place(0, 0, TownCenter + 60, TownCenter),
+                                  Place(0, 0, TownCenter - 60, TownCenter),
+                                  Place(0, 0, TownCenter, TownCenter - 60)};
+        auto p = sites[site % 3];
+        p.Normalize();
+        return p;
     }
 
     const wchar_t* SettlementWorld::TownName(int town)
@@ -110,15 +98,22 @@ namespace prototype
 
     const wchar_t* SettlementWorld::JobName(Profession job)
     {
-        static const wchar_t* names[] = {L"모닥불지기", L"사냥꾼", L"상인",
-                                         L"약탈자",     L"학자",   L"경비병"};
+        static const wchar_t* names[] = {
+            L"모닥불지기", L"사냥꾼", L"상인", L"약탈자", L"학자", L"경비병"};
         return names[static_cast<int>(job)];
     }
 
     const wchar_t* SettlementWorld::ActivityName(Activity activity)
     {
-        static const wchar_t* names[] = {L"회복·식사", L"사냥", L"거래·운송", L"약탈·추격",
-                                         L"탐구",      L"순찰", L"사망"};
+        static const wchar_t* names[] = {L"회복·식사",
+                                         L"사냥",
+                                         L"거래·운송",
+                                         L"약탈·추격",
+                                         L"탐구",
+                                         L"순찰",
+                                         L"사망",
+                                         L"우편 배달",
+                                         L"이주 중"};
         return names[static_cast<int>(activity)];
     }
 
@@ -135,12 +130,45 @@ namespace prototype
         if (citizens[index].heir >= 0)
             return L"계승자 " + std::to_wstring(citizens[index].heir + 1);
         const int roster = citizens[index].rosterId;
-        return roster >= 0 && roster < InitialCitizenCount ? ResidentNames[roster] : L"여행자";
+        if (roster >= 0 && roster < LegacyCitizenCount)
+            return ResidentNames[roster];
+        if (roster < 0 || roster >= InitialCitizenCount)
+            return L"여행자";
+        static const wchar_t* families[] = {L"하르덴",
+                                            L"베르크",
+                                            L"라온",
+                                            L"에델",
+                                            L"모렌",
+                                            L"실바",
+                                            L"로웬",
+                                            L"카엘",
+                                            L"벨른",
+                                            L"아렌",
+                                            L"노르",
+                                            L"세온",
+                                            L"다온",
+                                            L"리오",
+                                            L"페른"};
+        static const wchar_t* given[] = {L"안",
+                                         L"루",
+                                         L"린",
+                                         L"테오",
+                                         L"미아",
+                                         L"에르",
+                                         L"나엘",
+                                         L"비오",
+                                         L"이안",
+                                         L"하나",
+                                         L"유엘",
+                                         L"로이"};
+        const int generated = roster - LegacyCitizenCount;
+        return std::wstring(families[generated / 12]) + L" " + given[generated % 12];
     }
 
     std::size_t SettlementWorld::Living() const
     {
-        return std::count_if(citizens.begin(), citizens.end(),
+        return std::count_if(citizens.begin(),
+                             citizens.end(),
                              [](const Citizen& c)
                              {
                                  return c.health > 0;
@@ -220,35 +248,78 @@ namespace prototype
 
     void SettlementWorld::PrepareTerrain(const PrototypeWorld& world)
     {
-        for (int cy = -RegionChunkRadius; cy <= RegionChunkRadius; ++cy)
-            for (int cx = -RegionChunkRadius; cx <= RegionChunkRadius; ++cx)
+        walkable.assign(SocietyGridSize * SocietyGridSize, 0);
+        for (int cy = SocietyGridOrigin / ChunkSize;
+             cy < (SocietyGridOrigin + SocietyGridSize) / ChunkSize;
+             ++cy)
+            for (int cx = SocietyGridOrigin / ChunkSize;
+                 cx < (SocietyGridOrigin + SocietyGridSize) / ChunkSize;
+                 ++cx)
             {
                 const auto chunk = world.GenerateChunk(cx, cy);
                 for (int y = 0; y < ChunkSize; ++y)
                     for (int x = 0; x < ChunkSize; ++x)
-                        walkable[(cy * ChunkSize + y - RegionGridOrigin) * RegionGridSize +
-                                 cx * ChunkSize + x - RegionGridOrigin] =
+                        walkable[(cy * ChunkSize + y - SocietyGridOrigin) * SocietyGridSize +
+                                 cx * ChunkSize + x - SocietyGridOrigin] =
                             chunk.tiles[y * ChunkSize + x].prop == Prop::None;
             }
+        for (const auto& home : homes)
+        {
+            const int cell = Cell(LotPosition(home.town, home.lot));
+            if (cell >= 0)
+                walkable[cell] = 0;
+        }
+        for (auto& citizen : citizens)
+        {
+            citizen.route.clear();
+            citizen.waypoint = 0;
+        }
         terrainReady = true;
-        PerformanceLog::Get().Event("society_navigation grid=" + std::to_string(RegionGridSize) +
+        PerformanceLog::Get().Event("society_navigation grid=" + std::to_string(SocietyGridSize) +
                                     " chunk_size=" + std::to_string(ChunkSize));
     }
 
     void SettlementWorld::AddResidents(int first, int end)
     {
-        const Profession roles[] = {Profession::Keeper,   Profession::Hunter, Profession::Hunter,
-                                    Profession::Merchant, Profession::Raider, Profession::Scholar,
-                                    Profession::Guard,    Profession::Hunter, Profession::Merchant,
-                                    Profession::Scholar,  Profession::Raider, Profession::Guard};
-        const Profession newRoles[] = {Profession::Keeper,   Profession::Hunter,
-                                       Profession::Merchant, Profession::Raider,
-                                       Profession::Scholar,  Profession::Guard};
+        const Profession roles[] = {Profession::Keeper,
+                                    Profession::Hunter,
+                                    Profession::Hunter,
+                                    Profession::Merchant,
+                                    Profession::Raider,
+                                    Profession::Scholar,
+                                    Profession::Guard,
+                                    Profession::Hunter,
+                                    Profession::Merchant,
+                                    Profession::Scholar,
+                                    Profession::Raider,
+                                    Profession::Guard};
+        const Profession newRoles[] = {Profession::Keeper,
+                                       Profession::Hunter,
+                                       Profession::Merchant,
+                                       Profession::Raider,
+                                       Profession::Scholar,
+                                       Profession::Guard};
         for (int i = first; i < end; ++i)
         {
             Citizen c;
             c.rosterId = i;
-            c.home = i < 12 ? (i < 7 ? 0 : 1) : 2 + (i - 12) / 6;
+            if (i < LegacyCitizenCount)
+                c.home = i < 12 ? (i < 7 ? 0 : 1) : 2 + (i - 12) / 6;
+            else
+            {
+                int remaining = i - LegacyCitizenCount;
+                for (int town = 0; town < TownCount; ++town)
+                {
+                    const int original = town == 0 ? 7 : town == 1 ? 5 : 6;
+                    const int addition = ResidentsPerTown - original;
+                    if (remaining < addition)
+                    {
+                        c.home = town;
+                        break;
+                    }
+                    remaining -= addition;
+                }
+            }
             c.profession = i < 12 ? roles[i] : newRoles[(i - 12) % 6];
             c.position = Center(c.home);
             c.position.x = TownCenter - 1 + float(i % 3) * 1.5f;
@@ -273,21 +344,21 @@ namespace prototype
             else if (c.profession == Profession::Scholar)
                 c.ambition = Ambition::Insight;
             c.destination = c.position;
+            c.migrationCooldown = 45 + float(i % 30);
+            c.informationTimer = float(i % 6);
             citizens.push_back(c);
         }
     }
 
     void SettlementWorld::Initialize(PrototypeWorld& world)
     {
-        if (!terrainReady)
-            PrepareTerrain(world);
         if (citizens.empty())
         {
             AddResidents(0, InitialCitizenCount);
             PerformanceLog::Get().Event(
                 "society initialized citizens=" + std::to_string(InitialCitizenCount) +
-                " villages=" + std::to_string(TownCount) +
-                " region=" + std::to_string(RegionGridSize) + "x" + std::to_string(RegionGridSize));
+                " villages=" + std::to_string(TownCount) + " region=" +
+                std::to_string(SocietyGridSize) + "x" + std::to_string(SocietyGridSize));
         }
         // One independent citizen per real LifeRecord, never recreate a slain heir.
         while (heirsCreated < world.echoes.size())
@@ -305,14 +376,23 @@ namespace prototype
             c.ambition =
                 c.profession == Profession::Scholar ? Ambition::Insight : Ambition::Vitality;
             c.weights = {{.4f + .15f * echo.inherited.Pattern(),
-                          .05f + .12f * echo.inherited.Mood(), .4f,
+                          .05f + .12f * echo.inherited.Mood(),
+                          .4f,
                           echo.inherited.Pattern() == 0 ? .9f : .3f}};
             citizens.push_back(c);
             Record(world, SocietyEvent::Birth, int(citizens.size() - 1), -1, c.heir, c.home);
         }
+        EnsureHomes();
+        if (!terrainReady)
+            PrepareTerrain(world);
         while (actorsCreated < citizens.size())
         {
             auto& c = citizens[actorsCreated];
+            if (c.decisions == 0 && c.health > 0 && c.house >= 0)
+            {
+                c.position = HomeDoor(c);
+                c.destination = c.position;
+            }
             int cell = Cell(c.position);
             if (c.health > 0 && (cell < 0 || !walkable[cell]))
                 c.position = Center(c.home);
@@ -330,8 +410,8 @@ namespace prototype
         }
     }
 
-    void SettlementWorld::Record(PrototypeWorld& world, SocietyEvent kind, int actor, int subject,
-                                 int amount, int town)
+    void SettlementWorld::Record(
+        PrototypeWorld& world, SocietyEvent kind, int actor, int subject, int amount, int town)
     {
         history.push_back({world.clock, kind, actor, subject, amount, town});
         PerformanceLog::Get().Event(
@@ -344,6 +424,8 @@ namespace prototype
     void SettlementWorld::BeginTick(PrototypeWorld& world, float dt)
     {
         Initialize(world);
+        pathBudget = 4;
+        TickCommunication(world, dt);
         playerAttackTimer = (std::max)(0.f, playerAttackTimer - dt);
         for (auto& stock : wildlife)
             stock = (std::min)(12.f, stock + dt * .12f);
@@ -351,11 +433,12 @@ namespace prototype
         if (logTimer >= 10)
         {
             logTimer = 0;
-            PerformanceLog::Get().Event("society_snapshot time=" + std::to_string(world.clock) +
-                                        " living=" + std::to_string(Living()) +
-                                        " events=" + std::to_string(history.size()) +
-                                        " decisions_total=" + std::to_string(choicesMade) +
-                                        " paths_total=" + std::to_string(pathsBuilt));
+            PerformanceLog::Get().Event(
+                "society_snapshot time=" + std::to_string(world.clock) + " living=" +
+                std::to_string(Living()) + " events=" + std::to_string(history.size()) +
+                " homes=" + std::to_string(homes.size()) + " news=" + std::to_string(news.size()) +
+                " letters=" + std::to_string(letters.size()) + " decisions_total=" +
+                std::to_string(choicesMade) + " paths_total=" + std::to_string(pathsBuilt));
             for (std::size_t i = 0; i < citizens.size(); ++i)
             {
                 const auto& c = citizens[i];
@@ -363,12 +446,17 @@ namespace prototype
                     "citizen id=" + std::to_string(i) + " activity=" +
                     std::to_string(int(c.activity)) + " health=" + std::to_string(c.health) +
                     " coins=" + std::to_string(c.coins) + " goods=" + std::to_string(c.goods) +
-                    " insight=" + std::to_string(c.insight) + " crime=" + std::to_string(c.crime));
+                    " insight=" + std::to_string(c.insight) + " crime=" + std::to_string(c.crime) +
+                    " home=" + std::to_string(c.home) + " house=" + std::to_string(c.house) +
+                    " moving_to=" + std::to_string(c.moveTown) +
+                    " letter=" + std::to_string(c.letter));
             }
         }
     }
 
-    void SettlementWorld::SetActivity(Citizen& c, Activity activity, Position destination,
+    void SettlementWorld::SetActivity(Citizen& c,
+                                      Activity activity,
+                                      Position destination,
                                       int target)
     {
         if (c.activity != activity || c.target != target)
@@ -378,6 +466,7 @@ namespace prototype
                 " health=" + std::to_string(c.health) + " hunger=" + std::to_string(c.hunger) +
                 " raid_weight=" + std::to_string(c.weights[1]));
         c.activity = activity;
+        destination.Normalize();
         c.destination = Cell(destination) >= 0 ? destination : Center(c.home);
         c.target = target;
         c.route.clear();
@@ -396,9 +485,14 @@ namespace prototype
                       static_cast<std::int64_t>(c.decisions % 1000000007));
         if (c.health < c.maximumHealth * .4f || c.hunger > 65)
         {
-            SetActivity(c, Activity::Rest, Center(c.home));
+            CancelJourney(world, index);
+            SetActivity(c, Activity::Rest, HomeDoor(c));
             return;
         }
+        if (c.activity == Activity::DeliverMail || c.activity == Activity::Migrate)
+            return;
+        if (PlanMigration(world, index) || TakeLetter(world, index))
+            return;
         if (c.profession == Profession::Guard || c.profession == Profession::Keeper)
         {
             for (std::size_t i = 0; i < citizens.size(); ++i)
@@ -461,7 +555,8 @@ namespace prototype
         if (victim != -1 && c.weights[1] > .5f &&
             raid >= (std::max)(hunt, (std::max)(trade, learn)))
         {
-            SetActivity(c, Activity::Raid,
+            SetActivity(c,
+                        Activity::Raid,
                         victim == -2 ? world.Player().WorldPosition() : citizens[victim].position,
                         victim);
             return;
@@ -469,12 +564,13 @@ namespace prototype
         if (c.goods > 0 || trade >= (std::max)(hunt, learn))
         {
             const int tradeTown = TradingTown(c, c.goods == 0);
-            SetActivity(c, Activity::Trade,
+            SetActivity(c,
+                        Activity::Trade,
                         Market(c.profession == Profession::Merchant && tradeTown >= 0 ? tradeTown
                                                                                       : c.home));
         }
         else if (learn > hunt)
-            SetActivity(c, Activity::Study, StudySite());
+            SetActivity(c, Activity::Study, Shrine(c.home));
         else
             SetActivity(c, Activity::Hunt, HuntingSite(int(random % 3)), int(random % 3));
     }
@@ -483,41 +579,68 @@ namespace prototype
     {
         if (Distance(c.position, c.destination) < .12f)
             return;
+        c.repath = (std::max)(0.f, c.repath - dt);
         if (c.waypoint >= c.route.size())
         {
+            if (pathBudget <= 0 || c.repath > 0)
+                return;
+            --pathBudget;
+            c.repath = 1;
             ++pathsBuilt;
             const int start = Cell(c.position), goal = Cell(c.destination);
             if (start < 0 || goal < 0 || !walkable[start] || !walkable[goal])
                 return;
-            std::array<int, RegionGridSize * RegionGridSize> previous;
-            previous.fill(-1);
-            previous[start] = start;
-            std::queue<int> frontier;
-            frontier.push(start);
-            while (!frontier.empty() && previous[goal] < 0)
+            // Sparse A*: do not allocate/clear a world-sized stack array per NPC path.
+            std::unordered_map<int, std::pair<int, int>> previous;
+            previous[start] = {start, 0};
+            auto estimate = [goal](int cell)
             {
-                const int current = frontier.front();
+                return std::abs(cell % SocietyGridSize - goal % SocietyGridSize) +
+                       std::abs(cell / SocietyGridSize - goal / SocietyGridSize);
+            };
+            using Entry = std::tuple<int, int, int>;
+            std::priority_queue<Entry, std::vector<Entry>, std::greater<Entry>> frontier;
+            frontier.push({estimate(start), estimate(start), start});
+            int expanded = 0;
+            bool reached = false;
+            while (!frontier.empty() && ++expanded <= 8000)
+            {
+                const int current = std::get<2>(frontier.top());
                 frontier.pop();
-                for (int offset : {-1, 1, -RegionGridSize, RegionGridSize})
+                if (current == goal)
+                {
+                    reached = true;
+                    break;
+                }
+                for (int offset : {-1, 1, -SocietyGridSize, SocietyGridSize})
                 {
                     const int next = current + offset;
-                    if (next < 0 || next >= RegionGridSize * RegionGridSize ||
-                        (offset == -1 && current % RegionGridSize == 0) ||
-                        (offset == 1 && current % RegionGridSize == RegionGridSize - 1) ||
-                        previous[next] >= 0 || !walkable[next])
+                    if (next < 0 || next >= SocietyGridSize * SocietyGridSize ||
+                        (offset == -1 && current % SocietyGridSize == 0) ||
+                        (offset == 1 && current % SocietyGridSize == SocietyGridSize - 1) ||
+                        !walkable[next])
                         continue;
-                    previous[next] = current;
-                    frontier.push(next);
+                    const int cost = previous.at(current).second + 1;
+                    const auto found = previous.find(next);
+                    if (found != previous.end() && found->second.second <= cost)
+                        continue;
+                    previous[next] = {current, cost};
+                    frontier.push({cost + estimate(next), estimate(next), next});
                 }
             }
             c.route.clear();
             c.waypoint = 0;
-            if (previous[goal] < 0)
+            if (!reached || pathsBuilt % 32 == 0)
+                PerformanceLog::Get().Event("society_path expanded=" + std::to_string(expanded) +
+                                            " found=" + std::to_string(reached) +
+                                            " budget_left=" + std::to_string(pathBudget));
+            if (!reached)
                 return;
-            for (int cell = goal; cell != start; cell = previous[cell])
+            for (int cell = goal; cell != start; cell = previous.at(cell).first)
                 c.route.push_back(TileCenter(cell));
             c.route.push_back(TileCenter(start));
             std::reverse(c.route.begin(), c.route.end());
+            c.repath = 0;
         }
         float remaining = dt * (c.profession == Profession::Raider ? 1.65f : 1.3f);
         while (remaining > 0 && c.waypoint < c.route.size())
@@ -541,8 +664,8 @@ namespace prototype
         }
     }
 
-    void SettlementWorld::Damage(PrototypeWorld& world, int attacker, int victim, float amount,
-                                 bool robbery)
+    void SettlementWorld::Damage(
+        PrototypeWorld& world, int attacker, int victim, float amount, bool robbery)
     {
         if (victim < 0)
         {
@@ -558,7 +681,11 @@ namespace prototype
                 playerCoins -= stolen;
                 raider.coins += stolen;
                 raider.crime = (std::min)(1000, raider.crime + 1);
-                Record(world, SocietyEvent::Raid, attacker, -1, stolen,
+                Record(world,
+                       SocietyEvent::Raid,
+                       attacker,
+                       -1,
+                       stolen,
                        (std::max)(0, TownAt(raider.position)));
             }
             if (world.Player().health <= 0)
@@ -596,15 +723,20 @@ namespace prototype
             target.coins -= taken;
             target.goods -= items;
             target.activity = Activity::Dead;
+            CancelJourney(world, std::size_t(victim));
             target.route.clear();
             Record(world, SocietyEvent::Death, attacker, victim, taken, target.home);
             if (speaker == victim)
                 world.CloseDialogue();
         }
         else
-            SetActivity(target, Activity::Raid,
+        {
+            CancelJourney(world, std::size_t(victim));
+            SetActivity(target,
+                        Activity::Raid,
                         attacker < 0 ? world.Player().WorldPosition() : citizens[attacker].position,
                         attacker < 0 ? -2 : attacker);
+        }
     }
 
     void SettlementWorld::UpdateCitizen(PrototypeWorld& world, std::size_t index, float dt)
@@ -614,9 +746,17 @@ namespace prototype
             return;
         c.hunger = Clamp(c.hunger + dt * .16f, 100);
         c.attack = (std::max)(0.f, c.attack - dt);
+        c.migrationCooldown = (std::max)(0.f, c.migrationCooldown - dt);
+        if ((c.activity == Activity::Migrate || c.activity == Activity::DeliverMail) &&
+            (c.health < c.maximumHealth * .4f || c.hunger > 65))
+        {
+            CancelJourney(world, index);
+            SetActivity(c, Activity::Rest, HomeDoor(c));
+        }
         c.decision -= dt;
         if (c.decision <= 0 && (c.activity == Activity::Patrol ||
-                                (c.activity != Activity::Raid &&
+                                (c.activity != Activity::Raid && c.activity != Activity::Migrate &&
+                                 c.activity != Activity::DeliverMail &&
                                  Distance(c.position, c.destination) > .2f && c.route.empty())))
             Decide(world, index);
         if (c.activity == Activity::Raid)
@@ -629,10 +769,10 @@ namespace prototype
             }
             const auto target =
                 c.target == -2 ? world.Player().WorldPosition() : citizens[c.target].position;
-            if (!LevelOne::InRegion(target) || Distance(target, c.position) > 20 ||
+            if (!InSociety(target) || Distance(target, c.position) > 20 ||
                 c.health < c.maximumHealth * .25f)
             {
-                SetActivity(c, Activity::Rest, Center(c.home));
+                SetActivity(c, Activity::Rest, HomeDoor(c));
                 return;
             }
             if (c.decision <= 0 || Cell(target) != Cell(c.destination))
@@ -648,8 +788,11 @@ namespace prototype
                 {
                     c.attack = 1.4f;
                     const bool robbery = c.profession == Profession::Raider;
-                    Damage(world, int(index), c.target,
-                           c.profession == Profession::Guard ? 14.f : 8.f, robbery);
+                    Damage(world,
+                           int(index),
+                           c.target,
+                           c.profession == Profession::Guard ? 14.f : 8.f,
+                           robbery);
                 }
                 return;
             }
@@ -658,7 +801,31 @@ namespace prototype
         if (Distance(c.position, c.destination) > .2f)
             return;
         c.work += dt;
-        if (c.activity == Activity::Rest)
+        if (c.activity == Activity::Migrate)
+        {
+            FinishMigration(world, index);
+        }
+        else if (c.activity == Activity::DeliverMail && c.work >= 2)
+        {
+            if (c.letter >= 0 && c.letter < int(letters.size()))
+            {
+                auto& mail = letters[c.letter];
+                if (mail.state == MailState::Carried && mail.carrier == int(index) &&
+                    TownAt(c.position) == mail.to)
+                {
+                    mail.state = MailState::Delivered;
+                    mail.completed = world.clock;
+                    const int origin = news[mail.news].town;
+                    towns[mail.to].knownNews[origin] =
+                        (std::max)(towns[mail.to].knownNews[origin], mail.news);
+                    LearnNews(world, int(index), mail.news, -1);
+                    Record(world, SocietyEvent::MailDelivered, int(index), -1, c.letter, mail.to);
+                }
+            }
+            c.letter = -1;
+            SetActivity(c, Activity::Rest, HomeDoor(c));
+        }
+        else if (c.activity == Activity::Rest)
         {
             c.health =
                 (std::min)(c.maximumHealth, c.health + dt * (towns[c.home].restored ? 7.f : 4.f));
@@ -726,7 +893,8 @@ namespace prototype
         else if (c.activity == Activity::Study && c.work >= 6)
         {
             c.insight = Clamp(c.insight + 3, 100);
-            c.clues |= 1u; // Ruin symbol: known first hand, not the world's hidden truth.
+            if (Distance(c.position, StudySite()) < 2.5f)
+                c.clues |= 1u; // Only a first-hand visit establishes the ruin symbol.
             c.maximumHealth = (std::min)(160.f, c.maximumHealth + .2f);
             Record(world, SocietyEvent::Insight, int(index), -1, int(c.insight), c.home);
             c.work = 0;
