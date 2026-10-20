@@ -27,7 +27,7 @@ namespace prototype
     // All geometry and Korean text share a pixel-space shader in a 1280 x 800 view.
     class SceneCanvas
     {
-    public:
+      public:
         bool Initialize();
         void Shutdown();
         void Resize(int width, int height);
@@ -47,20 +47,17 @@ namespace prototype
         void Line(Vec2 a, Vec2 b, float width, Color color);
         void Oval(Vec2 p, float rx, float ry, Color color);
         void Ring(Vec2 p, float rx, float ry, Color color, float width = 1.f);
-        void Text(float x,
-                  float y,
-                  const std::wstring& text,
-                  int size,
-                  Color color,
-                  int maxWidth = 800,
-                  bool bold = false);
+        void Text(float x, float y, const std::wstring& text, int size, Color color,
+                  int maxWidth = 800, bool bold = false);
+        void TextCentered(Vec2 center, const std::wstring& text, int size, Color color,
+                          int maxWidth = 800, bool bold = false);
 
         bool TextFailed() const
         {
             return textFailed;
         }
 
-    private:
+      private:
         struct Instance
         {
             Vec2 corners[4];
@@ -81,6 +78,7 @@ namespace prototype
         {
             GLuint texture = 0;
             int width = 0, height = 0;
+            int inkLeft = 0, inkTop = 0, inkWidth = 0, inkHeight = 0;
         };
 
         using LabelKey = std::tuple<std::wstring, int, int, bool>;
@@ -101,5 +99,7 @@ namespace prototype
         void Queue(PrimitiveMesh mesh, const Instance& instance, GLuint texture);
         void BindInstanceLayout(std::size_t first);
         Label Rasterize(const std::wstring& text, int size, int width, bool bold);
+        void QueueText(float x, float y, const std::wstring& text, int size, Color color,
+                       int maxWidth, bool bold, bool centered);
     };
 }

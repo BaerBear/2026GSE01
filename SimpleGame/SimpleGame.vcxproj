@@ -188,6 +188,8 @@
     <ClInclude Include="PerformanceLog.h" />
     <ClInclude Include="WorldMonitor.h" />
     <ClInclude Include="WorldSnapshot.h" />
+    <ClInclude Include="TownTheme.h" />
+    <ClInclude Include="TownSceneryRenderer.h" />
     <ClInclude Include="ShaderLoader.h" />
     <ClInclude Include="PostProcessor.h" />
     <ClInclude Include="stdafx.h" />
@@ -323,6 +325,14 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
+    <ClCompile Include="TownTheme.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="TownSceneryRenderer.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
     <ClCompile Include="ShaderLoader.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
@@ -349,9 +359,12 @@
     <None Include="Shaders\PostComposite.fs" />
     <None Include="Monitor\index.html" />
     <None Include="Monitor\monitor.js" />
+    <None Include="Monitor\world-map.js" />
     <None Include="Monitor\monitor.css" />
     <None Include="Monitor\Check-Monitor.ps1" />
     <None Include="..\Docs\모니터링_시스템.md" />
+    <None Include="..\Docs\월드확장과사망규칙_2026-10-13.md" />
+    <None Include="..\Docs\마을풍경과경계_2026-10-13.md" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ItemGroup>
@@ -364,7 +377,7 @@
     <Copy SourceFiles="@(PrototypeShader)" DestinationFolder="$(TargetDir)Shaders" SkipUnchangedFiles="true" />
   </Target>
   <ItemGroup>
-    <MonitorAsset Include="$(ProjectDir)Monitor\index.html;$(ProjectDir)Monitor\monitor.js;$(ProjectDir)Monitor\monitor.css" />
+    <MonitorAsset Include="$(ProjectDir)Monitor\index.html;$(ProjectDir)Monitor\monitor.js;$(ProjectDir)Monitor\world-map.js;$(ProjectDir)Monitor\monitor.css" />
     <UpToDateCheckInput Include="@(MonitorAsset)" />
     <UpToDateCheckOutput Include="@(MonitorAsset->'$(TargetDir)Monitor\%(Filename)%(Extension)')" />
   </ItemGroup>

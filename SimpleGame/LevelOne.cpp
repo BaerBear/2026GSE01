@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "LevelOne.h"
 #include "PrototypeWorld.h"
+#include "PerformanceLog.h"
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -13,8 +14,8 @@ namespace prototype
 {
     namespace
     {
-        constexpr int GridSize = 40;
-        constexpr int GridOrigin = -16;
+        constexpr int GridSize = RegionGridSize;
+        constexpr int GridOrigin = RegionGridOrigin;
 
         float X(const Position& p)
         {
@@ -47,17 +48,18 @@ namespace prototype
 
     Position LevelOne::Camp()
     {
-        return Place(0, 0, 4.5f, 4.5f);
+        return Place(0, 0, TownCenter, TownCenter);
     }
 
     Position LevelOne::Altar()
     {
-        return Place(1, 0, 4.5f, 4.5f);
+        return Place(1, 0, TownCenter, TownCenter);
     }
 
     bool LevelOne::InRegion(const Position& p)
     {
-        return p.cx >= -2 && p.cx <= 2 && p.cy >= -2 && p.cy <= 2;
+        return p.cx >= -RegionChunkRadius && p.cx <= RegionChunkRadius &&
+               p.cy >= -RegionChunkRadius && p.cy <= RegionChunkRadius;
     }
 
     bool LevelOne::Reserved(const Position& p)
@@ -243,11 +245,19 @@ namespace prototype
 
     void LevelOne::OnDeath()
     {
+        PerformanceLog::Get().Event("player_growth_reset previous_level=" + std::to_string(level) +
+                                    " previous_experience=" + std::to_string(experience) +
+                                    " previous_weapon=" + std::to_string(weapon));
+        level = 1;
+        experience = 0;
+        weapon = 0;
+        Player().health = MaximumHealth();
+        Player().ResetMovement();
         projectiles.clear();
         invulnerable = 2;
         shotCooldown = 0;
         magnetTime = 0;
-        // Permanent growth and uncollected rewards survive; encounters restart fairly.
+        // World completion and uncollected rewards survive; personal growth starts over.
         for (auto& enemy : enemies)
         {
             // Boss wounds persist across lives, as required by the story specification.

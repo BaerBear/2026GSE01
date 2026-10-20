@@ -1,7 +1,9 @@
 #include "stdafx.h"
 #include "Prototype.h"
 #include "PrototypeWorld.h"
+#include "EchoActor.h"
 #include <array>
+#include <cmath>
 #include <iomanip>
 #include <iostream>
 #include <queue>
@@ -20,7 +22,8 @@ int RunLevelOneChecks()
     };
     auto point = [](int index)
     {
-        Position p = Place(0, 0, float(index % 40 - 16) + .5f, float(index / 40 - 16) + .5f);
+        Position p = Place(0, 0, float(index % RegionGridSize + RegionGridOrigin) + .5f,
+                           float(index / RegionGridSize + RegionGridOrigin) + .5f);
         p.Normalize();
         return p;
     };
@@ -30,12 +33,13 @@ int RunLevelOneChecks()
         PrototypeWorld world;
         world.combat.seed = static_cast<std::uint64_t>(seed);
         world.Stream();
-        std::array<bool, 1600> visited{};
+        std::array<bool, RegionGridSize * RegionGridSize> visited{};
         std::queue<int> frontier;
-        constexpr int start = 20 * 40 + 20;
+        constexpr int start =
+            (RoadUpper - RegionGridOrigin) * RegionGridSize + RoadUpper - RegionGridOrigin;
         frontier.push(start);
         visited[start] = true;
-        const int offsets[] = {-1, 1, -40, 40};
+        const int offsets[] = {-1, 1, -RegionGridSize, RegionGridSize};
         while (!frontier.empty())
         {
             const int current = frontier.front();
@@ -43,8 +47,10 @@ int RunLevelOneChecks()
             for (int offset : offsets)
             {
                 const int next = current + offset;
-                if (next < 0 || next >= 1600 || (offset == -1 && current % 40 == 0) ||
-                    (offset == 1 && current % 40 == 39) || visited[next])
+                if (next < 0 || next >= RegionGridSize * RegionGridSize ||
+                    (offset == -1 && current % RegionGridSize == 0) ||
+                    (offset == 1 && current % RegionGridSize == RegionGridSize - 1) ||
+                    visited[next])
                     continue;
                 if (world.CanOccupy(point(next)))
                 {
@@ -53,7 +59,7 @@ int RunLevelOneChecks()
                 }
             }
         }
-        for (int i = 0; i < 1600; ++i)
+        for (int i = 0; i < RegionGridSize * RegionGridSize; ++i)
             connected = connected && (!world.CanOccupy(point(i)) || visited[i]);
         connected = connected && world.CanOccupy(LevelOne::Altar()) &&
                     world.CanOccupy(world.Player().position);
@@ -91,11 +97,13 @@ int RunLevelOneChecks()
     check(world.combat.magnetTime > 9 && world.combat.PickupRange() == 12,
           "magnet expands attraction range");
 
-    world.Player().position = Place(1, 0, 3.5f, 4.5f);
+    world.Player().position = LevelOne::Altar();
+    world.Player().position.x -= 1;
     world.combat.enemies.clear();
     world.combat.autoAttack = true;
     EnemyActor target;
-    target.position = Place(1, 0, 6.5f, 4.5f);
+    target.position = LevelOne::Altar();
+    target.position.x += 2;
     target.strike = target.position;
     world.Scene().Create<EnemyActor>(0, target);
     world.Update(.01f, 0, 0, false, false);
@@ -114,7 +122,8 @@ int RunLevelOneChecks()
     world.combat.shotCooldown = 0;
     auto& wall = world.Scene().Create<SceneryActor>(0);
     wall.kind = SceneryKind::Rock;
-    wall.position = Place(1, 0, 5.5f, 4.5f);
+    wall.position = LevelOne::Altar();
+    wall.position.x += 1;
     const auto wallId = wall.Id();
     world.RefreshCollision();
     check(world.Blocked(wall.WorldPosition()), "graph-owned obstacle participates in collision");
@@ -128,7 +137,7 @@ int RunLevelOneChecks()
     world.Scene().Destroy(wallId);
     world.Scene().FlushDestroyed();
     world.RefreshCollision();
-    world.combat.enemies[0].position = Place(2, 0, 4.5f, 4.5f);
+    world.combat.enemies[0].position = Place(2, 0, TownCenter, TownCenter);
     world.Update(.01f, 0, 0, false, false);
     check(world.combat.projectiles.empty(), "out-of-range enemy does not trigger fire");
 
@@ -160,11 +169,78 @@ int RunLevelOneChecks()
           "combat state round trip preserves growth, enemies and loot");
     std::stringstream damaged("LEVEL_ONE_1 invalid");
     check(!restored.Read(damaged), "invalid combat data is rejected");
+    std::istringstream legacyCombatInput("LEVEL_ONE_1\n2026 0 1 0 0 0 0 0 0 1 0 0 0\n"
+                                         "1\n1 0 3.5 4.5 1 0 3.5 4.5 0 32 32 1 0\n0\n");
+    LevelOne legacyCombat;
+    check(legacyCombat.Read(legacyCombatInput) && legacyCombat.enemies.size() == 1 &&
+              legacyCombat.enemies[0].WorldPosition().x == 7 &&
+              legacyCombat.enemies[0].WorldPosition().y == 9,
+          "legacy combat coordinates expand without losing enemy state");
     world.Die();
     world.Die();
-    check(world.echoes.size() == 1 && world.combat.level == 2 && world.combat.weapon == 1 &&
-              world.combat.bossDefeated && world.Player().health == world.combat.MaximumHealth(),
-          "one death creates one heir and preserves growth and completion");
+    check(world.echoes.size() == 1 && world.combat.level == 1 && world.combat.weapon == 0 &&
+              world.combat.experience == 0 && world.combat.magnetTime == 0 &&
+              world.combat.Damage() == 12 && world.combat.ShotInterval() == initialInterval &&
+              world.combat.AttackRange() == 5.5f && world.combat.PickupRange() == 2.4f &&
+              world.combat.bossDefeated && world.Player().health == 100 &&
+              world.combat.MaximumHealth() == 100,
+          "one death resets personal growth and buffs while preserving world completion");
+    world.Stream();
+    const auto& souls = world.Scene().OfType(std::type_index(typeid(EchoActor)));
+    check(souls.size() == 1 &&
+              world.society.citizens.size() == SettlementWorld::InitialCitizenCount + 1,
+          "one death creates one grave soul and one distinct citizen; stream does not duplicate "
+          "souls");
+    world.Update(.1f, 0, 0, false, false);
+    if (!souls.empty())
+    {
+        const auto& soul = static_cast<const EchoActor&>(*souls.begin()->second);
+        const float distance = Distance(soul.WorldPosition(), world.echoes[0].birth);
+        check(soul.kind == SceneryKind::Soul && distance > .1f && distance <= 1.01f,
+              "soul continues orbiting its own grave during respawn");
+    }
+    PrototypeWorld mobility;
+    mobility.combat.autoAttack = false;
+    mobility.Stream();
+    ActorUpdateContext movement;
+    movement.world = &mobility;
+    movement.dt = .05f;
+    movement.screenX = movement.screenY = 1;
+    const auto startWalking = mobility.Player().WorldPosition();
+    mobility.Player().Update(movement);
+    const float walked = Distance(startWalking, mobility.Player().WorldPosition());
+    mobility.Player().SetWorldPosition(startWalking);
+    movement.running = true;
+    mobility.Player().Update(movement);
+    check(Distance(startWalking, mobility.Player().WorldPosition()) > walked * 1.5f,
+          "running input increases movement speed independently of dash");
+    mobility.Player().SetWorldPosition(startWalking);
+    check(mobility.Player().Dash(mobility, 0, 0) && !mobility.Player().Dash(mobility, 1, 0),
+          "dash remembers the last movement direction and rejects cooldown retriggers");
+    movement.running = false;
+    movement.screenX = movement.screenY = 0;
+    movement.dt = .03f;
+    for (int frame = 0; frame < 6; ++frame)
+        mobility.Player().Update(movement);
+    check(std::abs(Distance(startWalking, mobility.Player().WorldPosition()) - 3.f) < .01f &&
+              !mobility.Player().IsDashing(),
+          "dash travels the same three-tile distance without continued movement input");
+    mobility.Player().SetWorldPosition(startWalking);
+    mobility.Player().ResetMovement();
+    auto& dashWall = mobility.Scene().Create<SceneryActor>(0);
+    dashWall.kind = SceneryKind::Rock;
+    dashWall.position = startWalking;
+    dashWall.position.x += 1;
+    mobility.RefreshCollision();
+    mobility.Player().Dash(mobility, 1, 1);
+    movement.dt = .18f;
+    mobility.Player().Update(movement);
+    check(mobility.Player().WorldPosition().x < startWalking.x + .5f &&
+              !mobility.Player().IsDashing(),
+          "high-speed dash stops before a solid tile instead of tunnelling");
+    mobility.Die();
+    check(mobility.Player().DashCooldown() == 0 && !mobility.Player().IsDashing(),
+          "respawn clears transient dash state");
     std::cout << "Failures: " << failures << '\n';
     return failures == 0 ? 0 : 1;
 }

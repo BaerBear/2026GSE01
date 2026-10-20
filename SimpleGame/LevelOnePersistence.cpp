@@ -16,11 +16,15 @@ namespace prototype
             out << p.cx << ' ' << p.cy << ' ' << p.x << ' ' << p.y << ' ';
         }
 
-        bool ReadPoint(std::istream& in, Position& p)
+        bool ReadPoint(std::istream& in, Position& p, int storedChunkSize)
         {
-            return bool(in >> p.cx >> p.cy >> p.x >> p.y) && p.cx >= -2 && p.cx <= 2 &&
-                   p.cy >= -2 && p.cy <= 2 && std::isfinite(p.x) && std::isfinite(p.y) &&
-                   p.x >= 0 && p.x < ChunkSize && p.y >= 0 && p.y < ChunkSize;
+            if (!(in >> p.cx >> p.cy >> p.x >> p.y) || p.cx < -2 || p.cx > 2 || p.cy < -2 ||
+                p.cy > 2 || !std::isfinite(p.x) || !std::isfinite(p.y) || p.x < 0 ||
+                p.x >= storedChunkSize || p.y < 0 || p.y >= storedChunkSize)
+                return false;
+            p.x *= float(ChunkSize) / storedChunkSize;
+            p.y *= float(ChunkSize) / storedChunkSize;
+            return true;
         }
 
         bool Bounded(float value, float maximum)
@@ -31,7 +35,7 @@ namespace prototype
 
     void LevelOne::Write(std::ostream& out) const
     {
-        out << "LEVEL_ONE_1\n"
+        out << "LEVEL_ONE_2\n"
             << seed << ' ' << sequence << ' ' << level << ' ' << experience << ' ' << weapon << ' '
             << kills << ' ' << collected << ' ' << bossDefeated << ' ' << bossActive << ' '
             << autoAttack << ' ' << shotCooldown << ' ' << invulnerable << ' ' << magnetTime
@@ -55,11 +59,12 @@ namespace prototype
     bool LevelOne::Read(std::istream& in)
     {
         std::string tag;
-        if (!(in >> tag) || tag != "LEVEL_ONE_1" ||
+        if (!(in >> tag) || (tag != "LEVEL_ONE_1" && tag != "LEVEL_ONE_2") ||
             !(in >> seed >> sequence >> level >> experience >> weapon >> kills >> collected >>
               bossDefeated >> bossActive >> autoAttack >> shotCooldown >> invulnerable >>
               magnetTime))
             return false;
+        const int storedChunkSize = tag == "LEVEL_ONE_1" ? 8 : ChunkSize;
         if (level < 1 || level > 30 || weapon < 0 || weapon > 20 || experience < 0 ||
             experience >= ExperienceNeeded() || kills < 0 || kills > 1000000 || collected < 0 ||
             collected > 1000000 || !Bounded(shotCooldown, 2) || !Bounded(invulnerable, 2) ||
@@ -73,7 +78,8 @@ namespace prototype
         for (std::size_t i = 0; i < count; ++i)
         {
             EnemyActor enemy;
-            if (!ReadPoint(in, enemy.position) || !ReadPoint(in, enemy.strike) ||
+            if (!ReadPoint(in, enemy.position, storedChunkSize) ||
+                !ReadPoint(in, enemy.strike, storedChunkSize) ||
                 !(in >> enemy.boss >> enemy.health >> enemy.maximumHealth >> enemy.cooldown >>
                   enemy.warning) ||
                 !Bounded(enemy.health, enemy.boss ? 620.f : 32.f) || enemy.health <= 0 ||
@@ -92,8 +98,8 @@ namespace prototype
         {
             LootActor drop;
             int kind = 0;
-            if (!ReadPoint(in, drop.position) || !(in >> kind >> drop.value) || kind < 0 ||
-                kind > 3 || drop.value <= 0 || drop.value > 1000000)
+            if (!ReadPoint(in, drop.position, storedChunkSize) || !(in >> kind >> drop.value) ||
+                kind < 0 || kind > 3 || drop.value <= 0 || drop.value > 1000000)
                 return false;
             drop.kind = static_cast<DropKind>(kind);
             Scene().Create<LootActor>(0, drop);

@@ -6,14 +6,24 @@ namespace prototype
 {
     class PlayerActor : public Actor
     {
-    public:
+      public:
         PlayerActor();
         float health = 100;
+        static constexpr float DashDistance = 3.f;
+        static constexpr float DashDuration = .18f;
+        static constexpr float DashInterval = 1.f;
+        bool Dash(const PrototypeWorld& world, float screenX, float screenY);
+        void CancelDash();
+        void ResetMovement();
+        bool IsDashing() const;
+        float DashCooldown() const;
 
         UpdatePhase Phase() const override;
         void Update(const ActorUpdateContext& context) override;
 
-    private:
+      private:
+        float facingX = .70710678f, facingY = .70710678f;
+        float dashX = 0, dashY = 0, dashRemaining = 0, dashCooldown = 0;
         void AutoAttack(PrototypeWorld& world, float dt);
     };
 }

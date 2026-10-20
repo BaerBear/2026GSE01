@@ -11,8 +11,9 @@ namespace prototype
         bool edgeBlur = true;
         float exposure = 1.1f;
         float bloomThreshold = 1.0f;
-        float bloomKnee = .25f; // Smooth transition around the linear HDR threshold.
-        float bloomStrength = .32f;
+        float bloomKnee = .5f; // Smooth transition around the linear HDR threshold.
+        float bloomStrength = .4f;
+        float bloomWideStrength = .28f;
         float vignetteStrength = .48f;
         float edgeBlurStrength = .85f;
     };
@@ -21,7 +22,7 @@ namespace prototype
     // No depth buffer: the current 2.5D scene uses painter ordering.
     class PostProcessor
     {
-    public:
+      public:
         PostSettings settings;
         bool Initialize();
         void Shutdown();
@@ -33,13 +34,14 @@ namespace prototype
 
         bool BeginScene(); // Saves the letterbox viewport; caller clears/draws scene.
         void Composite();  // Restores default framebuffer/viewport for sharp UI.
-    private:
+      private:
         struct Target
         {
             GLuint fbo = 0, texture = 0;
+            int width = 0, height = 0;
         };
 
-        Target scene, soft[2], bloom[2];
+        Target scene, soft[2], bloom[2], bloomWide[2];
         GLuint vao = 0, filterProgram = 0, compositeProgram = 0;
         GLint viewport[4] = {0, 0, 1280, 800};
         bool ready = false;

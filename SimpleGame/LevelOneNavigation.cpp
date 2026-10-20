@@ -11,8 +11,8 @@ namespace prototype
 {
     namespace
     {
-        constexpr int GridSize = 40;
-        constexpr int GridOrigin = -16;
+        constexpr int GridSize = RegionGridSize;
+        constexpr int GridOrigin = RegionGridOrigin;
 
         float X(const Position& p)
         {
@@ -44,7 +44,6 @@ namespace prototype
             return At(float(index % GridSize + GridOrigin) + .5f,
                       float(index / GridSize + GridOrigin) + .5f);
         }
-
 
     }
 

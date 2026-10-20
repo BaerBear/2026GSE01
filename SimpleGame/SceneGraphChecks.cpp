@@ -38,12 +38,12 @@ int RunSceneGraphChecks()
     };
     auto scene = std::make_shared<SceneGraph>();
     auto& parent = scene->Create<Actor>(0);
-    parent.position = Place(WorldLimit - 1, -WorldLimit + 1, 7.5f, .5f);
+    parent.position = Place(WorldLimit - 1, -WorldLimit + 1, ChunkSize - .5f, .5f);
     auto& child = scene->Create<Probe>(parent.Id());
     child.position = Place(0, 0, 1.f, -1.f);
     const auto original = child.WorldPosition();
     check(original.cx == WorldLimit && original.cy == -WorldLimit && original.x == .5f &&
-              original.y == 7.5f,
+              original.y == ChunkSize - .5f,
           "large-world parent translation keeps local precision");
     check(!scene->Reparent(parent.Id(), child.Id()) && !scene->Reparent(child.Id(), child.Id()),
           "cycles and self-parenting are rejected");

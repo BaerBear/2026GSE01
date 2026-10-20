@@ -30,6 +30,15 @@ void main()
         }
         pixel = vec4(sum * 0.25, 1.0);
     }
+    else if (mode == 2)
+    {
+        // Wide bloom: low-resolution average, preserving energy across scales.
+        vec3 sum = vec3(0.0);
+        for (int y = 0; y < 4; ++y)
+            for (int x = 0; x < 4; ++x)
+                sum += texture(source, uv + (vec2(x, y) - 1.5) * texel).rgb;
+        pixel = vec4(sum * 0.0625, 1.0);
+    }
     else
     {
         vec2 stepUV = direction * texel;

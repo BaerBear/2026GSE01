@@ -45,7 +45,8 @@ namespace prototype
         Relief,
         Ledger,
         Treatment,
-        Fine
+        Fine,
+        Rumor
     };
 
     struct Citizen
@@ -55,6 +56,7 @@ namespace prototype
         Activity activity = Activity::Rest;
         Ambition ambition = Ambition::Wealth;
         int home = 0, target = -1, heir = -1;
+        int rosterId = -1; // Stable authored identity, independent of save-file actor index.
         int coins = 30, goods = 0, crime = 0;
         float health = 100, maximumHealth = 100, insight = 0, hunger = 0;
         float decision = 0, work = 0, attack = 0;
@@ -83,9 +85,11 @@ namespace prototype
 
     class SettlementWorld
     {
-    public:
+      public:
+        static constexpr int TownCount = 7;
+        static constexpr int InitialCitizenCount = 42;
         std::vector<Citizen> citizens;
-        std::array<Settlement, 2> towns{};
+        std::array<Settlement, TownCount> towns{};
         std::array<float, 3> wildlife{{12, 12, 12}};
         std::vector<SocietyRecord> history;
         int playerCoins = 35, playerGoods = 0, playerCrime = 0;
@@ -97,6 +101,8 @@ namespace prototype
         static Position Center(int town);
         static Position Market(int town);
         static Position StudySite();
+        static Position RuinSite();
+        static Position Shrine(int town);
         static Position HuntingSite(int site);
         static const wchar_t* TownName(int town);
         static const wchar_t* JobName(Profession job);
@@ -106,6 +112,7 @@ namespace prototype
         std::wstring Describe(std::size_t index) const;
         std::wstring EventText(const SocietyRecord& event) const;
         int Nearest(const Position& position, float radius, bool alive = true) const;
+        int ConversationTarget(const PrototypeWorld& world) const;
         std::size_t Living() const;
         int Price(int town) const;
         void Initialize(PrototypeWorld& world);
@@ -121,21 +128,21 @@ namespace prototype
         // Atomic resource transfers shared by NPC and player transactions.
         bool Exchange(int town, int& coins, int& goods, bool buy, int price);
 
-    private:
+      private:
         std::size_t actorsCreated = 0, heirsCreated = 0;
         bool terrainReady = false;
-        std::array<bool, 1600> walkable{};
+        std::array<bool, RegionGridSize * RegionGridSize> walkable{};
         float playerAttackTimer = 0, logTimer = 0;
         std::uint64_t pathsBuilt = 0, choicesMade = 0;
         void Decide(PrototypeWorld& world, std::size_t index);
         void Move(Citizen& citizen, float dt);
         void Damage(PrototypeWorld& world, int attacker, int victim, float amount, bool robbery);
-        void Record(
-            PrototypeWorld& world, SocietyEvent kind, int actor, int subject, int amount, int town);
-        void SetActivity(Citizen& citizen,
-                         Activity activity,
-                         Position destination,
+        void Record(PrototypeWorld& world, SocietyEvent kind, int actor, int subject, int amount,
+                    int town);
+        void SetActivity(Citizen& citizen, Activity activity, Position destination,
                          int target = -1);
         void PrepareTerrain(const PrototypeWorld& world);
+        void AddResidents(int first, int end);
+        int TradingTown(const Citizen& citizen, bool buy, int excluded = -1) const;
     };
 }

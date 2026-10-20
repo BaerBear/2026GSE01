@@ -48,14 +48,38 @@ if ($state.summary.bossesAlive -gt $state.summary.monstersAlive)
 {
     throw 'Boss count exceeds total living monsters'
 }
+Assert-Equal @($state.enemies).Count $state.summary.monstersAlive 'Map living enemy count'
+Assert-Equal @($state.enemies | Where-Object { $_.boss }).Count $state.summary.bossesAlive 'Map boss count'
+Assert-Equal $state.worldMap.coverage 'simulation-and-loaded' 'World map coverage'
+Assert-Equal $state.worldMap.unbounded $true 'Unbounded world flag'
+Assert-Equal @($state.worldMap.chunks | Where-Object { $_.loaded }).Count $state.summary.loadedChunks 'Map loaded chunks'
+Assert-Equal @($state.enemies.id | Sort-Object -Unique).Count $state.summary.monstersAlive 'Unique enemy actor IDs'
+if ($null -eq $state.player.position) { throw 'Missing map player position' }
+foreach ($town in $state.towns)
+{
+    Assert-Equal $town.bounds.width $state.layout.chunkSize "Town $($town.id) map width"
+    Assert-Equal $town.bounds.height $state.layout.chunkSize "Town $($town.id) map height"
+    Assert-Equal $town.bounds.origin.chunkX $town.position.chunkX "Town $($town.id) map X"
+    Assert-Equal $town.bounds.origin.chunkY $town.position.chunkY "Town $($town.id) map Y"
+    Assert-Equal @($town.mapColor).Count 3 "Town $($town.id) map color"
+    $chunks = @($state.worldMap.chunks | Where-Object {
+        $_.chunkX -eq $town.position.chunkX -and $_.chunkY -eq $town.position.chunkY
+    })
+    Assert-Equal $chunks.Count 1 "Town $($town.id) included in map"
+}
 foreach ($npc in $state.npcs)
 {
     Assert-Equal @($npc.weights).Count 4 "NPC $($npc.id) weights"
     Assert-Equal @($npc.relationship).Count 6 "NPC $($npc.id) relationship"
 }
-if (@($state.recentEvents).Count -gt 20)
+if (@($state.recentEvents).Count -gt 100 -or @($state.incidentEvents).Count -gt 100)
 {
-    throw 'More than 20 recent events received'
+    throw 'Event window exceeds 100 records'
+}
+foreach ($event in $state.incidentEvents)
+{
+    if ($event.category -notin @('killing', 'rumor')) { throw 'Invalid incident category' }
+    if ($event.category -eq 'rumor' -and $event.verification -ne 'unverified') { throw 'Rumor treated as fact' }
 }
 
 Start-Sleep -Seconds 2

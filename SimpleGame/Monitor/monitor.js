@@ -9,6 +9,17 @@ let lastSignature = "";
 let lastChanged = 0;
 let townSignature = "";
 const pageSize = 50;
+let refreshIntervalMs = 2000;
+let pollTimer = null;
+let polling = false;
+const worldMap = new WorldOverview(byId("world-map"), byId("map-status"), byId("map-selection"),
+    byId("map-towns"), id =>
+    {
+        selectedNpc = id;
+        renderDetail();
+        renderNpcs();
+        worldMap.update(snapshot, selectedNpc);
+    });
 
 // All server strings are inserted as text, never executable HTML.
 function node(tag, text, className)
@@ -39,7 +50,7 @@ function renderSummary()
         ["생존 NPC", data.npcAlive, "전체 " + format(data.npcTotal) + " · 사망 " + format(data.npcDead)],
         ["생존 몹", data.monstersAlive, "보스 " + format(data.bossesAlive) + " 포함"],
         ["마을", snapshot.towns.length, "현재 로드된 청크 " + format(data.loadedChunks)],
-        ["누적 사건", data.eventTotal, "최근 20건은 아래 기록에서 확인"],
+        ["누적 사건", data.eventTotal, "살인 " + format(data.killingsTotal ?? 0) + " · 소문 전달 " + format(data.rumorReportsTotal ?? 0)],
         ["사냥터 자원", snapshot.wildlifeResources.reduce((a, b) => a + b, 0),
             "거점별 " + snapshot.wildlifeResources.map(format).join(" / ")]
     ];
@@ -74,7 +85,8 @@ function renderTowns()
             stat.append(node("strong", value));
             stats.append(stat);
         }
-        card.append(title, stats,
+        card.append(title, node("p", town.themeDescription ?? "", "muted"), stats,
+            node("div", "위치 · " + (town.position ? positionText(town.position) : "정보 없음"), "breakdown"),
             node("div", "구호 " + town.relief + " · 평균 깨달음 " + format(town.averageInsight) +
                 " · 범죄 합계 " + town.residentCrime + " · 교전 중 " + town.raidingResidents, "breakdown"),
             node("div", "시장 매입 " + town.buyFromNpcPrice + " / 플레이어 구매 " + town.sellToPlayerPrice, "breakdown"),
@@ -119,6 +131,7 @@ function renderNpcs()
             selectedNpc = npc.id;
             renderDetail();
             renderNpcs();
+            worldMap.update(snapshot, selectedNpc);
         });
         name.append(button);
         const job = node("td", npc.profession);
@@ -181,13 +194,39 @@ function renderDetail()
 
 function renderEvents()
 {
-    const events = snapshot.recentEvents.slice().reverse().map(event =>
-        node("li", "[" + format(event.time) + "초] " + event.text));
-    byId("events").replaceChildren(...(events.length ? events : [node("li", "아직 발생한 사건이 없습니다.", "muted")]));
+    if (!snapshot)
+        return;
+    const filter = byId("event-filter").value;
+    const query = byId("event-search").value.trim().toLocaleLowerCase();
+    const merged = new Map();
+    for (const event of [...snapshot.recentEvents, ...(snapshot.incidentEvents ?? [])])
+        merged.set(event.id, event);
+    const filtered = [...merged.values()].filter(event =>
+        (filter === "all" || (filter === "incidents" ? ["killing", "rumor"].includes(event.category) : event.category === filter)) &&
+        [event.text, event.actorName, event.subjectName].join(" ").toLocaleLowerCase().includes(query))
+        .sort((a, b) => b.id - a.id);
+    const events = filtered.map(event =>
+    {
+        const entry = node("li");
+        const category = event.category === "killing" ? "살인·전투 사망 / 확인됨" :
+            event.category === "rumor" ? "소문 / 내용 미확인" : "일반 사건";
+        entry.append(node("strong", "#" + event.id + " · " + category),
+            node("div", "[" + format(event.time) + "초] " + event.text));
+        if (event.category === "killing" || event.category === "rumor")
+            entry.append(node("small", (event.category === "rumor" ? "전달자 → 수신자: " : "가해자 → 피해자: ") +
+                event.actorName + " → " + event.subjectName + " · 관련 마을: " + townName(event.townId), "muted"));
+        return entry;
+    });
+    byId("incident-counts").textContent = "누적 살인·전투 사망 " + format(snapshot.summary.killingsTotal ?? 0) +
+        "건 · 소문 전달 " + format(snapshot.summary.rumorReportsTotal ?? 0) + "건 · 조회 " + events.length + "건";
+    byId("events").replaceChildren(...(events.length ? events : [node("li", "조건에 맞는 사건이 없습니다.", "muted")]));
 }
 
 async function poll()
 {
+    if (polling)
+        return;
+    polling = true;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 4000);
     try
@@ -210,10 +249,11 @@ async function poll()
             renderNpcs();
             renderDetail();
             renderEvents();
+            worldMap.update(snapshot, selectedNpc);
             byId("download").disabled = false;
         }
         const stale = performance.now() - lastChanged > 5000 || Date.now() - data.capturedAtUnixMs > 5000;
-        byId("connection").textContent = stale ? "데이터 갱신 지연" : "실시간 연결됨 · 1초 주기";
+        byId("connection").textContent = stale ? "데이터 갱신 지연" : "실시간 연결됨 · " + (refreshIntervalMs / 1000) + "초 주기";
         byId("connection").className = stale ? "" : "live";
         byId("updated").textContent = "마지막 상태: " + new Date(data.capturedAtUnixMs).toLocaleString("ko-KR");
         byId("error").hidden = !stale;
@@ -231,12 +271,23 @@ async function poll()
     finally
     {
         clearTimeout(timer);
-        setTimeout(poll, 1000);
+        polling = false;
+        pollTimer = setTimeout(poll, refreshIntervalMs);
     }
 }
 
+byId("refresh-interval").addEventListener("change", () =>
+{
+    refreshIntervalMs = Number(byId("refresh-interval").value) === 1000 ? 1000 : 2000;
+    clearTimeout(pollTimer);
+    if (!polling && location.protocol !== "file:")
+        pollTimer = setTimeout(poll, refreshIntervalMs);
+});
+
 for (const id of ["search", "town-filter", "alive-filter"])
     byId(id).addEventListener("input", () => { page = 0; renderNpcs(); });
+for (const id of ["event-filter", "event-search"])
+    byId(id).addEventListener("input", renderEvents);
 byId("previous").addEventListener("click", () => { --page; renderNpcs(); });
 byId("next").addEventListener("click", () => { ++page; renderNpcs(); });
 byId("download").addEventListener("click", () =>

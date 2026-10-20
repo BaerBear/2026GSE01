@@ -4,6 +4,8 @@
 #include <iomanip>
 #include <locale>
 #include <sstream>
+#include <deque>
+#include <set>
 
 namespace prototype
 {
@@ -51,6 +53,20 @@ namespace prototype
                                    std::int64_t capturedAtUnixMs)
     {
         const auto& society = world.society;
+        std::size_t killings = 0, rumors = 0;
+        std::deque<std::size_t> incidents;
+        for (std::size_t i = 0; i < society.history.size(); ++i)
+        {
+            const auto kind = society.history[i].kind;
+            killings += kind == SocietyEvent::Death;
+            rumors += kind == SocietyEvent::Rumor;
+            if (kind == SocietyEvent::Death || kind == SocietyEvent::Rumor)
+            {
+                incidents.push_back(i);
+                if (incidents.size() > 100)
+                    incidents.pop_front();
+            }
+        }
         std::size_t monsters = 0, bosses = 0;
         for (const auto& enemy : world.combat.enemies)
         {
@@ -68,11 +84,15 @@ namespace prototype
         out << "{\"schemaVersion\":1,\"type\":\"world.snapshot\",\"sequence\":" << sequence
             << ",\"capturedAtUnixMs\":" << capturedAtUnixMs
             << ",\"worldTimeSeconds\":" << Number(world.clock)
+            << ",\"layout\":{\"chunkSize\":" << ChunkSize << ",\"streamRadius\":" << ChunkRadius
+            << ",\"regionTiles\":" << RegionGridSize << ",\"tileWidthPixels\":" << TileHalfWidth * 2
+            << ",\"tileHeightPixels\":" << TileHalfHeight * 2 << '}'
             << ",\"summary\":{\"npcTotal\":" << society.citizens.size() << ",\"npcAlive\":" << alive
             << ",\"npcDead\":" << society.citizens.size() - alive
             << ",\"monstersAlive\":" << monsters << ",\"bossesAlive\":" << bosses
             << ",\"loadedChunks\":" << world.chunks.size()
-            << ",\"eventTotal\":" << society.history.size() << "},\"towns\":[";
+            << ",\"eventTotal\":" << society.history.size() << ",\"killingsTotal\":" << killings
+            << ",\"rumorReportsTotal\":" << rumors << "},\"towns\":[";
 
         for (std::size_t townId = 0; townId < society.towns.size(); ++townId)
         {
@@ -107,6 +127,16 @@ namespace prototype
             }
             out << "{\"id\":" << townId << ",\"name\":";
             Text(out, SettlementWorld::TownName(int(townId)));
+            out << ",\"themeDescription\":";
+            Text(out, GetTownTheme(int(townId)).description);
+            out << ",\"position\":";
+            Location(out, SettlementWorld::Center(int(townId)));
+            const auto center = SettlementWorld::Center(int(townId));
+            const auto accent = GetTownTheme(int(townId)).accent;
+            out << ",\"bounds\":{\"origin\":";
+            Location(out, Place(center.cx, center.cy, 0, 0));
+            out << ",\"width\":" << ChunkSize << ",\"height\":" << ChunkSize << '}'
+                << ",\"mapColor\":[" << accent.r << ',' << accent.g << ',' << accent.b << ']';
             out << ",\"treasury\":" << town.treasury << ",\"stock\":" << town.stock
                 << ",\"relief\":" << town.relief
                 << ",\"restored\":" << (town.restored ? "true" : "false")
@@ -145,7 +175,7 @@ namespace prototype
             if (i)
                 out << ',';
             const auto& citizen = society.citizens[i];
-            out << "{\"id\":" << i << ",\"name\":";
+            out << "{\"id\":" << i << ",\"rosterId\":" << citizen.rosterId << ",\"name\":";
             Text(out, society.Name(i));
             out << ",\"profession\":";
             Text(out, SettlementWorld::JobName(citizen.profession));
@@ -177,20 +207,86 @@ namespace prototype
             Location(out, citizen.destination);
             out << '}';
         }
-        out << "],\"wildlifeResources\":";
+        // Export actor positions even outside the player's streamed view.
+        out << "],\"enemies\":[";
+        bool enemyComma = false;
+        for (const auto& enemy : world.combat.enemies)
+        {
+            if (enemy.health <= 0)
+                continue;
+            if (enemyComma)
+                out << ',';
+            enemyComma = true;
+            out << "{\"id\":" << enemy.Id() << ",\"boss\":" << (enemy.boss ? "true" : "false")
+                << ",\"health\":" << Number(enemy.health) << ",\"position\":";
+            Location(out, enemy.WorldPosition());
+            out << '}';
+        }
+        out << "],\"player\":{\"position\":";
+        Location(out, world.Player().WorldPosition());
+        out << ",\"health\":" << Number(world.Player().health) << '}';
+
+        // A finite overview of the full simulation region plus active streaming.
+        // Do not generate unseen terrain or expand the game world for monitoring.
+        std::set<PrototypeWorld::ChunkKey> overview;
+        for (int cy = -RegionChunkRadius; cy <= RegionChunkRadius; ++cy)
+            for (int cx = -RegionChunkRadius; cx <= RegionChunkRadius; ++cx)
+                overview.emplace(cx, cy);
+        for (const auto& chunk : world.chunks)
+            overview.insert(chunk.first);
+        for (std::size_t i = 0; i < society.towns.size(); ++i)
+        {
+            const auto center = SettlementWorld::Center(int(i));
+            overview.emplace(center.cx, center.cy);
+        }
+        out << ",\"worldMap\":{\"coverage\":\"simulation-and-loaded\",\"unbounded\":true,\"chunks\":[";
+        bool chunkComma = false;
+        for (const auto& key : overview)
+        {
+            if (chunkComma)
+                out << ',';
+            chunkComma = true;
+            out << "{\"chunkX\":" << key.first << ",\"chunkY\":" << key.second
+                << ",\"loaded\":" << (world.chunks.count(key) ? "true" : "false") << '}';
+        }
+        out << "]},\"wildlifeResources\":";
         Numbers(out, society.wildlife);
+        auto writeEvent = [&](std::size_t i)
+        {
+            const auto& event = society.history[i];
+            out << "{\"id\":" << i + 1 << ",\"time\":" << Number(event.time)
+                << ",\"kind\":" << int(event.kind) << ",\"category\":\""
+                << (event.kind == SocietyEvent::Death   ? "killing"
+                    : event.kind == SocietyEvent::Rumor ? "rumor"
+                                                        : "other")
+                << "\",\"verification\":\""
+                << (event.kind == SocietyEvent::Rumor ? "unverified" : "confirmed") << '"'
+                << ",\"actor\":" << event.actor << ",\"subject\":" << event.subject
+                << ",\"townId\":" << event.town << ",\"amount\":" << event.amount
+                << ",\"actorName\":";
+            Text(out, event.actor < 0 ? L"플레이어" : society.Name(std::size_t(event.actor)));
+            out << ",\"subjectName\":";
+            Text(out, event.subject < 0 ? L"플레이어" : society.Name(std::size_t(event.subject)));
+            out << ",\"text\":";
+            Text(out, society.EventText(event));
+            out << '}';
+        };
         out << ",\"recentEvents\":[";
-        const auto first = society.history.size() > 20 ? society.history.size() - 20 : 0;
+        const auto first = society.history.size() > 100 ? society.history.size() - 100 : 0;
         for (std::size_t i = first; i < society.history.size(); ++i)
         {
             if (i != first)
                 out << ',';
-            const auto& event = society.history[i];
-            out << "{\"time\":" << Number(event.time) << ",\"kind\":" << int(event.kind)
-                << ",\"actor\":" << event.actor << ",\"subject\":" << event.subject
-                << ",\"townId\":" << event.town << ",\"amount\":" << event.amount << ",\"text\":";
-            Text(out, society.EventText(event));
-            out << '}';
+            writeEvent(i);
+        }
+        out << "],\"incidentEvents\":[";
+        bool comma = false;
+        for (auto i : incidents)
+        {
+            if (comma)
+                out << ',';
+            comma = true;
+            writeEvent(i);
         }
         out << "]}";
         return out.str();

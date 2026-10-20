@@ -28,12 +28,16 @@ namespace prototype
             out << p.cx << ' ' << p.cy << ' ' << p.x << ' ' << p.y << '\n';
         }
 
-        bool ReadPosition(std::istream& in, Position& p)
+        bool ReadPosition(std::istream& in, Position& p, int storedChunkSize)
         {
-            return bool(in >> p.cx >> p.cy >> p.x >> p.y) && p.cx >= -WorldLimit &&
-                   p.cx <= WorldLimit && p.cy >= -WorldLimit && p.cy <= WorldLimit &&
-                   std::isfinite(p.x) && std::isfinite(p.y) && p.x >= 0 && p.x < ChunkSize &&
-                   p.y >= 0 && p.y < ChunkSize;
+            if (!(in >> p.cx >> p.cy >> p.x >> p.y) || p.cx < -WorldLimit || p.cx > WorldLimit ||
+                p.cy < -WorldLimit || p.cy > WorldLimit || !std::isfinite(p.x) ||
+                !std::isfinite(p.y) || p.x < 0 || p.x >= storedChunkSize || p.y < 0 ||
+                p.y >= storedChunkSize)
+                return false;
+            p.x *= float(ChunkSize) / storedChunkSize;
+            p.y *= float(ChunkSize) / storedChunkSize;
+            return true;
         }
 
         void WriteLife(std::ostream& out, const LifeRecord& l)
@@ -67,8 +71,8 @@ namespace prototype
             // Every chunk has matching two-tile exits. Remove isolated walkable pockets.
             std::array<bool, ChunkSize * ChunkSize> reached{};
             std::queue<int> frontier;
-            frontier.push(4 * ChunkSize + 3);
-            reached[4 * ChunkSize + 3] = true;
+            frontier.push(RoadUpper * ChunkSize + RoadLower);
+            reached[RoadUpper * ChunkSize + RoadLower] = true;
             const int dx[] = {-1, 1, 0, 0};
             const int dy[] = {0, 0, -1, 1};
             while (!frontier.empty())
@@ -122,24 +126,47 @@ namespace prototype
                     WorldHash(cx * ChunkSize + x + offset, cy * ChunkSize + y - offset);
                 Tile& tile = chunk.tiles[y * ChunkSize + x];
                 tile.tone = .86f + float(hash % 21) / 100.f;
-                const bool road = x == 3 || x == 4 || y == 3 || y == 4;
+                const bool road =
+                    x == RoadLower || x == RoadUpper || y == RoadLower || y == RoadUpper;
                 if (!road)
                     tile.prop =
                         hash % 11 == 0 ? Prop::Tree : (hash % 17 == 0 ? Prop::Rock : Prop::None);
-                if (chunk.refuge && x >= 2 && x <= 5 && y >= 2 && y <= 6)
+                if (chunk.refuge && x >= RoadUpper - 3 && x <= RoadUpper + 2 &&
+                    y >= RoadUpper - 3 && y <= RoadUpper + 2)
                     tile.prop = Prop::None;
-                if (chunk.refuge && x == 6 && y == 2)
+                if (chunk.refuge && x == RoadUpper + 4 && y == RoadUpper - 4)
                     tile.prop = Prop::Ruin;
                 if (LevelOne::Reserved(Place(cx, cy, x + .5f, y + .5f)) &&
-                    !(cx == 0 && cy == 0 && x == 6 && y == 2))
+                    !(cx == 0 && cy == 0 && x == RoadUpper + 4 && y == RoadUpper - 4))
                     tile.prop = Prop::None;
                 if (town >= 0)
                 {
+                    tile.surface = GetTownTheme(town).surface;
+                    tile.boundary = x == 0 || y == 0 || x == ChunkSize - 1 || y == ChunkSize - 1;
                     tile.prop = Prop::None;
-                    if ((x == 1 && (y == 1 || y == 6)) || (x == 6 && y == 6))
+                    if (town == 2 && ((x == 2 && y == 6) || (x == 3 && y == 10) ||
+                                      (x == 5 && y == 14) || (x == 10 && y == 1)))
+                        tile.prop = Prop::Tree;
+                    if ((town == 3 || town == 5) && ((x == 2 && y == 5) || (x == 4 && y == 10)))
+                        tile.prop = Prop::Rock;
+                    if (town == 6 && x >= 1 && x <= 4 && y >= 5 && y <= 10 && !road)
+                    {
+                        tile.surface = SurfaceStyle::Water;
+                        tile.prop = Prop::Water;
+                    }
+                    if (town == 6 && x == 4 && (y == 9 || y == 10))
+                    {
+                        tile.surface = SurfaceStyle::Boardwalk;
+                        tile.prop = Prop::None; // A walkable jetty connected to the crossroad.
+                    }
+                    if ((y == 3 || y == ChunkSize - 4) && (x == 3 || x == 6 || x == ChunkSize - 6))
                         tile.prop = Prop::House;
-                    if (x == 6 && y == 2)
-                        tile.prop = Prop::Ruin;
+                    if (x == ChunkSize - 4 && (y == 6 || y == ChunkSize - 6))
+                        tile.prop = Prop::House;
+                    if (x == RoadUpper + 4 && y == RoadUpper - 4)
+                        tile.prop = town == 0 ? Prop::Ruin : Prop::TownLandmark;
+                    if (tile.boundary && !road)
+                        tile.prop = Prop::Fence;
                 }
             }
         EnsureConnected(chunk);
@@ -223,7 +250,10 @@ namespace prototype
         if (active)
             combat.Update(*this, dt); // Level rules only; no per-type actor update loops.
         else
+        {
+            Player().CancelDash();
             combat.invulnerable = (std::max)(0.f, combat.invulnerable - dt);
+        }
         ActorUpdateContext context;
         context.dt = dt;
         context.world = this;
@@ -265,8 +295,8 @@ namespace prototype
         if (echoes.size() >= 2 && mysteryStage == 0)
             mysteryStage = 1;
         Stream();
-        notice =
-            L"새 계승자가 마을에서 독립된 삶을 시작했습니다. NPC와 사건 기록은 다음 삶에도 남습니다.";
+        notice = L"1레벨의 새 삶을 시작했습니다. 사망한 곳에는 묘비와 영혼이 남고, 계승자는 "
+                 L"마을에서 살아갑니다.";
         Save();
     }
 
@@ -291,16 +321,16 @@ namespace prototype
         if (c.guide)
         {
             if (c.mysteryStage >= 2)
-                return memory +
-                       L"돌에 새겨진 글도 같은 문양이었군요. 죽음마다 생기는 문양… 아직은 이유를 모르겠어요.";
+                return memory + L"돌에 새겨진 글도 같은 문양이었군요. 죽음마다 생기는 문양… 아직은 "
+                                L"이유를 모르겠어요.";
             if (c.mysteryStage == 1)
-                return memory +
-                       L"서로 다른 묘표에 같은 문양이 나타났어요. 모닥불 오른쪽의 무너진 탑에도 비슷한 흔적이 있어요. 가까이서 F로 살펴보세요.";
+                return memory + L"서로 다른 묘표에 같은 문양이 나타났어요. 모닥불 오른쪽의 무너진 "
+                                L"탑에도 비슷한 흔적이 있어요. 가까이서 F로 살펴보세요.";
             if (c.echoCount > 0)
-                return memory +
-                       L"당신이 쓰러진 곳에서 낯선 사람이 일어났어요. 얼굴은 달라도 그 걸음은 익숙했지요. 가서 이야기해 보세요.";
-            return memory +
-                   L"이 불 안에서는 안전해요. 밖에서 가까운 적을 자동으로 쏘고, 드랍을 모아 성장하세요. 열두 마리를 쓰러뜨리면 오른쪽 제단이 깨어날 거예요.";
+                return memory + L"당신이 쓰러진 곳에서 낯선 사람이 일어났어요. 얼굴은 달라도 그 "
+                                L"걸음은 익숙했지요. 가서 이야기해 보세요.";
+            return memory + L"이 불 안에서는 안전해요. 밖에서 가까운 적을 자동으로 쏘고, 드랍을 "
+                            L"모아 성장하세요. 열두 마리를 쓰러뜨리면 오른쪽 제단이 깨어날 거예요.";
         }
         static const wchar_t* moods[] = {
             L"본 적 없는 불빛이 그리워요. 누구의 희망이었을까요?",
@@ -347,7 +377,8 @@ namespace prototype
             return;
         if (society.Interact(*this))
             return;
-        if (mysteryStage > 0 && Distance(Player().WorldPosition(), Place(0, 0, 6.5f, 2.5f)) < 1.5f)
+        if (mysteryStage > 0 &&
+            Distance(Player().WorldPosition(), SettlementWorld::RuinSite()) < 1.5f)
         {
             mysteryStage = 2;
             notice = L"단서 기록: 탑의 문양과 묘표의 문양이 일치한다. 라우의 마을에 기록을 남기자.";
@@ -382,7 +413,8 @@ namespace prototype
             Save();
             return;
         }
-        if (mysteryStage > 0 && Distance(Player().WorldPosition(), Place(0, 0, 6.5f, 2.5f)) < 2.5f)
+        if (mysteryStage > 0 &&
+            Distance(Player().WorldPosition(), SettlementWorld::RuinSite()) < 2.5f)
         {
             mysteryStage = 2;
             notice = L"단서 기록: 탑의 문양과 묘표의 문양이 일치한다. 라우의 마을에 기록을 남기자.";
@@ -445,14 +477,14 @@ namespace prototype
             return false;
         if (echoes.size() > 1000000 || society.history.size() > 1000000)
         {
-            storageError =
-                L"프로토타입 저장 기록 한도를 넘었습니다. 기존 파일은 유지되며 기록 분할이 필요합니다.";
+            storageError = L"프로토타입 저장 기록 한도를 넘었습니다. 기존 파일은 유지되며 기록 "
+                           L"분할이 필요합니다.";
             return false;
         }
         std::wstring temporary = savePath + L".tmp";
         std::ofstream out(temporary.c_str(), std::ios::binary | std::ios::trunc);
         society.Initialize(*this);
-        out << std::setprecision(17) << "GSE_KO_PROTO_3\n";
+        out << std::setprecision(17) << "GSE_KO_PROTO_4\n";
         WritePosition(out, Player().WorldPosition());
         out << Player().health << ' ' << feeling << ' ' << mysteryStage << ' ' << guideConversations
             << ' ' << guideChoice << ' ' << clock << '\n';
@@ -470,8 +502,7 @@ namespace prototype
         bool ok = bool(out);
         out.close();
         ok = ok && !out.fail();
-        if (!ok || !MoveFileExW(temporary.c_str(),
-                                savePath.c_str(),
+        if (!ok || !MoveFileExW(temporary.c_str(), savePath.c_str(),
                                 MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
         {
             storageError = L"저장 실패: 기존 저장은 유지됩니다. 폴더 쓰기 권한을 확인하세요.";
@@ -508,8 +539,8 @@ namespace prototype
         std::size_t count = 0;
         bool ok = bool(in >> version) &&
                   (version == "GSE_KO_PROTO_1" || version == "GSE_KO_PROTO_2" ||
-                   version == "GSE_KO_PROTO_3") &&
-                  ReadPosition(in, p) &&
+                   version == "GSE_KO_PROTO_3" || version == "GSE_KO_PROTO_4") &&
+                  ReadPosition(in, p, version == "GSE_KO_PROTO_4" ? ChunkSize : 8) &&
                   bool(in >> hp >> mood >> stage >> conversations >> choice >> time) &&
                   std::isfinite(hp) && hp > 0 && hp <= 448 && mood >= 0 && mood < 3 && stage >= 0 &&
                   stage <= 2 && choice >= -1 && choice < 3 && std::isfinite(time) && time >= 0 &&
@@ -526,9 +557,9 @@ namespace prototype
         for (std::size_t i = 0; ok && i < count; ++i)
         {
             Echo e;
-            ok = ReadPosition(in, e.birth) && ReadLife(in, e.inherited) &&
-                 bool(in >> e.conversations >> e.lastChoice) && e.lastChoice >= -1 &&
-                 e.lastChoice < 3;
+            ok = ReadPosition(in, e.birth, version == "GSE_KO_PROTO_4" ? ChunkSize : 8) &&
+                 ReadLife(in, e.inherited) && bool(in >> e.conversations >> e.lastChoice) &&
+                 e.lastChoice >= -1 && e.lastChoice < 3;
             if (ok)
                 loaded.push_back(e);
         }
@@ -541,7 +572,7 @@ namespace prototype
                 loadedCombat.seed = 0;
                 ok = hp <= 100;
             }
-            if (ok && version == "GSE_KO_PROTO_3")
+            if (ok && (version == "GSE_KO_PROTO_3" || version == "GSE_KO_PROTO_4"))
                 ok = loadedSociety.Read(in, count) &&
                      (loadedSociety.history.empty() || loadedSociety.history.back().time <= time);
             in >> std::ws;
@@ -555,9 +586,10 @@ namespace prototype
             return;
         }
         in.close();
-        // Preserve previous formats before any settlement save overwrites them.
-        if (version != "GSE_KO_PROTO_3" &&
-            !CopyFileW(savePath.c_str(), (savePath + L".before_settlements.bak").c_str(), TRUE) &&
+        // Preserve the old geometry's coordinates before the first expanded-world save.
+        if (version != "GSE_KO_PROTO_4" &&
+            !CopyFileW(savePath.c_str(), (savePath + L".before_world_expansion.bak").c_str(),
+                       TRUE) &&
             GetLastError() != ERROR_FILE_EXISTS)
         {
             saveEnabled = false;

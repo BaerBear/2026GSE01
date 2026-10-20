@@ -4,14 +4,22 @@
 
 namespace prototype
 {
-    constexpr int ChunkSize = 8;
-    constexpr int ChunkRadius = 5;
+    constexpr int ChunkSize = 16;
+    constexpr int ChunkRadius = 3;
+    constexpr int RegionChunkRadius = 2;
+    constexpr int RegionGridSize = (RegionChunkRadius * 2 + 1) * ChunkSize;
+    constexpr int RegionGridOrigin = -RegionChunkRadius * ChunkSize;
+    constexpr int RoadLower = ChunkSize / 2 - 1;
+    constexpr int RoadUpper = ChunkSize / 2;
+    constexpr float TownCenter = RoadUpper + .5f;
+    constexpr float TileHalfWidth = 32;
+    constexpr float TileHalfHeight = 16;
     constexpr std::int64_t WorldLimit = 1000000000000LL;
 
     struct Position
     {
         std::int64_t cx = 0, cy = 0;
-        float x = 3.5f, y = 5.5f;
+        float x = TownCenter - 1, y = TownCenter + 1;
         void Normalize();
     };
 

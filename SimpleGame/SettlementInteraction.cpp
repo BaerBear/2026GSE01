@@ -40,7 +40,10 @@ namespace prototype
             return who + L" → " + other +
                    (e.amount == 0 ? L" 공격" : L" 약탈 " + std::to_wstring(e.amount));
         case SocietyEvent::Death:
-            return other + L" 사망 · 가해자 " + who;
+            return who + L" → " + other + L" 살해 · 전투 사망 확인";
+        case SocietyEvent::Rumor:
+            return who + L" → " + other +
+                   L" 소문 전달: 먼 곳에서도 같은 자장가를 들었다는 이야기 (미확인·최초 출처 불명)";
         case SocietyEvent::Insight:
             return who + L" 폐탑 연구 · 깨달음 " + std::to_wstring(e.amount);
         case SocietyEvent::Relief:
@@ -56,14 +59,25 @@ namespace prototype
         return L"기록";
     }
 
+    int SettlementWorld::ConversationTarget(const PrototypeWorld& world) const
+    {
+        // Match PrototypeWorld::Interact's priority: close dialogue, then boss altar.
+        if (world.dialogueOpen || world.deathEffect > 0 || world.Player().health <= 0 ||
+            Distance(world.Player().WorldPosition(), LevelOne::Altar()) < 2.f)
+            return -1;
+        return Nearest(world.Player().WorldPosition(), 2.1f);
+    }
+
     bool SettlementWorld::Interact(PrototypeWorld& world)
     {
-        speaker = Nearest(world.Player().WorldPosition(), 2.1f);
+        speaker = ConversationTarget(world);
         if (speaker >= 0)
         {
             world.dialogueName =
                 Name(std::size_t(speaker)) + L" · " + JobName(citizens[speaker].profession);
             world.dialogueText = Describe(std::size_t(speaker));
+            if (!(citizens[speaker].clues & 1u))
+                Record(world, SocietyEvent::Rumor, speaker, -1, 1, citizens[speaker].home);
             const int heir = citizens[speaker].heir;
             if (heir >= 0 && std::size_t(heir) < world.echoes.size())
             {
@@ -153,7 +167,11 @@ namespace prototype
                             resident.clues |= 2u;
             }
             else
+            {
                 world.dialogueText = Describe(std::size_t(speaker));
+                if (!(c.clues & 1u))
+                    Record(world, SocietyEvent::Rumor, speaker, -1, 1, c.home);
+            }
         }
         else
         {

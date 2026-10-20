@@ -155,9 +155,11 @@ namespace prototype
                 SendResponse(client, "404 Not Found", "text/plain", "Not found");
                 return;
             }
-            const char* type = path == "/index.html"   ? "text/html; charset=utf-8"
-                               : path == "/monitor.js" ? "text/javascript; charset=utf-8"
-                                                       : "text/css; charset=utf-8";
+            const char* type =
+                path == "/index.html" ? "text/html; charset=utf-8"
+                : (path == "/monitor.js" || path == "/world-map.js")
+                    ? "text/javascript; charset=utf-8"
+                    : "text/css; charset=utf-8";
             SendResponse(client, "200 OK", type, asset->second);
         }
 
@@ -215,7 +217,7 @@ namespace prototype
         if (slash == std::wstring::npos)
             return false;
         const auto directory = path.substr(0, slash + 1) + L"Monitor\\";
-        for (const auto* name : {"index.html", "monitor.js", "monitor.css"})
+        for (const auto* name : {"index.html", "monitor.js", "world-map.js", "monitor.css"})
         {
             const std::string filename(name);
             std::ifstream file(directory + std::wstring(filename.begin(), filename.end()),

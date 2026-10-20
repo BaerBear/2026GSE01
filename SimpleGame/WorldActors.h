@@ -2,6 +2,7 @@
 
 #include "Actor.h"
 #include "PlayerActor.h"
+#include "TownTheme.h"
 
 namespace prototype
 {
@@ -21,15 +22,24 @@ namespace prototype
         House,
         Market,
         Shrine,
-        HuntingGround
+        HuntingGround,
+        Soul,
+        Fence,
+        Gate,
+        TownLandmark,
+        TownDetail,
+        Water
     };
 
     class SceneryActor : public Actor
     {
-    public:
+      public:
         SceneryKind kind = SceneryKind::Ground;
         float tone = 1;
         bool road = false;
+        int town = -1;
+        SurfaceStyle surface = SurfaceStyle::Wilderness;
+        bool boundary = false;
         std::uint64_t variation = 0;
         std::size_t record = 0;
     };
@@ -42,7 +52,7 @@ namespace prototype
 
     class ScreenActor : public Actor
     {
-    public:
+      public:
         ScreenLayer layer = ScreenLayer::Interface;
     };
 }

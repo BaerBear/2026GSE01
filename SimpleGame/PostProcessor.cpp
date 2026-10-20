@@ -2,6 +2,7 @@
 #include "PostProcessor.h"
 #include "FrameProfiler.h"
 #include "ShaderLoader.h"
+#include "PerformanceLog.h"
 #include <iostream>
 
 namespace prototype
@@ -17,6 +18,8 @@ namespace prototype
 
     bool PostProcessor::Allocate(Target& target, int width, int height)
     {
+        target.width = width;
+        target.height = height;
         glGenTextures(1, &target.texture);
         glBindTexture(GL_TEXTURE_2D, target.texture);
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, width, height, 0, GL_RGBA, GL_FLOAT, nullptr);
@@ -26,8 +29,8 @@ namespace prototype
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
         glGenFramebuffers(1, &target.fbo);
         glBindFramebuffer(GL_FRAMEBUFFER, target.fbo);
-        glFramebufferTexture2D(
-            GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, target.texture, 0);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, target.texture,
+                               0);
         glDrawBuffer(GL_COLOR_ATTACHMENT0);
         return target.texture && target.fbo &&
                glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
@@ -41,7 +44,8 @@ namespace prototype
         glGenVertexArrays(1, &vao);
         ready = filterProgram && compositeProgram && vao && Allocate(scene, 1280, 800) &&
                 Allocate(soft[0], 640, 400) && Allocate(soft[1], 640, 400) &&
-                Allocate(bloom[0], 640, 400) && Allocate(bloom[1], 640, 400);
+                Allocate(bloom[0], 640, 400) && Allocate(bloom[1], 640, 400) &&
+                Allocate(bloomWide[0], 160, 100) && Allocate(bloomWide[1], 160, 100);
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
         glBindTexture(GL_TEXTURE_2D, 0);
         if (!ready)
@@ -49,6 +53,11 @@ namespace prototype
             std::cerr << "HDR post-processing unavailable; using direct scene rendering.\n";
             Shutdown();
         }
+        else
+            PerformanceLog::Get().Event("bloom_layout tight=640x400 wide=160x100 "
+                                        "tight_strength=" +
+                                        std::to_string(settings.bloomStrength) + " wide_strength=" +
+                                        std::to_string(settings.bloomWideStrength));
         return ready;
     }
 
@@ -68,6 +77,8 @@ namespace prototype
         for (auto& target : soft)
             Release(target);
         for (auto& target : bloom)
+            Release(target);
+        for (auto& target : bloomWide)
             Release(target);
         if (vao)
             glDeleteVertexArrays(1, &vao);
@@ -92,7 +103,7 @@ namespace prototype
     void PostProcessor::Filter(GLuint input, const Target& output, int mode, float dx, float dy)
     {
         glBindFramebuffer(GL_FRAMEBUFFER, output.fbo);
-        glViewport(0, 0, 640, 400);
+        glViewport(0, 0, output.width, output.height);
         glUseProgram(filterProgram);
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, input);
@@ -121,10 +132,16 @@ namespace prototype
         if (settings.bloom)
         {
             Filter(scene.texture, bloom[0], 0, 0, 0);
-            for (int i = 0; i < 3; ++i)
+            for (int i = 0; i < 2; ++i)
             {
                 Filter(bloom[0].texture, bloom[1], 1, 1, 0);
                 Filter(bloom[1].texture, bloom[0], 1, 0, 1);
+            }
+            Filter(bloom[0].texture, bloomWide[0], 2, 0, 0);
+            for (int i = 0; i < 2; ++i)
+            {
+                Filter(bloomWide[0].texture, bloomWide[1], 1, 1.5f, 0);
+                Filter(bloomWide[1].texture, bloomWide[0], 1, 0, 1.5f);
             }
         }
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -134,26 +151,27 @@ namespace prototype
         glUseProgram(compositeProgram);
         const GLuint textures[] = {scene.texture,
                                    settings.edgeBlur ? soft[1].texture : scene.texture,
-                                   settings.bloom ? bloom[0].texture : scene.texture};
-        const char* samplers[] = {"sceneImage", "softImage", "bloomImage"};
-        for (int i = 0; i < 3; ++i)
+                                   settings.bloom ? bloom[0].texture : scene.texture,
+                                   settings.bloom ? bloomWide[0].texture : scene.texture};
+        const char* samplers[] = {"sceneImage", "softImage", "bloomImage", "bloomWideImage"};
+        for (int i = 0; i < 4; ++i)
         {
             glActiveTexture(GL_TEXTURE0 + i);
             glBindTexture(GL_TEXTURE_2D, textures[i]);
             glUniform1i(glGetUniformLocation(compositeProgram, samplers[i]), i);
         }
         FloatUniform(compositeProgram, "exposure", settings.exposure);
-        FloatUniform(
-            compositeProgram, "bloomStrength", settings.bloom ? settings.bloomStrength : 0);
-        FloatUniform(compositeProgram,
-                     "vignetteStrength",
+        FloatUniform(compositeProgram, "bloomStrength",
+                     settings.bloom ? settings.bloomStrength : 0);
+        FloatUniform(compositeProgram, "bloomWideStrength",
+                     settings.bloom ? settings.bloomWideStrength : 0);
+        FloatUniform(compositeProgram, "vignetteStrength",
                      settings.vignette ? settings.vignetteStrength : 0);
-        FloatUniform(compositeProgram,
-                     "edgeBlurStrength",
+        FloatUniform(compositeProgram, "edgeBlurStrength",
                      settings.edgeBlur ? settings.edgeBlurStrength : 0);
         glDrawArrays(GL_TRIANGLES, 0, 3);
         FrameProfiler::Get().CountPostDrawCall();
-        for (int i = 2; i >= 0; --i)
+        for (int i = 3; i >= 0; --i)
         {
             glActiveTexture(GL_TEXTURE0 + i);
             glBindTexture(GL_TEXTURE_2D, 0);

@@ -159,26 +159,14 @@ namespace prototype
         for (GLuint i = 0; i < 4; ++i)
         {
             const std::size_t offset = base + offsetof(Instance, corners) + i * sizeof(Vec2);
-            glVertexAttribPointer(
-                i + 1, 2, GL_FLOAT, GL_FALSE, sizeof(Instance), reinterpret_cast<void*>(offset));
+            glVertexAttribPointer(i + 1, 2, GL_FLOAT, GL_FALSE, sizeof(Instance),
+                                  reinterpret_cast<void*>(offset));
         }
-        glVertexAttribPointer(5,
-                              4,
-                              GL_FLOAT,
-                              GL_FALSE,
-                              sizeof(Instance),
+        glVertexAttribPointer(5, 4, GL_FLOAT, GL_FALSE, sizeof(Instance),
                               reinterpret_cast<void*>(base + offsetof(Instance, color)));
-        glVertexAttribPointer(6,
-                              1,
-                              GL_FLOAT,
-                              GL_FALSE,
-                              sizeof(Instance),
+        glVertexAttribPointer(6, 1, GL_FLOAT, GL_FALSE, sizeof(Instance),
                               reinterpret_cast<void*>(base + offsetof(Instance, stroke)));
-        glVertexAttribPointer(7,
-                              1,
-                              GL_FLOAT,
-                              GL_FALSE,
-                              sizeof(Instance),
+        glVertexAttribPointer(7, 1, GL_FLOAT, GL_FALSE, sizeof(Instance),
                               reinterpret_cast<void*>(base + offsetof(Instance, shape)));
     }
 
@@ -189,15 +177,14 @@ namespace prototype
         const bool textureBreak = !batches.empty() && batches.back().texture != texture;
         const bool meshBreak =
             !unifiedBatching && !batches.empty() && !textureBreak && batches.back().mesh != mesh;
-        FrameProfiler::Get().QueuePrimitive(
-            static_cast<unsigned>(mesh), texture != white, legacyBatch, textureBreak, meshBreak);
+        FrameProfiler::Get().QueuePrimitive(static_cast<unsigned>(mesh), texture != white,
+                                            legacyBatch, textureBreak, meshBreak);
         previousMesh = mesh;
         previousTexture = texture;
         hasPreviousCommand = true;
         // A shared quad + per-instance shape preserves painter ordering without mesh barriers.
-        if (!batches.empty() &&
-            CanMergeDraws(
-                unifiedBatching, batches.back().mesh, batches.back().texture, mesh, texture))
+        if (!batches.empty() && CanMergeDraws(unifiedBatching, batches.back().mesh,
+                                              batches.back().texture, mesh, texture))
         {
             ++batches.back().count;
         }
@@ -224,8 +211,8 @@ namespace prototype
         {
             instanceCapacity =
                 (std::max)(instances.size(), (std::max)(std::size_t(1024), instanceCapacity * 2));
-            glBufferData(
-                GL_ARRAY_BUFFER, instanceCapacity * sizeof(Instance), nullptr, GL_STREAM_DRAW);
+            glBufferData(GL_ARRAY_BUFFER, instanceCapacity * sizeof(Instance), nullptr,
+                         GL_STREAM_DRAW);
             growthBytes = instanceCapacity * sizeof(Instance);
             PerformanceLog::Get().Event("instance_buffer_grow bytes=" +
                                         std::to_string(growthBytes));
@@ -287,11 +274,8 @@ namespace prototype
         if (length < .001f || width <= 0)
             return;
         const Vec2 n = {-dy / length * width * .5f, dx / length * width * .5f};
-        Quad({a.x + n.x, a.y + n.y},
-             {b.x + n.x, b.y + n.y},
-             {b.x - n.x, b.y - n.y},
-             {a.x - n.x, a.y - n.y},
-             color);
+        Quad({a.x + n.x, a.y + n.y}, {b.x + n.x, b.y + n.y}, {b.x - n.x, b.y - n.y},
+             {a.x - n.x, a.y - n.y}, color);
     }
 
     void SceneCanvas::Oval(Vec2 p, float rx, float ry, Color color)
@@ -321,29 +305,16 @@ namespace prototype
         Queue(PrimitiveMesh::Ring, instance, white);
     }
 
-    SceneCanvas::Label SceneCanvas::Rasterize(const std::wstring& text,
-                                              int size,
-                                              int maxWidth,
+    SceneCanvas::Label SceneCanvas::Rasterize(const std::wstring& text, int size, int maxWidth,
                                               bool bold)
     {
         Label label;
         HDC dc = CreateCompatibleDC(nullptr);
         if (!dc)
             return label;
-        HFONT font = CreateFontW(-size,
-                                 0,
-                                 0,
-                                 0,
-                                 bold ? FW_BOLD : FW_NORMAL,
-                                 FALSE,
-                                 FALSE,
-                                 FALSE,
-                                 DEFAULT_CHARSET,
-                                 OUT_DEFAULT_PRECIS,
-                                 CLIP_DEFAULT_PRECIS,
-                                 ANTIALIASED_QUALITY,
-                                 DEFAULT_PITCH,
-                                 L"Malgun Gothic");
+        HFONT font = CreateFontW(-size, 0, 0, 0, bold ? FW_BOLD : FW_NORMAL, FALSE, FALSE, FALSE,
+                                 DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+                                 ANTIALIASED_QUALITY, DEFAULT_PITCH, L"Malgun Gothic");
         if (!font)
         {
             DeleteDC(dc);
@@ -376,20 +347,28 @@ namespace prototype
             DrawTextW(dc, text.c_str(), static_cast<int>(text.size()), &rect, flags);
             GdiFlush();
             std::vector<unsigned char> pixels(count, 255);
+            int left = label.width, top = label.height, right = -1, bottom = -1;
             for (std::size_t i = 0; i < count; i += 4)
+            {
                 pixels[i + 3] = (std::max)(bytes[i], (std::max)(bytes[i + 1], bytes[i + 2]));
+                if (pixels[i + 3] > 16)
+                {
+                    const int x = int(i / 4 % label.width), y = int(i / 4 / label.width);
+                    left = (std::min)(left, x);
+                    top = (std::min)(top, y);
+                    right = (std::max)(right, x);
+                    bottom = (std::max)(bottom, y);
+                }
+            }
+            label.inkLeft = right >= left ? left : 0;
+            label.inkTop = bottom >= top ? top : 0;
+            label.inkWidth = right >= left ? right - left + 1 : label.width;
+            label.inkHeight = bottom >= top ? bottom - top + 1 : label.height;
             glGenTextures(1, &label.texture);
             glActiveTexture(GL_TEXTURE0);
             glBindTexture(GL_TEXTURE_2D, label.texture);
-            glTexImage2D(GL_TEXTURE_2D,
-                         0,
-                         GL_RGBA8,
-                         label.width,
-                         label.height,
-                         0,
-                         GL_RGBA,
-                         GL_UNSIGNED_BYTE,
-                         pixels.data());
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, label.width, label.height, 0, GL_RGBA,
+                         GL_UNSIGNED_BYTE, pixels.data());
             FrameProfiler::Get().TextUpload(count);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -405,8 +384,20 @@ namespace prototype
         return label;
     }
 
-    void SceneCanvas::Text(
-        float x, float y, const std::wstring& text, int size, Color color, int maxWidth, bool bold)
+    void SceneCanvas::Text(float x, float y, const std::wstring& text, int size, Color color,
+                           int maxWidth, bool bold)
+    {
+        QueueText(x, y, text, size, color, maxWidth, bold, false);
+    }
+
+    void SceneCanvas::TextCentered(Vec2 center, const std::wstring& text, int size, Color color,
+                                   int maxWidth, bool bold)
+    {
+        QueueText(center.x, center.y, text, size, color, maxWidth, bold, true);
+    }
+
+    void SceneCanvas::QueueText(float x, float y, const std::wstring& text, int size, Color color,
+                                int maxWidth, bool bold, bool centered)
     {
         if (text.empty())
             return;
@@ -433,6 +424,11 @@ namespace prototype
             found = labels.emplace(key, label).first;
         }
         const Label& label = found->second;
+        if (centered)
+        {
+            x -= label.inkLeft + label.inkWidth * .5f;
+            y -= label.inkTop + label.inkHeight * .5f;
+        }
         float w = float(label.width), h = float(label.height);
         Instance instance;
         instance.corners[0] = {x, y};

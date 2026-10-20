@@ -31,13 +31,18 @@ namespace prototype
         Tree,
         Rock,
         Ruin,
-        House
+        House,
+        Fence,
+        TownLandmark,
+        Water
     };
 
     struct Tile
     {
         Prop prop = Prop::None;
         float tone = 1.f;
+        SurfaceStyle surface = SurfaceStyle::Wilderness;
+        bool boundary = false;
     };
 
     struct Chunk
@@ -61,7 +66,7 @@ namespace prototype
 
     class PrototypeWorld
     {
-    public:
+      public:
         using ChunkKey = std::pair<std::int64_t, std::int64_t>;
         LevelOne combat;
         SettlementWorld society;
@@ -130,7 +135,7 @@ namespace prototype
             return saveEnabled;
         }
 
-    private:
+      private:
         std::map<ChunkKey, ActorId> chunkActors;
         std::map<std::size_t, ActorId> echoActors;
         ActorId guideActor = 0;

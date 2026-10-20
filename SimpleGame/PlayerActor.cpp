@@ -28,6 +28,47 @@ namespace prototype
         return UpdatePhase::Player;
     }
 
+    bool PlayerActor::Dash(const PrototypeWorld& world, float sx, float sy)
+    {
+        if (health <= 0 || world.dialogueOpen || world.deathEffect > 0 || dashCooldown > 0 ||
+            IsDashing())
+            return false;
+        if (sx != 0 || sy != 0)
+        {
+            const float dx = sx + sy, dy = sy - sx;
+            const float length = std::sqrt(dx * dx + dy * dy);
+            facingX = dx / length;
+            facingY = dy / length;
+        }
+        dashX = facingX;
+        dashY = facingY;
+        dashRemaining = DashDistance;
+        dashCooldown = DashInterval;
+        return true;
+    }
+
+    void PlayerActor::CancelDash()
+    {
+        dashRemaining = 0;
+    }
+
+    void PlayerActor::ResetMovement()
+    {
+        CancelDash();
+        dashCooldown = 0;
+        facingX = facingY = .70710678f;
+    }
+
+    bool PlayerActor::IsDashing() const
+    {
+        return dashRemaining > .0001f;
+    }
+
+    float PlayerActor::DashCooldown() const
+    {
+        return dashCooldown;
+    }
+
     void PlayerActor::Update(const ActorUpdateContext& context)
     {
         if (!context.world || health <= 0)
@@ -38,9 +79,38 @@ namespace prototype
         const bool running = context.running, resting = context.resting;
         fight.invulnerable = (std::max)(0.f, fight.invulnerable - dt);
         fight.magnetTime = (std::max)(0.f, fight.magnetTime - dt);
-        if (sx != 0 || sy != 0)
+        dashCooldown = (std::max)(0.f, dashCooldown - dt);
+        const bool dashing = IsDashing();
+        if (dashing)
+        {
+            // Bounded substeps prevent tunnelling through obstacles at dash speed.
+            float budget = (std::min)(dashRemaining, DashDistance / DashDuration * dt);
+            bool moved = false;
+            while (budget > .0001f)
+            {
+                const float step = (std::min)(budget, .08f);
+                Position candidate = WorldPosition();
+                candidate.x += dashX * step;
+                candidate.y += dashY * step;
+                candidate.Normalize();
+                if (!world.CanOccupy(candidate))
+                {
+                    CancelDash();
+                    break;
+                }
+                SetWorldPosition(candidate);
+                budget -= step;
+                dashRemaining = (std::max)(0.f, dashRemaining - step);
+                moved = true;
+            }
+            if (moved)
+                world.life.running += dt;
+        }
+        else if (sx != 0 || sy != 0)
         {
             float dx = sx + sy, dy = sy - sx, len = std::sqrt(dx * dx + dy * dy);
+            facingX = dx / len;
+            facingY = dy / len;
             float speed = running ? 3.8f : 2.1f;
             dx = dx / len * speed * dt;
             dy = dy / len * speed * dt;
@@ -68,7 +138,7 @@ namespace prototype
         }
         world.Stream();
         float fire = world.NearestFire();
-        if (resting && fire < 2.5f && sx == 0 && sy == 0)
+        if (resting && !dashing && fire < 2.5f && sx == 0 && sy == 0)
         {
             world.life.resting += dt;
             health = (std::min)(fight.MaximumHealth(), health + 12 * dt);
