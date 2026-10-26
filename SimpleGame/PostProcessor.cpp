@@ -16,7 +16,7 @@ namespace prototype
         }
     }
 
-    bool PostProcessor::Allocate(Target& target, int width, int height)
+    bool PostProcessor::Allocate(Target& target, int width, int height, bool withDepth)
     {
         target.width = width;
         target.height = height;
@@ -29,8 +29,17 @@ namespace prototype
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
         glGenFramebuffers(1, &target.fbo);
         glBindFramebuffer(GL_FRAMEBUFFER, target.fbo);
-        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, target.texture,
-                               0);
+        glFramebufferTexture2D(
+            GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, target.texture, 0);
+        if (withDepth)
+        {
+            glGenRenderbuffers(1, &target.depth);
+            glBindRenderbuffer(GL_RENDERBUFFER, target.depth);
+            glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, width, height);
+            glFramebufferRenderbuffer(
+                GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, target.depth);
+            glBindRenderbuffer(GL_RENDERBUFFER, 0);
+        }
         glDrawBuffer(GL_COLOR_ATTACHMENT0);
         return target.texture && target.fbo &&
                glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
@@ -42,7 +51,7 @@ namespace prototype
         filterProgram = LoadShaderProgram("Fullscreen.vs", "BloomFilter.fs");
         compositeProgram = LoadShaderProgram("Fullscreen.vs", "PostComposite.fs");
         glGenVertexArrays(1, &vao);
-        ready = filterProgram && compositeProgram && vao && Allocate(scene, 1280, 800) &&
+        ready = filterProgram && compositeProgram && vao && Allocate(scene, 1280, 800, true) &&
                 Allocate(soft[0], 640, 400) && Allocate(soft[1], 640, 400) &&
                 Allocate(bloom[0], 640, 400) && Allocate(bloom[1], 640, 400) &&
                 Allocate(bloomWide[0], 160, 100) && Allocate(bloomWide[1], 160, 100);
@@ -67,6 +76,8 @@ namespace prototype
             glDeleteFramebuffers(1, &target.fbo);
         if (target.texture)
             glDeleteTextures(1, &target.texture);
+        if (target.depth)
+            glDeleteRenderbuffers(1, &target.depth);
         target = Target{};
     }
 
@@ -161,13 +172,15 @@ namespace prototype
             glUniform1i(glGetUniformLocation(compositeProgram, samplers[i]), i);
         }
         FloatUniform(compositeProgram, "exposure", settings.exposure);
-        FloatUniform(compositeProgram, "bloomStrength",
-                     settings.bloom ? settings.bloomStrength : 0);
-        FloatUniform(compositeProgram, "bloomWideStrength",
-                     settings.bloom ? settings.bloomWideStrength : 0);
-        FloatUniform(compositeProgram, "vignetteStrength",
+        FloatUniform(
+            compositeProgram, "bloomStrength", settings.bloom ? settings.bloomStrength : 0);
+        FloatUniform(
+            compositeProgram, "bloomWideStrength", settings.bloom ? settings.bloomWideStrength : 0);
+        FloatUniform(compositeProgram,
+                     "vignetteStrength",
                      settings.vignette ? settings.vignetteStrength : 0);
-        FloatUniform(compositeProgram, "edgeBlurStrength",
+        FloatUniform(compositeProgram,
+                     "edgeBlurStrength",
                      settings.edgeBlur ? settings.edgeBlurStrength : 0);
         glDrawArrays(GL_TRIANGLES, 0, 3);
         FrameProfiler::Get().CountPostDrawCall();

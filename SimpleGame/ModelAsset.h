@@ -43,6 +43,12 @@ namespace prototype
         int node = -1, primitive = -1, skin = -1;
     };
 
+    struct ModelSkin
+    {
+        std::vector<int> nodes;
+        std::vector<ModelMatrix> inverseBind;
+    };
+
     struct ModelPose
     {
         std::vector<ModelMatrix> nodes;
@@ -63,6 +69,7 @@ namespace prototype
         std::vector<ModelMaterial> materials;
         std::vector<ModelDraw> draws;
         std::vector<ModelClip> clips;
+        std::vector<ModelSkin> skins;
         std::vector<std::string> nodeNames; // Bone/socket lookup, same indices as ModelPose::nodes.
         std::size_t nodeCount = 0, skinCount = 0;
         ModelPose bindPose;

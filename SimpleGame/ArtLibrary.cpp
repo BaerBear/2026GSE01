@@ -44,19 +44,43 @@ namespace prototype
     struct ArtLibrary::State
     {
         std::filesystem::path root;
-        Json slots, palettes, appearances, buildings;
+        std::filesystem::path animated;
+        Json slots, palettes, appearances, buildings, animations;
         std::map<std::string, std::filesystem::path> catalog;
         std::map<std::string, Json> metadata;
         std::map<std::string, std::shared_ptr<const ModelAsset>> cache;
         std::map<std::string, std::string> failed;
         std::map<int, ArtAppearance> residents, houses;
+        std::map<int, const ArtAppearance*> residentAliases;
+        std::map<std::string, ArtAppearance> objects;
         std::set<int> failedResidents, failedHouses;
+
+        void MotionSpeeds(ArtAppearance& appearance, const std::string& rig) const
+        {
+            for (const auto& clip : animations)
+                if (clip.at("rig") == rig)
+                {
+                    const float speed = clip.value("nominal_forward_speed_mps", 0.f);
+                    if (std::isfinite(speed) && speed > 0)
+                    {
+                        if (clip.at("clip") == "Walk")
+                            appearance.walkSpeed = speed;
+                        if (clip.at("clip") == "Run")
+                            appearance.runSpeed = speed;
+                    }
+                }
+        }
     };
 
     std::filesystem::path ArtLibrary::FindRoot(const std::filesystem::path& overridePath)
     {
         auto find = [](const std::filesystem::path& directory) -> std::filesystem::path
         {
+            if (std::filesystem::is_regular_file(directory /
+                                                 "LowPoly_Erdia_v1/Data/mesh_catalog.json"))
+                return directory;
+            if (std::filesystem::is_regular_file(directory / "Data/npc_part_catalog.json"))
+                return directory;
             if (std::filesystem::is_regular_file(directory / "Data/mesh_catalog.json"))
                 return directory;
             if (!std::filesystem::is_directory(directory))
@@ -108,15 +132,31 @@ namespace prototype
             if (root.empty())
                 throw std::runtime_error("art_pack_not_found");
             auto staged = std::make_shared<State>();
-            staged->root = std::filesystem::canonical(root);
-            const auto catalog = ReadJson(staged->root / "Data/mesh_catalog.json");
+            auto selected = std::filesystem::canonical(root);
+            auto base = selected;
+            if (std::filesystem::is_regular_file(selected /
+                                                 "LowPoly_Erdia_v1/Data/mesh_catalog.json"))
+                base = selected / "LowPoly_Erdia_v1";
+            else if (std::filesystem::is_regular_file(selected.parent_path() /
+                                                      "LowPoly_Erdia_v1/Data/mesh_catalog.json"))
+                base = selected.parent_path() / "LowPoly_Erdia_v1";
+            staged->root = base;
+            // Only a combined Art layout widens the root to the two explicitly known packs.
+            if (base != selected ||
+                std::filesystem::is_regular_file(
+                    base.parent_path() / "LowPoly_Erdia_Animated_v2/Data/npc_part_catalog.json"))
+                staged->root = base.parent_path();
+            const auto animated = staged->root / "LowPoly_Erdia_Animated_v2";
+            if (std::filesystem::is_regular_file(animated / "Data/npc_part_catalog.json"))
+                staged->animated = animated;
+            const auto catalog = ReadJson(base / "Data/mesh_catalog.json");
             for (const auto& entry : catalog.at("assets"))
             {
                 const auto name = entry.at("mesh").get<std::string>();
                 const auto relative = std::filesystem::u8path(entry.at("file").get<std::string>());
                 if (relative.is_absolute() || name.empty() || staged->catalog.count(name))
                     throw std::runtime_error("invalid_or_duplicate_catalog_entry");
-                const auto path = std::filesystem::weakly_canonical(staged->root / relative);
+                const auto path = std::filesystem::weakly_canonical(base / relative);
                 const auto within = path.lexically_relative(staged->root);
                 if (within.empty() || *within.begin() == ".." ||
                     !std::filesystem::is_regular_file(path))
@@ -124,11 +164,41 @@ namespace prototype
                 staged->catalog.emplace(name, path);
                 staged->metadata.emplace(name, entry);
             }
-            staged->slots = ReadJson(staged->root / "Data/part_indices.json").at("slots");
-            staged->palettes = ReadJson(staged->root / "Data/material_palettes.json");
-            staged->appearances =
-                ReadJson(staged->root / "Data/npc_appearance_presets.json").at("presets");
-            staged->buildings = ReadJson(staged->root / "Data/building_prefabs.json").at("presets");
+            if (!staged->animated.empty())
+            {
+                const auto addAnimated = [&](const Json& entries)
+                {
+                    for (const auto& entry : entries)
+                    {
+                        const auto name = entry.at("mesh").get<std::string>();
+                        const auto relative =
+                            std::filesystem::u8path(entry.at("file").get<std::string>());
+                        const auto path =
+                            std::filesystem::weakly_canonical(staged->animated / relative);
+                        const auto within = path.lexically_relative(staged->animated);
+                        if (relative.is_absolute() || within.empty() || *within.begin() == ".." ||
+                            !std::filesystem::is_regular_file(path))
+                            throw std::runtime_error("animated_catalog_outside_or_missing:" + name);
+                        staged->catalog[name] = path;
+                        staged->metadata[name] = entry;
+                    }
+                };
+                addAnimated(ReadJson(staged->animated / "Data/npc_part_catalog.json").at("parts"));
+                addAnimated(
+                    ReadJson(staged->animated / "Data/creature_catalog.json").at("species"));
+                staged->catalog["__NPC_Common_Animations"] =
+                    staged->animated / "Exports/NPC_Presets/SK_ER_npc_rau.glb";
+                staged->animations =
+                    ReadJson(staged->animated / "Data/animation_catalog.json").at("clips");
+            }
+            const auto characterData = staged->animated.empty() ? base : staged->animated;
+            staged->slots = ReadJson(characterData / "Data/part_indices.json").at("slots");
+            staged->palettes = ReadJson(base / "Data/material_palettes.json");
+            staged->appearances = ReadJson(characterData / (staged->animated.empty()
+                                                                ? "Data/npc_appearance_presets.json"
+                                                                : "Data/npc_presets.json"))
+                                      .at("presets");
+            staged->buildings = ReadJson(base / "Data/building_prefabs.json").at("presets");
             std::set<int> identities;
             for (const auto& preset : staged->appearances)
             {
@@ -192,9 +262,9 @@ namespace prototype
             return nullptr;
         // Expanded residents / successors use a stable source preset; never use vector index.
         const int key = heirId >= 0 ? -heirId - 1 : rosterId;
-        const auto existing = state->residents.find(key);
-        if (existing != state->residents.end())
-            return &existing->second;
+        const auto existing = state->residentAliases.find(key);
+        if (existing != state->residentAliases.end())
+            return existing->second;
         if (!state->failedResidents.insert(key).second)
             return nullptr;
         try
@@ -214,7 +284,18 @@ namespace prototype
                 chosen = fallback;
             if (!chosen)
                 return nullptr;
+            const int sourceId = chosen->at("rosterId").get<int>();
+            const auto shared = state->residents.find(sourceId);
+            if (shared != state->residents.end())
+                return state->residentAliases[key] = &shared->second;
             ArtAppearance result;
+            state->MotionSpeeds(result, "SK_ER_NPC_Common_01");
+            if (!state->animated.empty())
+            {
+                result.skeleton = Mesh("__NPC_Common_Animations");
+                if (!result.skeleton)
+                    return nullptr;
+            }
             result.scale = chosen->value("scale", 1.f);
             if (!std::isfinite(result.scale) || result.scale <= 0 || result.scale > 10)
                 throw std::runtime_error("invalid_appearance_scale");
@@ -243,7 +324,8 @@ namespace prototype
                                             .get<std::array<float, 4>>();
                         result.replacements["M_ER_" + replacement.key()] = material;
                     }
-            return &state->residents.emplace(key, std::move(result)).first->second;
+            return state->residentAliases[key] =
+                       &state->residents.emplace(sourceId, std::move(result)).first->second;
         }
         catch (const std::exception& exception)
         {
@@ -316,6 +398,34 @@ namespace prototype
     std::size_t ArtLibrary::CatalogSize() const
     {
         return state ? state->catalog.size() : 0;
+    }
+
+    const ArtAppearance* ArtLibrary::Object(const std::string& mesh)
+    {
+        if (!state)
+            return nullptr;
+        const auto existing = state->objects.find(mesh);
+        if (existing != state->objects.end())
+            return &existing->second;
+        const auto model = Mesh(mesh);
+        if (!model)
+            return nullptr;
+        ArtAppearance appearance;
+        appearance.parts.push_back({model, ModelIdentity()});
+        if (!model->skins.empty())
+            appearance.skeleton = model;
+        const auto metadata = state->metadata.find(mesh);
+        if (metadata != state->metadata.end() && metadata->second.contains("rig"))
+            state->MotionSpeeds(appearance, metadata->second.at("rig").get<std::string>());
+        return &state->objects.emplace(mesh, std::move(appearance)).first->second;
+    }
+
+    const ArtAppearance* ArtLibrary::Creature(int species)
+    {
+        static const char* names[] = {"AshHound", "Wolf", "Boar", "Bear", "Deer", "Goat", "Hare"};
+        if (species < 0 || species >= 7)
+            return nullptr;
+        return Object(std::string("SM_ER_MOB_") + names[species] + "_01");
     }
 
     std::filesystem::path ArtLibrary::Root() const

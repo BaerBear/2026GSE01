@@ -90,7 +90,7 @@ namespace prototype
                 !Bounded(enemy.warning, 1.1f))
                 return false;
             bosses += enemy.boss ? 1 : 0;
-            if (tag != "LEVEL_ONE_3" && SettlementWorld::TownAt(enemy.position) >= 0)
+            if (SettlementWorld::TownAt(enemy.position) >= 0)
             {
                 enemy.position = Altar();
                 enemy.position.y += enemy.boss ? 0 : 4 + float(i % 3);

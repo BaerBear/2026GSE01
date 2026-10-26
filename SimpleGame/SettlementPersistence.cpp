@@ -35,7 +35,7 @@ namespace prototype
 
     void SettlementWorld::Write(std::ostream& out) const
     {
-        out << std::setprecision(17) << "SETTLEMENT_WORLD_5\n"
+        out << std::setprecision(17) << "SETTLEMENT_WORLD_6\n"
             << playerCoins << ' ' << playerGoods << ' ' << playerCrime << ' ' << ledger << '\n';
         for (const auto& town : towns)
         {
@@ -93,14 +93,15 @@ namespace prototype
         if (!(in >> version) ||
             (version != "SETTLEMENT_WORLD_1" && version != "SETTLEMENT_WORLD_2" &&
              version != "SETTLEMENT_WORLD_3" && version != "SETTLEMENT_WORLD_4" &&
-             version != "SETTLEMENT_WORLD_5") ||
+             version != "SETTLEMENT_WORLD_5" && version != "SETTLEMENT_WORLD_6") ||
             !(in >> staged.playerCoins >> staged.playerGoods >> staged.playerCrime >>
               staged.ledger) ||
             staged.playerCoins < 0 || staged.playerCoins > 1000000 || staged.playerGoods < 0 ||
             staged.playerGoods > 999 || staged.playerCrime < 0 || staged.playerCrime > 1000 ||
             staged.ledger < 0 || staged.ledger > 2 || heirs > 1000000)
             return false;
-        const bool large = version == "SETTLEMENT_WORLD_5";
+        const bool compact = version == "SETTLEMENT_WORLD_6";
+        const bool large = compact || version == "SETTLEMENT_WORLD_5";
         const bool expanded =
             large || version == "SETTLEMENT_WORLD_3" || version == "SETTLEMENT_WORLD_4";
         const int storedChunkSize = (large || version == "SETTLEMENT_WORLD_4") ? ChunkSize : 8;
@@ -331,6 +332,25 @@ namespace prototype
             {
                 c.position = staged.HomeDoor(c);
                 c.destination = c.position;
+            }
+        }
+        if (large && !compact)
+        {
+            if (!staged.CompactHomes())
+                return false;
+            for (auto& c : staged.citizens)
+            {
+                if (c.activity == Activity::Rest)
+                    c.destination = staged.HomeDoor(c);
+                if (c.activity == Activity::Trade)
+                    c.destination = Market(c.home);
+                if (c.activity == Activity::Migrate)
+                    c.destination = Market(c.moveTown);
+                if (c.activity == Activity::DeliverMail)
+                    c.destination = Market(staged.letters[c.letter].to);
+                c.route.clear();
+                c.waypoint = 0;
+                c.repath = 0;
             }
         }
         staged.heirsCreated = heirs;

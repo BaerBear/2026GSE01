@@ -398,6 +398,7 @@ namespace prototype
             for (std::size_t i = 0; i < data.skins_count; ++i)
             {
                 const auto& skin = data.skins[i];
+                ModelSkin decoded;
                 if (!skin.joints_count || skin.joints_count > 256)
                     throw std::runtime_error("skin_joint_limit");
                 if (skin.inverse_bind_matrices &&
@@ -408,8 +409,17 @@ namespace prototype
                 if (skin.inverse_bind_matrices)
                     Floats(skin.inverse_bind_matrices, 16);
                 for (std::size_t j = 0; j < skin.joints_count; ++j)
+                {
                     if (!skin.joints[j])
                         throw std::runtime_error("null_skin_joint");
+                    decoded.nodes.push_back(int(skin.joints[j] - data.nodes));
+                    auto inverse = ModelIdentity();
+                    if (skin.inverse_bind_matrices)
+                        cgltf_accessor_read_float(
+                            skin.inverse_bind_matrices, j, inverse.data(), 16);
+                    decoded.inverseBind.push_back(inverse);
+                }
+                asset->skins.push_back(std::move(decoded));
             }
             for (const auto& draw : asset->draws)
                 if (draw.skin >= 0)

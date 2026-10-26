@@ -19,10 +19,10 @@ namespace prototype
     };
 
     // Fixed 1280x800 internal HDR image, matching SceneCanvas's logical viewport.
-    // No depth buffer: the current 2.5D scene uses painter ordering.
+    // A depth attachment resolves model surfaces; actor-to-actor ordering stays painter based.
     class PostProcessor
     {
-      public:
+    public:
         PostSettings settings;
         bool Initialize();
         void Shutdown();
@@ -34,10 +34,10 @@ namespace prototype
 
         bool BeginScene(); // Saves the letterbox viewport; caller clears/draws scene.
         void Composite();  // Restores default framebuffer/viewport for sharp UI.
-      private:
+    private:
         struct Target
         {
-            GLuint fbo = 0, texture = 0;
+            GLuint fbo = 0, texture = 0, depth = 0;
             int width = 0, height = 0;
         };
 
@@ -45,7 +45,7 @@ namespace prototype
         GLuint vao = 0, filterProgram = 0, compositeProgram = 0;
         GLint viewport[4] = {0, 0, 1280, 800};
         bool ready = false;
-        bool Allocate(Target& target, int width, int height);
+        bool Allocate(Target& target, int width, int height, bool withDepth = false);
         void Release(Target& target);
         void Filter(GLuint input, const Target& output, int mode, float dx, float dy);
     };

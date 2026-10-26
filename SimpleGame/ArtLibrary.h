@@ -14,7 +14,9 @@ namespace prototype
     {
         std::vector<ArtPart> parts;
         std::map<std::string, ModelMaterial> replacements;
+        std::shared_ptr<const ModelAsset> skeleton; // One animation driver for all modular parts.
         float scale = 1;
+        float walkSpeed = .31641f, runSpeed = 1.29825f; // Authored nominal meters/second.
     };
 
     class ArtLibrary
@@ -25,6 +27,8 @@ namespace prototype
         std::shared_ptr<const ModelAsset> Mesh(const std::string& mesh);
         const ArtAppearance* Resident(int rosterId, int heirId = -1);
         const ArtAppearance* Building(int town);
+        const ArtAppearance* Creature(int species);
+        const ArtAppearance* Object(const std::string& mesh);
         std::size_t CatalogSize() const;
         std::filesystem::path Root() const;
         bool Socket(const std::string& mesh, const std::string& socket, ModelPoint& point) const;

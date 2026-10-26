@@ -178,6 +178,7 @@ namespace prototype
         int Price(int town) const;
         Position HomeDoor(const Citizen& citizen) const;
         int AllocateHome(int owner, int town);
+        bool CompactHomes(); // Layout migration only; preserve home IDs and ownership.
         void EnsureHomes();
         void TickCommunication(PrototypeWorld& world, float dt);
         void PublishNews(PrototypeWorld& world, int town, int source);

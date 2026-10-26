@@ -96,6 +96,7 @@ namespace prototype
             << ",\"worldTimeSeconds\":" << Number(world.clock)
             << ",\"layout\":{\"chunkSize\":" << ChunkSize << ",\"streamRadius\":" << ChunkRadius
             << ",\"regionTiles\":" << SocietyGridSize << ",\"townSizeTiles\":" << TownSize
+            << ",\"homeLotSpacingTiles\":" << HomeLotSpacing
             << ",\"townGapTiles\":" << TownTravelGap << ",\"walkSpeed\":" << PlayerWalkSpeed
             << ",\"tileWidthPixels\":" << TileHalfWidth * 2
             << ",\"tileHeightPixels\":" << TileHalfHeight * 2 << '}'

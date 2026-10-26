@@ -9,6 +9,8 @@ namespace prototype
 {
     namespace
     {
+        static_assert(HomeGridWidth * HomeGridWidth == SettlementWorld::HouseLotCount,
+                      "Housing grid and persistent candidate IDs must agree");
         constexpr int Sites[SettlementWorld::TownCount][2] = {
             {0, 0}, {-1, 0}, {1, 0}, {0, -1}, {0, 1}, {-1, -1}, {1, 1}};
 
@@ -21,12 +23,46 @@ namespace prototype
         {
             return double(p.cy) * ChunkSize + p.y;
         }
+
+        const std::vector<int>& HousingLots(int town)
+        {
+            // Stable, center-out allocation leaves a clear square and connected street lanes.
+            static const auto ordered = []
+            {
+                std::array<std::vector<int>, SettlementWorld::TownCount> result;
+                for (int district = 0; district < SettlementWorld::TownCount; ++district)
+                {
+                    const auto center = SettlementWorld::Center(district);
+                    for (int lot = 0; lot < SettlementWorld::HouseLotCount; ++lot)
+                    {
+                        const auto p = SettlementWorld::LotPosition(district, lot);
+                        if (!SettlementWorld::IsRoad(p) && Distance(p, center) >= 8 &&
+                            Distance(p, SettlementWorld::Landmark(district)) >= 3.5f &&
+                            Distance(p, LevelOne::Altar()) >= 4)
+                            result[district].push_back(lot);
+                    }
+                    std::stable_sort(
+                        result[district].begin(),
+                        result[district].end(),
+                        [center, district](int a, int b)
+                        {
+                            return Distance(SettlementWorld::LotPosition(district, a), center) <
+                                   Distance(SettlementWorld::LotPosition(district, b), center);
+                        });
+                }
+                return result;
+            }();
+            return ordered[town];
+        }
     }
 
     Position SettlementWorld::Origin(int town)
     {
-        auto p = Place(
-            0, 0, float(Sites[town][0] * TownPitch - 32), float(Sites[town][1] * TownPitch - 32));
+        const float offset = float(RoadUpper - TownSize / 2);
+        auto p = Place(0,
+                       0,
+                       float(Sites[town][0] * TownPitch) + offset,
+                       float(Sites[town][1] * TownPitch) + offset);
         p.Normalize();
         return p;
     }
@@ -106,10 +142,11 @@ namespace prototype
     Position SettlementWorld::LotPosition(int town, int lot)
     {
         auto p = Origin(town);
-        // Coprime stride spreads the first thirty homes over the entire district.
+        // Keep all 400 stable candidate IDs; compact their spacing inside the smaller boundary.
         const int cell = lot * 137 % HouseLotCount;
-        p.x += 2.5f + (cell % 20) * 4;
-        p.y += 2.5f + (cell / 20) * 4;
+        const float inset = (TownSize - (HomeGridWidth - 1) * HomeLotSpacing) * .5f;
+        p.x += inset + (cell % HomeGridWidth) * HomeLotSpacing;
+        p.y += inset + (cell / HomeGridWidth) * HomeLotSpacing;
         p.Normalize();
         return p;
     }
@@ -139,13 +176,9 @@ namespace prototype
             }
             used.insert(house.lot);
         }
-        for (int lot = 0; lot < HouseLotCount; ++lot)
+        for (int lot : HousingLots(town))
         {
             if (used.count(lot))
-                continue;
-            const auto p = LotPosition(town, lot);
-            if (IsRoad(p) || Distance(p, Center(town)) < 10 || Distance(p, Landmark(town)) < 5 ||
-                Distance(p, LevelOne::Altar()) < 4)
                 continue;
             homes.push_back({town, lot, owner});
             PerformanceLog::Get().Event("home_assigned owner=" + std::to_string(owner) + " town=" +
@@ -154,6 +187,25 @@ namespace prototype
             return int(homes.size() - 1);
         }
         return -1; // A full district refuses immigration rather than sharing an owned house.
+    }
+
+    bool SettlementWorld::CompactHomes()
+    {
+        auto relocated = homes;
+        std::array<std::size_t, TownCount> next{};
+        for (auto& home : relocated)
+        {
+            const auto& available = HousingLots(home.town);
+            if (next[home.town] >= available.size())
+                return false; // Never discard an owned or historical vacant house to fit the map.
+            home.lot = available[next[home.town]++];
+        }
+        homes = std::move(relocated);
+        terrainReady = false;
+        PerformanceLog::Get().Event("town_layout_compacted size=" + std::to_string(TownSize) +
+                                    " spacing=" + std::to_string(HomeLotSpacing) +
+                                    " houses=" + std::to_string(homes.size()));
+        return true;
     }
 
     void SettlementWorld::EnsureHomes()

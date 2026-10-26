@@ -16,9 +16,10 @@ namespace prototype
             "texture_batch_breaks,mesh_batch_breaks,instance_upload_bytes,instance_buffer_growth_bytes,"
             "text_requests,text_hits,text_misses,text_upload_bytes,text_evicted,"
             "triangle_instances,quad_instances,disc_instances,ring_instances,"
-            "flush_explicit,flush_output_mode,flush_text_miss,flush_text_eviction,flush_strategy_change,"
+            "flush_explicit,flush_output_mode,flush_text_miss,flush_text_eviction,flush_strategy_change,flush_model_boundary,"
             "mesh_builds_total,mesh_disk_loads_total,static_mesh_upload_bytes_total,"
-            "actors,chunks,enemies,projectiles,drops,unified,hdr,bloom,edge_blur,log_rows_dropped_total");
+            "actors,chunks,enemies,projectiles,drops,unified,hdr,bloom,edge_blur,log_rows_dropped_total,"
+            "model_draws,skinned_draws,model_vertices,skin_palette_upload_bytes");
     }
 
     void FrameProfiler::EndRendering()
@@ -158,6 +159,19 @@ namespace prototype
             ++counters.postDraws;
     }
 
+    void FrameProfiler::CountModelDrawCall(bool skinned,
+                                           std::uint64_t vertices,
+                                           std::uint64_t boneBytes)
+    {
+        if (!frameOpen)
+            return;
+        CountMeshDrawCall(4, 1);
+        ++counters.modelDraws;
+        counters.skinnedDraws += skinned ? 1 : 0;
+        counters.modelVertices += vertices;
+        counters.skinUploadBytes += boneBytes;
+    }
+
     void FrameProfiler::CountTextDrawCall(std::uint64_t instances)
     {
         if (!frameOpen)
@@ -217,7 +231,9 @@ namespace prototype
                 << counters.actors << ',' << counters.chunks << ',' << counters.enemies << ','
                 << counters.projectiles << ',' << counters.drops << ',' << counters.unified << ','
                 << counters.hdr << ',' << counters.bloom << ',' << counters.edgeBlur << ','
-                << PerformanceLog::Get().DroppedRows();
+                << PerformanceLog::Get().DroppedRows() << ',' << counters.modelDraws << ','
+                << counters.skinnedDraws << ',' << counters.modelVertices << ','
+                << counters.skinUploadBytes;
             PerformanceLog::Get().Frame(row.str());
         }
         const double seconds = std::chrono::duration<double>(now - intervalStart).count();

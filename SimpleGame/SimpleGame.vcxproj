@@ -191,6 +191,8 @@
     <ClInclude Include="ModelAsset.h" />
     <ClInclude Include="ArtLibrary.h" />
     <ClInclude Include="ModelCanvasRenderer.h" />
+    <ClInclude Include="ModelSkinning.h" />
+    <ClInclude Include="GpuModelRenderer.h" />
     <ClInclude Include="ThirdParty\cgltf\cgltf.h" />
     <ClInclude Include="ThirdParty\nlohmann\json.hpp" />
     <ClInclude Include="TownTheme.h" />
@@ -352,6 +354,14 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
+    <ClCompile Include="ModelSkinning.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="GpuModelRenderer.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
     <ClCompile Include="ArtChecks.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
@@ -385,6 +395,8 @@
     <None Include="Shaders\SolidRect.vs" />
     <None Include="Shaders\SceneCanvas.vs" />
     <None Include="Shaders\SceneCanvas.fs" />
+    <None Include="Shaders\SkinnedModel.vs" />
+    <None Include="Shaders\SkinnedModel.fs" />
     <None Include="Shaders\Fullscreen.vs" />
     <None Include="Shaders\BloomFilter.fs" />
     <None Include="Shaders\PostComposite.fs" />
@@ -398,6 +410,9 @@
     <None Include="..\Docs\마을풍경과경계_2026-10-13.md" />
     <None Include="..\Docs\대형마을_주거_소식과이주_2026-10-20.md" />
     <None Include="..\Docs\Art_에셋로더_2026-10-20.md" />
+    <None Include="..\Docs\GPU스키닝_에셋적용_2026-10-26.md" />
+    <None Include="..\Docs\마을축소와주택밀집_2026-10-26.md" />
+    <None Include="Tools\Check-ArtGpuIntegration.mjs" />
     <None Include="ThirdParty\README.md" />
     <None Include="ThirdParty\cgltf\LICENSE" />
     <None Include="ThirdParty\nlohmann\LICENSE.MIT" />

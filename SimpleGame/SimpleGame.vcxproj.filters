@@ -65,6 +65,8 @@
     <ClInclude Include="ModelAsset.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="ArtLibrary.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="ModelCanvasRenderer.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="ModelSkinning.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="GpuModelRenderer.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="ThirdParty\cgltf\cgltf.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="ThirdParty\nlohmann\json.hpp"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="TownTheme.h"><Filter>헤더 파일</Filter></ClInclude>
@@ -118,6 +120,8 @@
     <ClCompile Include="ModelAsset.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="ArtLibrary.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="ModelCanvasRenderer.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="ModelSkinning.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="GpuModelRenderer.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="ArtChecks.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="SettlementCommunication.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="TownSceneryRenderer.cpp"><Filter>소스 파일</Filter></ClCompile>
@@ -134,6 +138,8 @@
     </None>
     <None Include="Shaders\SceneCanvas.vs"><Filter>소스 파일\Shaders</Filter></None>
     <None Include="Shaders\SceneCanvas.fs"><Filter>소스 파일\Shaders</Filter></None>
+    <None Include="Shaders\SkinnedModel.vs"><Filter>소스 파일\Shaders</Filter></None>
+    <None Include="Shaders\SkinnedModel.fs"><Filter>소스 파일\Shaders</Filter></None>
     <None Include="Shaders\Fullscreen.vs"><Filter>소스 파일\Shaders</Filter></None>
     <None Include="Shaders\BloomFilter.fs"><Filter>소스 파일\Shaders</Filter></None>
     <None Include="Shaders\PostComposite.fs"><Filter>소스 파일\Shaders</Filter></None>
@@ -147,6 +153,9 @@
     <None Include="..\Docs\마을풍경과경계_2026-10-13.md" />
     <None Include="..\Docs\대형마을_주거_소식과이주_2026-10-20.md" />
     <None Include="..\Docs\Art_에셋로더_2026-10-20.md" />
+    <None Include="..\Docs\GPU스키닝_에셋적용_2026-10-26.md" />
+    <None Include="..\Docs\마을축소와주택밀집_2026-10-26.md" />
+    <None Include="Tools\Check-ArtGpuIntegration.mjs" />
     <None Include="ThirdParty\README.md" />
     <None Include="ThirdParty\cgltf\LICENSE" />
     <None Include="ThirdParty\nlohmann\LICENSE.MIT" />

@@ -12,8 +12,9 @@
 #include "WorldMonitor.h"
 #include "TownSceneryRenderer.h"
 #include "ArtLibrary.h"
-#include "ModelCanvasRenderer.h"
+#include "GpuModelRenderer.h"
 #include "Dependencies/freeglut.h"
+#include <iostream>
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -44,7 +45,8 @@ namespace prototype
             PrototypeWorld world;
             WorldMonitor monitor;
             ArtLibrary art;
-            bool artPreview = false;
+            GpuModelRenderer models;
+            bool artPreview = true;
             std::array<bool, 256> keys{};
             float zoom = 1.0f;
             bool running = true, journal = false, visible = true;
@@ -458,6 +460,70 @@ namespace prototype
             void DrawScenery(const SceneryActor& actor, Position position)
             {
                 const auto p = Project(position);
+                if (artPreview && models.Ready())
+                {
+                    const ArtAppearance* appearance = nullptr;
+                    float scale = 1;
+                    const char* mesh = nullptr;
+                    switch (actor.kind)
+                    {
+                    case SceneryKind::House:
+                        appearance = art.Building(actor.town);
+                        scale = .5f; // Keep the existing one-tile collision footprint.
+                        break;
+                    case SceneryKind::Tree:
+                        mesh = actor.town == 2 || actor.variation % 3 == 0
+                                   ? "SM_ER_Tree_Pine_Tall_01"
+                                   : "SM_ER_Tree_Broadleaf_01";
+                        break;
+                    case SceneryKind::Rock:
+                        mesh = actor.town == 5 ? "SM_ER_Rock_Red_01" : "SM_ER_Rock_Medium_01";
+                        break;
+                    case SceneryKind::Ruin:
+                        mesh = "SM_ER_Ruin_Tower_01";
+                        break;
+                    case SceneryKind::Grave:
+                        mesh = "SM_ER_Grave_01";
+                        break;
+                    case SceneryKind::Market:
+                        mesh = "SM_ER_Market_Stall_01";
+                        break;
+                    case SceneryKind::TownLandmark:
+                    {
+                        const char* landmarks[] = {"SM_ER_Ruin_Tower_01",
+                                                   "SM_ER_Mill_Tower_01",
+                                                   "SM_ER_Tree_Pine_Tall_01",
+                                                   "SM_ER_Well_01",
+                                                   "SM_ER_BellTower_01",
+                                                   "SM_ER_Mine_Entrance_01",
+                                                   "SM_ER_Ferry_Boat_01"};
+                        if (actor.town >= 0 && actor.town < 7)
+                            mesh = landmarks[actor.town];
+                        break;
+                    }
+                    case SceneryKind::TownDetail:
+                    {
+                        const char* details[] = {"SM_ER_LogPile_01",
+                                                 "SM_ER_GrainSack_01",
+                                                 "SM_ER_Fern_01",
+                                                 "SM_ER_Ruin_Wall_2m_01",
+                                                 "SM_ER_Flowers_Shelter_01",
+                                                 "SM_ER_Rock_Red_01",
+                                                 "SM_ER_Crate_01"};
+                        if (actor.town >= 0 && actor.town < 7)
+                            mesh = details[actor.town];
+                        break;
+                    }
+                    default:
+                        break;
+                    }
+                    if (mesh)
+                        appearance = art.Object(mesh);
+                    if (appearance &&
+                        models.Draw(
+                            canvas, *appearance, actor.Id(), position, p, zoom, world.clock, scale))
+                        return;
+                }
                 switch (actor.kind)
                 {
                 case SceneryKind::Tree:
@@ -670,17 +736,14 @@ namespace prototype
                                         Ink(85, 129, 160)};
                 const auto appearance = artPreview ? art.Resident(c.rosterId, c.heir) : nullptr;
                 if (appearance)
-                    DrawArtAppearance(canvas,
-                                      *appearance,
-                                      p,
-                                      zoom,
-                                      float(std::fmod(world.clock, 10000.0)),
-                                      Distance(c.position, c.destination) > .2f);
-                else
+                    canvas.Oval(p, 10 * zoom, 4 * zoom, Ink(7, 12, 14, .4f));
+                if (!appearance ||
+                    !models.Draw(canvas, *appearance, actor.Id(), position, p, zoom, world.clock))
                     Person(p, colors[int(c.profession)], false, c.profession == Profession::Keeper);
-                canvas.Rect(p.x - 13 * zoom, p.y - 49 * zoom, 26 * zoom, 3 * zoom, Ink(29, 31, 34));
+                const float healthY = p.y - (appearance ? 70 : 49) * zoom;
+                canvas.Rect(p.x - 13 * zoom, healthY, 26 * zoom, 3 * zoom, Ink(29, 31, 34));
                 canvas.Rect(p.x - 13 * zoom,
-                            p.y - 49 * zoom,
+                            healthY,
                             26 * zoom * c.health / c.maximumHealth,
                             3 * zoom,
                             c.crime > 0 ? Ink(218, 97, 81) : Ink(126, 181, 134));
@@ -769,43 +832,6 @@ namespace prototype
                                  });
                 for (const auto& item : objects)
                 {
-                    if (artPreview)
-                    {
-                        const auto scenery = dynamic_cast<const SceneryActor*>(item.actor);
-                        if (scenery && scenery->kind == SceneryKind::House)
-                            if (const auto house = art.Building(scenery->town))
-                            {
-                                // Art houses are 4 meters wide; fit the existing one-tile collision footprint.
-                                DrawArtAppearance(
-                                    canvas, *house, Project(item.position), zoom * .5f, 0, false);
-                                continue;
-                            }
-                        std::string mesh;
-                        if (scenery && scenery->kind == SceneryKind::Tree)
-                            mesh = scenery->town == 2 ? "SM_ER_Tree_Pine_Tall_01"
-                                                      : "SM_ER_Tree_Broadleaf_01";
-                        if (scenery && scenery->kind == SceneryKind::Rock)
-                            mesh = "SM_ER_Rock_Medium_01";
-                        if (scenery && scenery->kind == SceneryKind::Grave)
-                            mesh = "SM_ER_Grave_01";
-                        if (dynamic_cast<const EnemyActor*>(item.actor))
-                            mesh = static_cast<const EnemyActor*>(item.actor)->boss
-                                       ? "SM_ER_Boss_01"
-                                       : "SM_ER_Enemy_01";
-                        if (!mesh.empty())
-                            if (const auto model = art.Mesh(mesh))
-                            {
-                                ArtAppearance appearance;
-                                appearance.parts.push_back({model, ModelIdentity()});
-                                DrawArtAppearance(canvas,
-                                                  appearance,
-                                                  Project(item.position),
-                                                  zoom,
-                                                  float(std::fmod(world.clock, 10000.0)),
-                                                  true);
-                                continue;
-                            }
-                    }
                     if (auto enemy = dynamic_cast<const EnemyActor*>(item.actor))
                         DrawEnemy(*enemy, item.position);
                     else if (auto citizen = dynamic_cast<const CitizenActor*>(item.actor))
@@ -814,9 +840,21 @@ namespace prototype
                     {
                         const bool flash =
                             world.combat.invulnerable > 0 && int(world.clock * 14) % 2 == 0;
-                        Person(Project(item.position),
-                               flash ? Ink(215, 217, 188) : Ink(98, 128, 128),
-                               true);
+                        const auto appearance = artPreview ? art.Resident(4) : nullptr;
+                        canvas.Oval(
+                            Project(item.position), 12 * zoom, 5 * zoom, Ink(7, 12, 14, .5f));
+                        if (!appearance || !models.Draw(canvas,
+                                                        *appearance,
+                                                        item.actor->Id(),
+                                                        item.position,
+                                                        Project(item.position),
+                                                        zoom,
+                                                        world.clock,
+                                                        1,
+                                                        flash))
+                            Person(Project(item.position),
+                                   flash ? Ink(215, 217, 188) : Ink(98, 128, 128),
+                                   true);
                     }
                     else
                         DrawScenery(static_cast<const SceneryActor&>(*item.actor), item.position);
@@ -944,31 +982,44 @@ namespace prototype
                                     : enemy.boss    ? Ink(118, 63, 77)
                                                     : Ink(110, 99, 83);
                 canvas.Oval(p, 13 * size, 5 * size, Ink(7, 12, 14, .65f));
-                canvas.Triangle({p.x, p.y - 35 * size},
-                                {p.x - 13 * size, p.y - 3 * size},
-                                {p.x + 13 * size, p.y - 3 * size},
-                                cloak);
-                canvas.Oval({p.x, p.y - 33 * size}, 7 * size, 8 * size, Dim(cloak, .7f));
-                canvas.Rect(p.x - 4 * size,
-                            p.y - 34 * size,
-                            2 * size,
-                            2 * size,
-                            Light(Ink(245, 102, 92), 2));
-                canvas.Rect(p.x + 2 * size,
-                            p.y - 34 * size,
-                            2 * size,
-                            2 * size,
-                            Light(Ink(245, 102, 92), 2));
-                if (enemy.boss)
+                const auto appearance = artPreview ? art.Creature(0) : nullptr;
+                const bool drawn = appearance && models.Draw(canvas,
+                                                             *appearance,
+                                                             enemy.Id(),
+                                                             position,
+                                                             p,
+                                                             zoom,
+                                                             world.clock,
+                                                             enemy.boss ? 2.1f : 1,
+                                                             enemy.flash > 0);
+                if (!drawn)
                 {
-                    canvas.Line({p.x + 15 * size, p.y},
-                                {p.x + 14 * size, p.y - 50 * size},
+                    canvas.Triangle({p.x, p.y - 35 * size},
+                                    {p.x - 13 * size, p.y - 3 * size},
+                                    {p.x + 13 * size, p.y - 3 * size},
+                                    cloak);
+                    canvas.Oval({p.x, p.y - 33 * size}, 7 * size, 8 * size, Dim(cloak, .7f));
+                    canvas.Rect(p.x - 4 * size,
+                                p.y - 34 * size,
                                 2 * size,
-                                Ink(125, 119, 106));
-                    canvas.Triangle({p.x + 14 * size, p.y - 50 * size},
-                                    {p.x - 10 * size, p.y - 45 * size},
-                                    {p.x + 12 * size, p.y - 42 * size},
-                                    Ink(179, 183, 170));
+                                2 * size,
+                                Light(Ink(245, 102, 92), 2));
+                    canvas.Rect(p.x + 2 * size,
+                                p.y - 34 * size,
+                                2 * size,
+                                2 * size,
+                                Light(Ink(245, 102, 92), 2));
+                    if (enemy.boss)
+                    {
+                        canvas.Line({p.x + 15 * size, p.y},
+                                    {p.x + 14 * size, p.y - 50 * size},
+                                    2 * size,
+                                    Ink(125, 119, 106));
+                        canvas.Triangle({p.x + 14 * size, p.y - 50 * size},
+                                        {p.x - 10 * size, p.y - 45 * size},
+                                        {p.x + 12 * size, p.y - 42 * size},
+                                        Ink(179, 183, 170));
+                    }
                 }
                 canvas.Rect(p.x - 14 * size, p.y - 47 * size, 28 * size, 3 * zoom, Ink(27, 28, 34));
                 canvas.Rect(p.x - 14 * size,
@@ -1108,7 +1159,7 @@ namespace prototype
                         continue;
                     const auto p = Project(citizen.position);
                     canvas.Text(p.x - 52,
-                                p.y - 69 * zoom,
+                                p.y - (artPreview ? 91 : 69) * zoom,
                                 world.society.Name(i) + L" · " +
                                     (int(i) == conversationTarget
                                          ? L"대화 대상"
@@ -1178,7 +1229,7 @@ namespace prototype
                 if (conversationTarget >= 0)
                 {
                     const auto p = Project(world.society.citizens[conversationTarget].position);
-                    const float nameTop = p.y - 69 * zoom;
+                    const float nameTop = p.y - (artPreview ? 91 : 69) * zoom;
                     Keycap(p.x, nameTop - 26, L"F");
                 }
             }
@@ -1359,14 +1410,22 @@ namespace prototype
                             12,
                             Ink(132, 143, 133),
                             320);
-                Panel(420, 28, 534, 106);
+                Panel(420, 28, 534, 124);
                 const auto& fx = post.settings;
                 const std::wstring status = !post.Ready() ? L"후처리 초기화 실패 · 기본 렌더링"
                                             : fx.enabled  ? L"HDR 후처리 켜짐"
                                                           : L"후처리 꺼짐 · 기본 렌더링";
                 canvas.Text(438, 40, L"F6  " + status, 17, Ink(211, 196, 159), 505);
                 canvas.Text(438,
-                            72,
+                            66,
+                            artPreview && models.Ready()
+                                ? L"Art v2 · GPU 스키닝 | F11 비교 · F12 다시 읽기"
+                                : L"기존 그래픽 | F11 에셋 전환 · F12 다시 읽기",
+                            13,
+                            Ink(155, 190, 174),
+                            535);
+                canvas.Text(438,
+                            90,
                             std::wstring(L"F7 블룸 ") + (fx.bloom ? L"ON" : L"OFF") +
                                 L"   F8 비네트 " + (fx.vignette ? L"ON" : L"OFF") +
                                 L"   F9 가장자리 블러 " + (fx.edgeBlur ? L"ON" : L"OFF"),
@@ -1375,7 +1434,7 @@ namespace prototype
                             505);
                 const int exposureTenths = int(std::round(fx.exposure * 10));
                 canvas.Text(438,
-                            103,
+                            118,
                             L"[ / ] 노출 " + std::to_wstring(exposureTenths / 10) + L"." +
                                 std::to_wstring(exposureTenths % 10) + L"  ·  UI는 후처리 제외",
                             13,
@@ -1671,19 +1730,30 @@ namespace prototype
             {
                 if (key == GLUT_KEY_F11)
                 {
+                    if (!artPreview &&
+                        (art.CatalogSize() == 0 || (!models.Ready() && !models.Initialize())))
+                    {
+                        world.notice =
+                            L"에셋 또는 GPU 초기화 실패 · 로그와 F12 다시 읽기를 확인하세요.";
+                        return;
+                    }
                     artPreview = !artPreview;
                     world.notice =
                         artPreview
-                            ? L"Art 에셋 미리보기 ON · CPU 투영 경로 / F11 원복, F12 다시 읽기"
+                            ? L"Art 에셋 ON · GPU 스키닝 / F11 기존 모습과 비교, F12 다시 읽기"
                             : L"Art 에셋 미리보기 OFF · 기존 렌더링";
                     PerformanceLog::Get().Event("art_preview enabled=" +
                                                 std::to_string(artPreview));
                 }
                 if (key == GLUT_KEY_F12)
                 {
+                    canvas.Flush();
                     std::string error;
                     const auto root = art.Root().empty() ? ArtLibrary::FindRoot() : art.Root();
-                    world.notice = art.Open(root, error)
+                    const bool loaded = art.Open(root, error);
+                    if (loaded)
+                        models.ClearCache();
+                    world.notice = loaded
                                        ? L"Art 목록과 모델 캐시를 새로 읽었습니다."
                                        : L"Art 다시 읽기에 실패했습니다. 기존 데이터는 유지합니다.";
                     if (!error.empty())
@@ -1727,6 +1797,7 @@ namespace prototype
                                 L"2026GSE01 · 저장 실패",
                                 MB_OK | MB_ICONWARNING);
                 canvas.Shutdown();
+                models.Shutdown();
                 post.Shutdown();
                 PerformanceLog::Get().Event("normal_shutdown");
                 PerformanceLog::Get().Shutdown();
@@ -1763,7 +1834,7 @@ int RunPrototype(int argc, char** argv)
     glutInit(&argc, argv);
     glutInitContextVersion(3, 3);
     glutInitContextProfile(GLUT_CORE_PROFILE);
-    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA);
+    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA | GLUT_DEPTH);
     glutInitWindowSize(1280, 800);
     glutInitWindowPosition(70, 40);
     glutSetOption(GLUT_ACTION_ON_WINDOW_CLOSE, GLUT_ACTION_GLUTMAINLOOP_RETURNS);
@@ -1797,7 +1868,10 @@ int RunPrototype(int argc, char** argv)
     {
         std::string error;
         if (!app->art.Open(ArtLibrary::FindRoot(), error))
+        {
+            app->artPreview = false;
             PerformanceLog::Get().Event("art_optional_unavailable reason=" + error);
+        }
     }
     if (!app->canvas.Initialize())
     {
@@ -1826,6 +1900,12 @@ int RunPrototype(int argc, char** argv)
     }
     app->canvas.Flush();
     app->post.Initialize(); // Failure falls back to the original path, shown in the HUD.
+    if (!app->models.Initialize())
+    {
+        app->artPreview = false;
+        PerformanceLog::Get().Event("gpu_skinning_unavailable using_procedural_fallback");
+        std::cerr << "GPU skinning initialization failed; using procedural graphics.\n";
+    }
     app->world.InitializeStorage();
     app->world.Load();
     PerformanceLog::Get().Event("world_seed=" + std::to_string(app->world.combat.seed));

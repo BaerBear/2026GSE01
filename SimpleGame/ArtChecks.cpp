@@ -1,5 +1,6 @@
 #include "Prototype.h"
 #include "ArtLibrary.h"
+#include "ModelSkinning.h"
 #include "ThirdParty/nlohmann/json.hpp"
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -142,7 +143,7 @@ int RunArtChecks()
             return 1;
         }
         std::size_t files = 0, actualSkins = 0, actualClips = 0;
-        for (const auto& entry : std::filesystem::recursive_directory_iterator(root / "Exports"))
+        for (const auto& entry : std::filesystem::recursive_directory_iterator(library.Root()))
             if (entry.path().extension() == ".glb" || entry.path().extension() == ".gltf")
             {
                 const auto model = ModelAsset::Load(entry.path(), root, error);
@@ -155,9 +156,39 @@ int RunArtChecks()
                 }
             }
         for (int i = 0; i < 210; ++i)
-            check(library.Resident(i) != nullptr, "resident appearance " + std::to_string(i));
+        {
+            const auto resident = library.Resident(i);
+            check(resident != nullptr, "resident appearance " + std::to_string(i));
+            if (resident && i < 42)
+            {
+                SkinGeometry geometry;
+                check(BuildSkinGeometry(*resident, geometry, error),
+                      "common-rig GPU preparation " + std::to_string(i) + " " + error);
+                check(geometry.driver && FindModelClip(*geometry.driver, "Idle") >= 0 &&
+                          FindModelClip(*geometry.driver, "Walk") >= 0 &&
+                          FindModelClip(*geometry.driver, "Run") >= 0,
+                      "v2 character uses one animated common rig");
+            }
+        }
+        check(library.Resident(42) == library.Resident(0) &&
+                  library.Resident(-1, 42) == library.Resident(0),
+              "expanded residents and successors share the fixed source appearance cache");
+        for (int species = 0; species < 7; ++species)
+        {
+            const auto creature = library.Creature(species);
+            SkinGeometry geometry;
+            check(creature && BuildSkinGeometry(*creature, geometry, error) && geometry.driver &&
+                      geometry.driver->clips.size() == 12,
+                  "v2 creature GPU preparation " + std::to_string(species) + " " + error);
+        }
         for (int town = 0; town < 7; ++town)
-            check(library.Building(town) != nullptr, "town house " + std::to_string(town));
+        {
+            const auto house = library.Building(town);
+            SkinGeometry geometry;
+            check(house && BuildSkinGeometry(*house, geometry, error) && !geometry.driver &&
+                      geometry.bindings.size() == 1,
+                  "v1 town house combines to one static GPU mesh " + std::to_string(town));
+        }
         const auto first = library.Mesh("SM_ER_NPC_Head_Male_01");
         check(first && first == library.Mesh("SM_ER_NPC_Head_Male_01"),
               "repeated load shares immutable geometry");
@@ -174,12 +205,35 @@ int RunArtChecks()
             const auto& draw = skinned->draws.front();
             const auto& vertex = skinned->primitives[draw.primitive].vertices.front();
             ModelPose pose;
+            ArtAppearance fixtureAppearance;
+            fixtureAppearance.parts.push_back({skinned, ModelIdentity()});
+            fixtureAppearance.skeleton = skinned;
+            SkinGeometry fixtureGeometry;
+            const bool prepared = BuildSkinGeometry(fixtureAppearance, fixtureGeometry, error);
+            check(prepared, "synthetic GPU joint remapping: " + error);
             for (int clip = 0; clip < 3; ++clip)
             {
                 skinned->Sample(clip, .5f, false, pose);
                 const auto point = skinned->VertexPosition(draw, vertex, pose);
                 check(std::abs(point[0] - (clip == 1 ? 1.f : 2.f)) < .001f,
                       "synthetic skin interpolation clip " + std::to_string(clip));
+                if (prepared)
+                {
+                    std::vector<ModelMatrix> palette;
+                    BuildSkinPalette(fixtureGeometry, pose, palette);
+                    ModelPoint shaderReference{};
+                    const auto& gpuVertex = fixtureGeometry.vertices.front();
+                    for (int k = 0; k < 4; ++k)
+                    {
+                        const auto transformed =
+                            ModelTransform(palette.at(gpuVertex.joints[k]), gpuVertex.position);
+                        for (int axis = 0; axis < 3; ++axis)
+                            shaderReference[axis] += transformed[axis] * gpuVertex.weights[k];
+                    }
+                    check(std::abs(shaderReference[0] - point[0]) < .001f &&
+                              std::abs(shaderReference[1] - point[1]) < .001f,
+                          "GPU palette equation matches CPU reference (not a GPU execution test)");
+                }
             }
             skinned->Sample(3, .5f, false, pose);
             const auto rotated = skinned->VertexPosition(draw, vertex, pose);

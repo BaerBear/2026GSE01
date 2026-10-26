@@ -59,7 +59,7 @@ namespace prototype
             return false;
         }
         events
-            << "schema=2 renderer=ordered_unified_quad cache=primitive_meshes_v1\n"
+            << "schema=3 renderer=ordered_canvas_and_gpu_skinning cache=primitive_and_model_meshes\n"
                "time=UTC frame_timing=CPU_wall_not_GPU queue_limit=8192 rotation_bytes=33554432\n";
         enabled = true;
         try

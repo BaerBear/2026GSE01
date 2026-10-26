@@ -51,6 +51,13 @@ int RunFrameProfilerChecks()
     check(profiler.Counters().DrawCalls() == 0 && profiler.Counters().meshInstances == 0 &&
               profiler.Counters().UniqueMeshes() == 0 && profiler.Counters().textRequests == 0,
           "next frame resets all per-frame counters");
+    profiler.CountModelDrawCall(true, 500, 33 * 64);
+    profiler.CountModelDrawCall(false, 100, 0);
+    check(profiler.Counters().DrawCalls() == 2 && profiler.Counters().meshDraws == 2 &&
+              profiler.Counters().modelDraws == 2 && profiler.Counters().skinnedDraws == 1 &&
+              profiler.Counters().modelVertices == 600 &&
+              profiler.Counters().skinUploadBytes == 33 * 64,
+          "GPU model submissions count once and track bone palette bytes separately");
     profiler.Reset();
     return failures ? 1 : 0;
 }

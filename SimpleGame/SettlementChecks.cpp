@@ -47,6 +47,23 @@ int RunSettlementChecks()
                   world.CanOccupy(SettlementWorld::Center(town)),
               "each town has accessible market and central refuge");
         check(population[town] == 30, "each district starts with thirty named residents");
+        std::vector<Position> compactHouses;
+        bool compactDistrict = true;
+        for (const auto& home : sim.homes)
+            if (home.town == town)
+            {
+                const auto position = SettlementWorld::LotPosition(town, home.lot);
+                compactDistrict = compactDistrict && SettlementWorld::TownAt(position) == town &&
+                                  !SettlementWorld::IsRoad(position) &&
+                                  Distance(position, SettlementWorld::Center(town)) >= 8 &&
+                                  Distance(position, SettlementWorld::Center(town)) <= 15;
+                for (const auto& other : compactHouses)
+                    compactDistrict =
+                        compactDistrict && Distance(position, other) >= HomeLotSpacing;
+                compactHouses.push_back(position);
+            }
+        check(compactDistrict && compactHouses.size() == 30,
+              "initial homes form a dense ring around a clear square with three-tile spacing");
         int townCoins = 20, townGoods = 0;
         const int originalMoney = sim.towns[town].treasury;
         const int originalStock = sim.towns[town].stock;
@@ -258,7 +275,8 @@ int RunSettlementChecks()
     check(mapJson.find(enemyRecord) != std::string::npos &&
               mapJson.find("\"monstersAlive\":1,\"bossesAlive\":1") != std::string::npos,
           "map exports offscreen living enemies with stable actor IDs, excluding dead ones");
-    check(mapJson.find("\"width\":80,\"height\":80") != std::string::npos &&
+    check(mapJson.find("\"width\":" + std::to_string(TownSize) +
+                       ",\"height\":" + std::to_string(TownSize)) != std::string::npos &&
               mapJson.find("\"mapColor\":[") != std::string::npos &&
               mapJson.find("\"chunkX\":-2,\"chunkY\":-2,\"loaded\":false") != std::string::npos &&
               mapJson.find("\"chunkX\":100,\"chunkY\":-100,\"loaded\":true") != std::string::npos,
@@ -344,6 +362,53 @@ int RunSettlementChecks()
               post.towns[1].knownNews[0] == -1,
           "mail pickup requires a carrier at the source market, not an elapsed delivery timer");
     const int mail = courier.letter;
+    {
+        auto oldLayout = post;
+        std::array<int, SettlementWorld::TownCount> oldLots{};
+        for (auto& home : oldLayout.homes)
+            home.lot = oldLots[home.town]++; // Unique legacy IDs, not compact-road validated.
+        std::stringstream encoded;
+        oldLayout.Write(encoded);
+        auto legacyText = encoded.str();
+        legacyText.replace(0, std::string("SETTLEMENT_WORLD_6").size(), "SETTLEMENT_WORLD_5");
+        std::istringstream oldInput(legacyText);
+        SettlementWorld compacted;
+        const bool converted = compacted.Read(oldInput, 0);
+        bool preserved = converted && compacted.homes.size() == oldLayout.homes.size() &&
+                         compacted.citizens.size() == oldLayout.citizens.size() &&
+                         compacted.history.size() == oldLayout.history.size() &&
+                         compacted.letters[mail].state == MailState::Carried;
+        if (converted)
+        {
+            for (std::size_t i = 0; i < compacted.homes.size(); ++i)
+            {
+                const auto& home = compacted.homes[i];
+                const auto position = SettlementWorld::LotPosition(home.town, home.lot);
+                preserved = preserved && home.owner == oldLayout.homes[i].owner &&
+                            home.town == oldLayout.homes[i].town &&
+                            !SettlementWorld::IsRoad(position);
+            }
+            for (std::size_t i = 0; i < compacted.citizens.size(); ++i)
+                preserved = preserved &&
+                            compacted.citizens[i].house == oldLayout.citizens[i].house &&
+                            compacted.citizens[i].coins == oldLayout.citizens[i].coins &&
+                            compacted.citizens[i].health == oldLayout.citizens[i].health;
+            preserved =
+                preserved && Distance(compacted.citizens[1].destination,
+                                      SettlementWorld::Market(compacted.letters[mail].to)) < .001f;
+            std::stringstream nextSave;
+            compacted.Write(nextSave);
+            SettlementWorld nextLoad;
+            bool stable =
+                nextLoad.Read(nextSave, 0) && nextLoad.homes.size() == compacted.homes.size();
+            if (stable)
+                for (std::size_t i = 0; i < nextLoad.homes.size(); ++i)
+                    stable = stable && nextLoad.homes[i].lot == compacted.homes[i].lot;
+            check(stable, "version-six saves do not repeatedly repack existing houses");
+        }
+        check(preserved,
+              "version-five compaction preserves home IDs, ownership, state and physical mail");
+    }
     courier.position = courier.destination;
     post.UpdateCitizen(communications, 1, 2.1f);
     check(post.letters[mail].state == MailState::Delivered && post.towns[1].knownNews[0] >= 0,

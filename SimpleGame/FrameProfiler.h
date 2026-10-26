@@ -20,6 +20,7 @@ namespace prototype
         TextMiss,
         TextEviction,
         StrategyChange,
+        ModelBoundary,
         Count
     };
 
@@ -31,6 +32,7 @@ namespace prototype
         std::uint64_t meshInstances = 0;
         std::uint64_t meshKinds = 0; // Bit mask of non-text primitive mesh types used this frame.
         std::uint64_t textInstances = 0;
+        std::uint64_t modelDraws = 0, skinnedDraws = 0, modelVertices = 0, skinUploadBytes = 0;
         std::uint64_t textRequests = 0;
         std::uint64_t textCacheHits = 0;
         std::uint64_t textCacheMisses = 0;
@@ -59,6 +61,7 @@ namespace prototype
         static FrameProfiler& Get();
         void BeginFrame();
         void CountMeshDrawCall(unsigned meshKind, std::uint64_t instances);
+        void CountModelDrawCall(bool skinned, std::uint64_t vertices, std::uint64_t boneBytes);
         void CountPostDrawCall();
         void CountTextDrawCall(std::uint64_t instances);
         void CountTextRequest(bool cacheHit);
