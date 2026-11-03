@@ -35,7 +35,7 @@ namespace prototype
 
     void SettlementWorld::Write(std::ostream& out) const
     {
-        out << std::setprecision(17) << "SETTLEMENT_WORLD_6\n"
+        out << std::setprecision(17) << "SETTLEMENT_WORLD_7\n"
             << playerCoins << ' ' << playerGoods << ' ' << playerCrime << ' ' << ledger << '\n';
         for (const auto& town : towns)
         {
@@ -65,7 +65,7 @@ namespace prototype
                 << ' ' << c.migrationCooldown << ' ' << c.informationTimer;
             for (int report : c.knownNews)
                 out << ' ' << report;
-            out << '\n';
+            out << ' ' << c.recovering << '\n';
         }
         out << history.size() << '\n';
         for (const auto& e : history)
@@ -93,14 +93,16 @@ namespace prototype
         if (!(in >> version) ||
             (version != "SETTLEMENT_WORLD_1" && version != "SETTLEMENT_WORLD_2" &&
              version != "SETTLEMENT_WORLD_3" && version != "SETTLEMENT_WORLD_4" &&
-             version != "SETTLEMENT_WORLD_5" && version != "SETTLEMENT_WORLD_6") ||
+             version != "SETTLEMENT_WORLD_5" && version != "SETTLEMENT_WORLD_6" &&
+             version != "SETTLEMENT_WORLD_7") ||
             !(in >> staged.playerCoins >> staged.playerGoods >> staged.playerCrime >>
               staged.ledger) ||
             staged.playerCoins < 0 || staged.playerCoins > 1000000 || staged.playerGoods < 0 ||
             staged.playerGoods > 999 || staged.playerCrime < 0 || staged.playerCrime > 1000 ||
             staged.ledger < 0 || staged.ledger > 2 || heirs > 1000000)
             return false;
-        const bool compact = version == "SETTLEMENT_WORLD_6";
+        const bool advanced = version == "SETTLEMENT_WORLD_7";
+        const bool compact = advanced || version == "SETTLEMENT_WORLD_6";
         const bool large = compact || version == "SETTLEMENT_WORLD_5";
         const bool expanded =
             large || version == "SETTLEMENT_WORLD_3" || version == "SETTLEMENT_WORLD_4";
@@ -146,10 +148,13 @@ namespace prototype
             else
                 c.rosterId = i < 12 ? int(i) : -1;
             if (job < 0 || job > 5 || activity < 0 ||
-                activity > (large ? int(Activity::Migrate) : 6) || ambition < 0 || ambition > 2 ||
-                c.home < 0 || c.home >= savedTowns || c.target < -2 || c.target >= int(count) ||
-                c.heir < -1 || (!expanded && c.heir != (i < 12 ? -1 : int(i - 12))) ||
-                c.coins < 0 || c.coins > 1000000 || c.goods < 0 || c.goods > 999 || c.crime < 0 ||
+                activity > (advanced ? int(Activity::FightMonster)
+                            : large  ? int(Activity::Migrate)
+                                     : 6) ||
+                ambition < 0 || ambition > 2 || c.home < 0 || c.home >= savedTowns ||
+                c.target < -2 || c.target >= int(count) || c.heir < -1 ||
+                (!expanded && c.heir != (i < 12 ? -1 : int(i - 12))) || c.coins < 0 ||
+                c.coins > 1000000 || c.goods < 0 || c.goods > 999 || c.crime < 0 ||
                 c.crime > 1000 || !Bound(c.maximumHealth, 160) || c.maximumHealth < 100 ||
                 !Bound(c.health, c.maximumHealth) || !Bound(c.insight, 100) ||
                 !Bound(c.hunger, 100) || !std::isfinite(c.decision) || c.decision > 3 ||
@@ -188,6 +193,8 @@ namespace prototype
                 for (auto& report : c.knownNews)
                     if (!(in >> report) || report < -1 || report >= 1000000)
                         return false;
+                if (advanced && !(in >> c.recovering))
+                    return false;
             }
             else
             {
@@ -212,7 +219,8 @@ namespace prototype
             int kind;
             if (!(in >> e.time >> kind >> e.actor >> e.subject >> e.amount >> e.town) ||
                 !std::isfinite(e.time) || e.time < lastTime || e.time > 1e9 || kind < 0 ||
-                kind > int(large                             ? SocietyEvent::MailLost
+                kind > int(advanced                          ? SocietyEvent::MonsterSlain
+                           : large                           ? SocietyEvent::MailLost
                            : version == "SETTLEMENT_WORLD_1" ? SocietyEvent::Fine
                                                              : SocietyEvent::Rumor) ||
                 e.actor < -1 || e.actor >= int(staged.citizens.size()) || e.subject < -1 ||
@@ -353,6 +361,15 @@ namespace prototype
                 c.repath = 0;
             }
         }
+        for (auto& c : staged.citizens)
+            if (c.activity == Activity::Flee || c.activity == Activity::FightMonster)
+            {
+                // Scene IDs are not durable identities; sense the current actors again next tick.
+                c.activity = Activity::Rest;
+                c.target = -1;
+                c.destination = staged.HomeDoor(c);
+                c.decision = 0;
+            }
         staged.heirsCreated = heirs;
         *this = std::move(staged);
         return true;

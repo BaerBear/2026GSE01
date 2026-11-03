@@ -172,6 +172,7 @@ function renderDetail()
     }
     const target = npc.targetKind === "npc" ? snapshot.npcs.find(value => value.id === npc.targetId) : null;
     const targetText = npc.targetKind === "player" ? "플레이어" :
+        npc.targetKind === "monster" ? "몬스터 #" + npc.targetId :
         npc.targetKind === "huntingSite" ? "사냥터 #" + npc.targetId :
         target ? "#" + target.id + " " + target.name : "없음";
     const values = [
@@ -185,6 +186,8 @@ function renderDetail()
             .filter(Boolean).join(" / ") || "전달받은 소식 없음"],
         ["목적지", positionText(npc.destination)],
         ["행동 대상", targetText],
+        ["생존 판단", (npc.recovering ? "회복 우선" : "일반 활동") +
+            " · 휴식 " + format(npc.restUtility ?? 0) + " / 전투 " + format(npc.fightUtility ?? 0) + " / 도주 " + format(npc.fleeUtility ?? 0)],
         ["배고픔 / 범죄", format(npc.hunger) + " / " + npc.crime],
         ["행동 가중치", ["사냥", "약탈", "거래", "연구"].map((label, i) => label + " " + format(npc.weights[i] * 100) + "%").join(" · ")],
         ["관계", ["신뢰", "두려움", "존경", "원한", "의존", "친밀"].map((label, i) => label + " " + format(npc.relationship[i])).join(" · ")],

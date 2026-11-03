@@ -370,7 +370,22 @@ int RunSettlementChecks()
         std::stringstream encoded;
         oldLayout.Write(encoded);
         auto legacyText = encoded.str();
-        legacyText.replace(0, std::string("SETTLEMENT_WORLD_6").size(), "SETTLEMENT_WORLD_5");
+        // Version seven appends the recovery latch to each citizen; old fixtures must omit it.
+        std::vector<std::string> legacyLines;
+        std::istringstream currentRows(legacyText);
+        std::string legacyRow;
+        while (std::getline(currentRows, legacyRow))
+            legacyLines.push_back(legacyRow);
+        legacyLines[0] = "SETTLEMENT_WORLD_5";
+        const int firstCitizen = 2 + SettlementWorld::TownCount * 2 + 2;
+        for (std::size_t i = 0; i < oldLayout.citizens.size(); ++i)
+        {
+            auto& line = legacyLines[firstCitizen + i];
+            line.erase(line.find_last_of(' '));
+        }
+        legacyText.clear();
+        for (const auto& line : legacyLines)
+            legacyText += line + '\n';
         std::istringstream oldInput(legacyText);
         SettlementWorld compacted;
         const bool converted = compacted.Read(oldInput, 0);

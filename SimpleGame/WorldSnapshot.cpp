@@ -68,9 +68,10 @@ namespace prototype
         for (std::size_t i = 0; i < society.history.size(); ++i)
         {
             const auto kind = society.history[i].kind;
-            killings += kind == SocietyEvent::Death;
+            killings += kind == SocietyEvent::Death || kind == SocietyEvent::MonsterDeath;
             rumors += kind == SocietyEvent::Rumor;
-            if (kind == SocietyEvent::Death || kind == SocietyEvent::Rumor)
+            if (kind == SocietyEvent::Death || kind == SocietyEvent::MonsterDeath ||
+                kind == SocietyEvent::Rumor)
             {
                 incidents.push_back(i);
                 if (incidents.size() > 100)
@@ -119,7 +120,7 @@ namespace prototype
             std::int64_t coins = 0, goods = 0, crime = 0;
             double health = 0, maximumHealth = 0, insight = 0;
             std::array<int, 6> professions{};
-            std::array<int, 9> activities{};
+            std::array<int, 11> activities{};
             for (const auto& citizen : society.citizens)
             {
                 if (citizen.health > 0 && SettlementWorld::TownAt(citizen.position) == int(townId))
@@ -206,13 +207,27 @@ namespace prototype
                 << ",\"coins\":" << citizen.coins << ",\"goods\":" << citizen.goods
                 << ",\"crime\":" << citizen.crime << ",\"insight\":" << Number(citizen.insight)
                 << ",\"hunger\":" << Number(citizen.hunger) << ",\"targetKind\":\""
-                << (citizen.activity == Activity::Hunt                           ? "huntingSite"
+                << ((citizen.activity == Activity::FightMonster ||
+                     citizen.activity == Activity::Flee) &&
+                            citizen.monsterThreat
+                        ? "monster"
+                    : citizen.activity == Activity::Hunt                         ? "huntingSite"
                     : citizen.activity == Activity::Raid && citizen.target == -2 ? "player"
                     : citizen.activity == Activity::Raid && citizen.target >= 0  ? "npc"
                                                                                  : "none")
-                << "\",\"targetId\":" << citizen.target << ",\"heirIndex\":" << citizen.heir
-                << ",\"clues\":" << citizen.clues << ",\"decisions\":" << citizen.decisions
-                << ",\"houseId\":" << citizen.house << ",\"movingToTownId\":" << citizen.moveTown
+                << "\",\"targetId\":"
+                << ((citizen.activity == Activity::FightMonster ||
+                     citizen.activity == Activity::Flee) &&
+                            citizen.monsterThreat
+                        ? std::int64_t(citizen.monsterThreat)
+                        : citizen.target)
+                << ",\"recovering\":" << (citizen.recovering ? "true" : "false")
+                << ",\"restUtility\":" << Number(citizen.restUtility)
+                << ",\"fightUtility\":" << Number(citizen.fightUtility)
+                << ",\"fleeUtility\":" << Number(citizen.fleeUtility)
+                << ",\"heirIndex\":" << citizen.heir << ",\"clues\":" << citizen.clues
+                << ",\"decisions\":" << citizen.decisions << ",\"houseId\":" << citizen.house
+                << ",\"movingToTownId\":" << citizen.moveTown
                 << ",\"migrationNewsId\":" << citizen.moveNews << ",\"letterId\":" << citizen.letter
                 << ",\"knownNews\":[";
             for (std::size_t k = 0; k < citizen.knownNews.size(); ++k)
@@ -244,6 +259,13 @@ namespace prototype
             out << "{\"id\":" << enemy.Id() << ",\"boss\":" << (enemy.boss ? "true" : "false")
                 << ",\"health\":" << Number(enemy.health) << ",\"position\":";
             Location(out, enemy.WorldPosition());
+            out << ",\"behavior\":\"" << EnemyActor::BehaviorName(enemy.behavior)
+                << "\",\"targetKind\":\""
+                << (enemy.targetKind == EnemyTarget::Player    ? "player"
+                    : enemy.targetKind == EnemyTarget::Citizen ? "npc"
+                                                               : "none")
+                << "\",\"targetNpcId\":" << enemy.targetCitizen
+                << ",\"detectionRange\":" << enemy.DetectionRange();
             out << '}';
         }
         out << "],\"player\":{\"position\":";
@@ -339,7 +361,8 @@ namespace prototype
             const auto& event = society.history[i];
             out << "{\"id\":" << i + 1 << ",\"time\":" << Number(event.time)
                 << ",\"kind\":" << int(event.kind) << ",\"category\":\""
-                << (event.kind == SocietyEvent::Death   ? "killing"
+                << (event.kind == SocietyEvent::Death || event.kind == SocietyEvent::MonsterDeath
+                        ? "killing"
                     : event.kind == SocietyEvent::Rumor ? "rumor"
                     : (event.kind == SocietyEvent::Migration ||
                        event.kind == SocietyEvent::MigrationPlanned)
@@ -356,11 +379,17 @@ namespace prototype
                 << ",\"actorName\":";
             Text(out,
                  event.actor < 0
-                     ? (event.kind == SocietyEvent::Rumor && event.amount >= 1000 ? L"마을 게시판"
-                                                                                  : L"플레이어")
+                     ? (event.kind == SocietyEvent::MonsterAttack ||
+                                event.kind == SocietyEvent::MonsterDeath
+                            ? L"몬스터"
+                        : event.kind == SocietyEvent::Rumor && event.amount >= 1000 ? L"마을 게시판"
+                                                                                    : L"플레이어")
                      : society.Name(std::size_t(event.actor)));
             out << ",\"subjectName\":";
-            Text(out, event.subject < 0 ? L"플레이어" : society.Name(std::size_t(event.subject)));
+            Text(out,
+                 event.subject < 0
+                     ? (event.kind == SocietyEvent::MonsterSlain ? L"몬스터" : L"플레이어")
+                     : society.Name(std::size_t(event.subject)));
             out << ",\"text\":";
             Text(out, society.EventText(event));
             out << '}';

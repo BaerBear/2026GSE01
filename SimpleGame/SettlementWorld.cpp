@@ -113,7 +113,9 @@ namespace prototype
                                          L"순찰",
                                          L"사망",
                                          L"우편 배달",
-                                         L"이주 중"};
+                                         L"이주 중",
+                                         L"도주",
+                                         L"몬스터 전투"};
         return names[static_cast<int>(activity)];
     }
 
@@ -425,6 +427,7 @@ namespace prototype
     {
         Initialize(world);
         pathBudget = 4;
+        monsterPathBudget = 4;
         TickCommunication(world, dt);
         playerAttackTimer = (std::max)(0.f, playerAttackTimer - dt);
         for (auto& stock : wildlife)
@@ -483,7 +486,7 @@ namespace prototype
         const auto random =
             WorldHash(static_cast<std::int64_t>(world.combat.seed % 1000000007) + int(index),
                       static_cast<std::int64_t>(c.decisions % 1000000007));
-        if (c.health < c.maximumHealth * .4f || c.hunger > 65)
+        if (c.recovering || c.health < c.maximumHealth * .4f || c.hunger > 65)
         {
             CancelJourney(world, index);
             SetActivity(c, Activity::Rest, HomeDoor(c));
@@ -511,7 +514,9 @@ namespace prototype
             auto patrol = Center(c.home);
             patrol.x += (random % 2 ? 2 : -2);
             patrol.y += float((random / 2) % 5) - 2;
-            SetActivity(c, c.health < c.maximumHealth ? Activity::Rest : Activity::Patrol, patrol);
+            SetActivity(c,
+                        c.health < c.maximumHealth ? Activity::Rest : Activity::Patrol,
+                        c.health < c.maximumHealth ? HomeDoor(c) : patrol);
             return;
         }
         if (c.goods > 0 && c.profession != Profession::Raider)
@@ -582,64 +587,14 @@ namespace prototype
         c.repath = (std::max)(0.f, c.repath - dt);
         if (c.waypoint >= c.route.size())
         {
-            if (pathBudget <= 0 || c.repath > 0)
+            if (c.repath > 0 || pathBudget <= 0)
                 return;
-            --pathBudget;
-            c.repath = 1;
-            ++pathsBuilt;
-            const int start = Cell(c.position), goal = Cell(c.destination);
-            if (start < 0 || goal < 0 || !walkable[start] || !walkable[goal])
+            if (!PlanPath(c.position, c.destination, c.route, false))
+            {
+                c.repath = .2f;
                 return;
-            // Sparse A*: do not allocate/clear a world-sized stack array per NPC path.
-            std::unordered_map<int, std::pair<int, int>> previous;
-            previous[start] = {start, 0};
-            auto estimate = [goal](int cell)
-            {
-                return std::abs(cell % SocietyGridSize - goal % SocietyGridSize) +
-                       std::abs(cell / SocietyGridSize - goal / SocietyGridSize);
-            };
-            using Entry = std::tuple<int, int, int>;
-            std::priority_queue<Entry, std::vector<Entry>, std::greater<Entry>> frontier;
-            frontier.push({estimate(start), estimate(start), start});
-            int expanded = 0;
-            bool reached = false;
-            while (!frontier.empty() && ++expanded <= 8000)
-            {
-                const int current = std::get<2>(frontier.top());
-                frontier.pop();
-                if (current == goal)
-                {
-                    reached = true;
-                    break;
-                }
-                for (int offset : {-1, 1, -SocietyGridSize, SocietyGridSize})
-                {
-                    const int next = current + offset;
-                    if (next < 0 || next >= SocietyGridSize * SocietyGridSize ||
-                        (offset == -1 && current % SocietyGridSize == 0) ||
-                        (offset == 1 && current % SocietyGridSize == SocietyGridSize - 1) ||
-                        !walkable[next])
-                        continue;
-                    const int cost = previous.at(current).second + 1;
-                    const auto found = previous.find(next);
-                    if (found != previous.end() && found->second.second <= cost)
-                        continue;
-                    previous[next] = {current, cost};
-                    frontier.push({cost + estimate(next), estimate(next), next});
-                }
             }
-            c.route.clear();
             c.waypoint = 0;
-            if (!reached || pathsBuilt % 32 == 0)
-                PerformanceLog::Get().Event("society_path expanded=" + std::to_string(expanded) +
-                                            " found=" + std::to_string(reached) +
-                                            " budget_left=" + std::to_string(pathBudget));
-            if (!reached)
-                return;
-            for (int cell = goal; cell != start; cell = previous.at(cell).first)
-                c.route.push_back(TileCenter(cell));
-            c.route.push_back(TileCenter(start));
-            std::reverse(c.route.begin(), c.route.end());
             c.repath = 0;
         }
         float remaining = dt * (c.profession == Profession::Raider ? 1.65f : 1.3f);
@@ -732,6 +687,8 @@ namespace prototype
         else
         {
             CancelJourney(world, std::size_t(victim));
+            target.aggressor = attacker < 0 ? -2 : attacker;
+            target.threatTimer = 0;
             SetActivity(target,
                         Activity::Raid,
                         attacker < 0 ? world.Player().WorldPosition() : citizens[attacker].position,
@@ -747,6 +704,8 @@ namespace prototype
         c.hunger = Clamp(c.hunger + dt * .16f, 100);
         c.attack = (std::max)(0.f, c.attack - dt);
         c.migrationCooldown = (std::max)(0.f, c.migrationCooldown - dt);
+        if (UpdateThreat(world, index, dt))
+            return;
         if ((c.activity == Activity::Migrate || c.activity == Activity::DeliverMail) &&
             (c.health < c.maximumHealth * .4f || c.hunger > 65))
         {
@@ -899,7 +858,7 @@ namespace prototype
             Record(world, SocietyEvent::Insight, int(index), -1, int(c.insight), c.home);
             c.work = 0;
             if (c.hunger > 40 || c.insight >= 100)
-                SetActivity(c, Activity::Rest, Center(c.home));
+                SetActivity(c, Activity::Rest, HomeDoor(c));
         }
         else if (c.activity == Activity::Patrol && c.work >= 3)
             Decide(world, index);

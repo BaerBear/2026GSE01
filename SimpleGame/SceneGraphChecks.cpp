@@ -118,6 +118,14 @@ int RunSceneGraphChecks()
     phased.Update({.01f});
     check(execution == std::vector<int>({1, 2}) && earlier.ticks == 1 && later.ticks == 1,
           "one graph update dispatches each actor once in declared phase order");
+    auto& independentEnemy = phased.Create<Probe>(0);
+    independentEnemy.phase = UpdatePhase::Enemy;
+    ActorUpdateContext paused;
+    paused.dt = .01f;
+    paused.playerActive = false;
+    phased.Update(paused);
+    check(independentEnemy.ticks == 1 && earlier.ticks == 1,
+          "enemy simulation continues while player input is paused for dialogue or rebirth");
     std::cout << "Failures: " << failures << '\n';
     return failures == 0 ? 0 : 1;
 }

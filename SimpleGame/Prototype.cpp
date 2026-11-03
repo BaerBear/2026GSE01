@@ -1831,6 +1831,8 @@ int RunPrototype(int argc, char** argv)
         return RunSettlementChecks();
     if (argc > 1 && std::string(argv[1]) == "--check-art")
         return RunArtChecks();
+    if (argc > 1 && std::string(argv[1]) == "--check-agent-ai")
+        return RunAgentAiChecks();
     glutInit(&argc, argv);
     glutInitContextVersion(3, 3);
     glutInitContextProfile(GLUT_CORE_PROFILE);

@@ -37,7 +37,7 @@ namespace prototype
 
     void LevelOne::Write(std::ostream& out) const
     {
-        out << "LEVEL_ONE_3\n"
+        out << "LEVEL_ONE_4\n"
             << seed << ' ' << sequence << ' ' << level << ' ' << experience << ' ' << weapon << ' '
             << kills << ' ' << collected << ' ' << bossDefeated << ' ' << bossActive << ' '
             << autoAttack << ' ' << shotCooldown << ' ' << invulnerable << ' ' << magnetTime
@@ -48,7 +48,12 @@ namespace prototype
             WritePoint(out, enemy.WorldPosition());
             WritePoint(out, enemy.strike);
             out << enemy.boss << ' ' << enemy.health << ' ' << enemy.maximumHealth << ' '
-                << enemy.cooldown << ' ' << enemy.warning << '\n';
+                << enemy.cooldown << ' ' << enemy.warning << ' ';
+            WritePoint(out, enemy.brainReady ? enemy.home : enemy.WorldPosition());
+            WritePoint(out, enemy.brainReady ? enemy.patrol : enemy.WorldPosition());
+            WritePoint(out, enemy.brainReady ? enemy.lastSeen : enemy.WorldPosition());
+            out << int(enemy.targetKind) << ' ' << enemy.targetCitizen << ' '
+                << enemy.patrolSequence << ' ' << enemy.memory << '\n';
         }
         out << drops.size() << '\n';
         for (const auto& drop : drops)
@@ -62,12 +67,15 @@ namespace prototype
     {
         std::string tag;
         if (!(in >> tag) ||
-            (tag != "LEVEL_ONE_1" && tag != "LEVEL_ONE_2" && tag != "LEVEL_ONE_3") ||
+            (tag != "LEVEL_ONE_1" && tag != "LEVEL_ONE_2" && tag != "LEVEL_ONE_3" &&
+             tag != "LEVEL_ONE_4") ||
             !(in >> seed >> sequence >> level >> experience >> weapon >> kills >> collected >>
               bossDefeated >> bossActive >> autoAttack >> shotCooldown >> invulnerable >>
               magnetTime))
             return false;
         const int storedChunkSize = tag == "LEVEL_ONE_1" ? 8 : ChunkSize;
+        const bool advanced = tag == "LEVEL_ONE_4";
+        const bool large = advanced || tag == "LEVEL_ONE_3";
         if (level < 1 || level > 30 || weapon < 0 || weapon > 20 || experience < 0 ||
             experience >= ExperienceNeeded() || kills < 0 || kills > 1000000 || collected < 0 ||
             collected > 1000000 || !Bounded(shotCooldown, 2) || !Bounded(invulnerable, 2) ||
@@ -81,14 +89,46 @@ namespace prototype
         for (std::size_t i = 0; i < count; ++i)
         {
             EnemyActor enemy;
-            if (!ReadPoint(in, enemy.position, storedChunkSize, tag == "LEVEL_ONE_3") ||
-                !ReadPoint(in, enemy.strike, storedChunkSize, tag == "LEVEL_ONE_3") ||
+            if (!ReadPoint(in, enemy.position, storedChunkSize, large) ||
+                !ReadPoint(in, enemy.strike, storedChunkSize, large) ||
                 !(in >> enemy.boss >> enemy.health >> enemy.maximumHealth >> enemy.cooldown >>
                   enemy.warning) ||
                 !Bounded(enemy.health, enemy.boss ? 620.f : 32.f) || enemy.health <= 0 ||
                 enemy.maximumHealth != (enemy.boss ? 620.f : 32.f) || !Bounded(enemy.cooldown, 3) ||
                 !Bounded(enemy.warning, 1.1f))
                 return false;
+            if (advanced)
+            {
+                int target = 0;
+                if (!ReadPoint(in, enemy.home, ChunkSize, true) ||
+                    !ReadPoint(in, enemy.patrol, ChunkSize, true) ||
+                    !ReadPoint(in, enemy.lastSeen, ChunkSize, true) ||
+                    !(in >> target >> enemy.targetCitizen >> enemy.patrolSequence >>
+                      enemy.memory) ||
+                    target < 0 || target > int(EnemyTarget::Citizen) || !Bounded(enemy.memory, 2) ||
+                    enemy.targetCitizen < -1 || enemy.targetCitizen >= 1000000 ||
+                    ((target == int(EnemyTarget::Citizen)) != (enemy.targetCitizen >= 0)))
+                    return false;
+                enemy.targetKind = static_cast<EnemyTarget>(target);
+                enemy.brainReady = true;
+                enemy.behavior = enemy.warning > 0                       ? EnemyBehavior::Windup
+                                 : enemy.targetKind != EnemyTarget::None ? EnemyBehavior::Chase
+                                                                         : EnemyBehavior::Patrol;
+                if (enemy.targetKind == EnemyTarget::None)
+                    enemy.warning = 0;
+            }
+            else
+            {
+                const float warning = enemy.warning;
+                enemy.ResetBrain(enemy.position);
+                // Old telegraphs targeted only the player; preserve that meaning until reevaluation.
+                if (warning > 0)
+                {
+                    enemy.targetKind = EnemyTarget::Player;
+                    enemy.warning = warning;
+                    enemy.memory = 2;
+                }
+            }
             bosses += enemy.boss ? 1 : 0;
             if (SettlementWorld::TownAt(enemy.position) >= 0)
             {
@@ -97,6 +137,7 @@ namespace prototype
                 enemy.position.Normalize();
                 enemy.strike = enemy.position;
                 enemy.warning = 0;
+                enemy.ResetBrain(enemy.position);
             }
             Scene().Create<EnemyActor>(0, enemy);
         }
@@ -109,7 +150,7 @@ namespace prototype
         {
             LootActor drop;
             int kind = 0;
-            if (!ReadPoint(in, drop.position, storedChunkSize, tag == "LEVEL_ONE_3") ||
+            if (!ReadPoint(in, drop.position, storedChunkSize, large) ||
                 !(in >> kind >> drop.value) || kind < 0 || kind > 3 || drop.value <= 0 ||
                 drop.value > 1000000)
                 return false;

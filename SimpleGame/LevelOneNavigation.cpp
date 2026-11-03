@@ -11,7 +11,6 @@ namespace prototype
 {
     namespace
     {
-        constexpr int GridSize = RegionGridSize;
 
         float X(const Position& p)
         {
@@ -30,20 +29,6 @@ namespace prototype
             return p;
         }
 
-        int Cell(const Position& p, int originX, int originY)
-        {
-            const int x = int(std::floor(X(p))) - originX;
-            const int y = int(std::floor(Y(p))) - originY;
-            if (x < 0 || y < 0 || x >= GridSize || y >= GridSize)
-                return -1;
-            return y * GridSize + x;
-        }
-
-        Position Center(int index, int originX, int originY)
-        {
-            return At(float(index % GridSize + originX) + .5f,
-                      float(index / GridSize + originY) + .5f);
-        }
 
     }
 
@@ -109,60 +94,4 @@ namespace prototype
         }
     }
 
-    void LevelOne::PrepareNavigation(const PrototypeWorld& world)
-    {
-        // One shared flood field: all enemies route around obstacles, never through them.
-        flow.fill(-1);
-        flowOriginX = int(world.Player().WorldPosition().cx) * ChunkSize + RegionGridOrigin;
-        flowOriginY = int(world.Player().WorldPosition().cy) * ChunkSize + RegionGridOrigin;
-        std::queue<int> frontier;
-        int start = Cell(world.Player().WorldPosition(), flowOriginX, flowOriginY);
-        if (start >= 0)
-        {
-            flow[start] = 0;
-            frontier.push(start);
-        }
-        const int offsets[] = {-1, 1, -GridSize, GridSize};
-        while (!frontier.empty())
-        {
-            int current = frontier.front();
-            frontier.pop();
-            for (int offset : offsets)
-            {
-                int next = current + offset;
-                if (next < 0 || next >= GridSize * GridSize ||
-                    (offset == -1 && current % GridSize == 0) ||
-                    (offset == 1 && current % GridSize == GridSize - 1) || flow[next] >= 0)
-                    continue;
-                if (world.CanOccupy(Center(next, flowOriginX, flowOriginY)))
-                {
-                    flow[next] = flow[current] + 1;
-                    frontier.push(next);
-                }
-            }
-        }
-    }
-
-    Position LevelOne::ChaseTarget(const PrototypeWorld& world, Position from) const
-    {
-        const auto target = world.Player().WorldPosition();
-        if (Visible(world, from, target))
-            return target;
-        const int current = Cell(from, flowOriginX, flowOriginY);
-        if (current < 0 || flow[current] < 0)
-            return from;
-        int best = current;
-        const int offsets[] = {-1, 1, -GridSize, GridSize};
-        for (int offset : offsets)
-        {
-            const int next = current + offset;
-            if (next < 0 || next >= GridSize * GridSize ||
-                (offset == -1 && current % GridSize == 0) ||
-                (offset == 1 && current % GridSize == GridSize - 1))
-                continue;
-            if (flow[next] >= 0 && flow[next] < flow[best])
-                best = next;
-        }
-        return Center(best, flowOriginX, flowOriginY);
-    }
 }

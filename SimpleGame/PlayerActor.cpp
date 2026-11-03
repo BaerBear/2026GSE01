@@ -151,7 +151,6 @@ namespace prototype
             return;
         if (LevelOne::InRegion(WorldPosition()))
         {
-            fight.PrepareNavigation(world);
             AutoAttack(world, dt);
         }
     }

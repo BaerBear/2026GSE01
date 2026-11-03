@@ -49,6 +49,7 @@
     <ClInclude Include="GameplayActors.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="ActorUpdateContext.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="EnemyActor.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="BehaviorPolicy.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="ProjectileActor.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="LootActor.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="PlayerActor.h"><Filter>헤더 파일</Filter></ClInclude>
@@ -97,6 +98,11 @@
     <ClCompile Include="SceneGraph.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="WorldScene.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="EnemyActor.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="EnemyBehavior.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="BehaviorPolicy.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="AgentNavigation.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="SettlementThreats.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="AgentAiChecks.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="ProjectileActor.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="LootActor.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="PlayerActor.cpp"><Filter>소스 파일</Filter></ClCompile>
@@ -155,6 +161,7 @@
     <None Include="..\Docs\Art_에셋로더_2026-10-20.md" />
     <None Include="..\Docs\GPU스키닝_에셋적용_2026-10-26.md" />
     <None Include="..\Docs\마을축소와주택밀집_2026-10-26.md" />
+    <None Include="..\Docs\몬스터_NPC_행동과생존판단_2026-10-26.md" />
     <None Include="Tools\Check-ArtGpuIntegration.mjs" />
     <None Include="ThirdParty\README.md" />
     <None Include="ThirdParty\cgltf\LICENSE" />

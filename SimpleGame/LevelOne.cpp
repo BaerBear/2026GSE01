@@ -156,7 +156,14 @@ namespace prototype
                 continue;
             ++regularCount;
             // Reuse only distant, inactive regular encounters. Boss progress is never moved.
-            if (!dormant && Distance(enemy.WorldPosition(), player) > ChunkSize * 2 &&
+            bool nearbyCitizen = false;
+            for (const auto& citizen : world.society.citizens)
+                nearbyCitizen =
+                    nearbyCitizen ||
+                    (citizen.health > 0 && Distance(enemy.WorldPosition(), citizen.position) <=
+                                               enemy.DetectionRange() + 3);
+            if (!dormant && !enemy.Engaged() && !nearbyCitizen &&
+                Distance(enemy.WorldPosition(), player) > ChunkSize * 2 &&
                 Distance(enemy.WorldPosition(), anchor) > ChunkSize * 2)
                 dormant = &enemy;
         }
@@ -181,6 +188,7 @@ namespace prototype
             const bool reused = regularCount >= 10;
             auto& enemy = reused ? *dormant : Scene().Create<EnemyActor>(0);
             enemy.SetWorldPosition(p);
+            enemy.ResetBrain(p);
             enemy.strike = p;
             enemy.warning = 0;
             enemy.cooldown = 2;
@@ -213,7 +221,7 @@ namespace prototype
         Scene().Create<LootActor>(0, drop);
     }
 
-    void LevelOne::Defeat(PrototypeWorld& world, const EnemyActor& enemy)
+    void LevelOne::Defeat(PrototypeWorld& world, const EnemyActor& enemy, bool playerCredit)
     {
         if (enemy.boss)
         {
@@ -224,7 +232,7 @@ namespace prototype
             AddDrop(enemy.WorldPosition(), DropKind::Healing, 100);
             world.notice = L"그라브 처치! 모닥불 마을을 위협하던 사냥개가 쓰러졌습니다.";
         }
-        else
+        else if (playerCredit)
         {
             kills = (std::min)(1000000, kills + 1);
             world.society.playerGoods = (std::min)(999, world.society.playerGoods + 1);
@@ -309,13 +317,14 @@ namespace prototype
         // World completion and uncollected rewards survive; personal growth starts over.
         for (auto& enemy : enemies)
         {
-            // Boss wounds persist across lives, as required by the story specification.
-            if (!enemy.boss)
-                enemy.health = enemy.maximumHealth;
-            enemy.warning = 0;
-            enemy.cooldown = 2;
-            if (enemy.boss)
-                enemy.SetWorldPosition(Altar());
+            // Player rebirth must not heal or teleport enemies fighting independent NPCs.
+            if (enemy.targetKind == EnemyTarget::Player)
+            {
+                enemy.targetKind = EnemyTarget::None;
+                enemy.targetCitizen = -1;
+                enemy.warning = 0;
+                enemy.perception = 0;
+            }
         }
         dirty = false;
     }

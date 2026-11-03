@@ -28,7 +28,9 @@ namespace prototype
         Patrol,
         Dead,
         DeliverMail,
-        Migrate
+        Migrate,
+        Flee,
+        FightMonster
     };
     enum class Ambition
     {
@@ -53,7 +55,10 @@ namespace prototype
         MailDelivered,
         MigrationPlanned,
         Migration,
-        MailLost
+        MailLost,
+        MonsterAttack,
+        MonsterDeath,
+        MonsterSlain
     };
 
     using NewsKnowledge = std::array<int, 7>;
@@ -115,6 +120,10 @@ namespace prototype
         std::vector<Position> route;
         std::size_t waypoint = 0;
         float repath = 0;
+        bool recovering = false;
+        std::uint64_t monsterThreat = 0; // Transient scene ID; reacquired after loading.
+        int aggressor = -1; // Citizen index, or -2 for the player. Transient retaliation context.
+        float threatTimer = 0, restUtility = 0, fightUtility = 0, fleeUtility = 0;
     };
 
     struct Settlement
@@ -190,6 +199,14 @@ namespace prototype
         void Initialize(PrototypeWorld& world);
         void BeginTick(PrototypeWorld& world, float dt);
         void UpdateCitizen(PrototypeWorld& world, std::size_t index, float dt);
+        bool CanStand(Position position, float radius = .22f) const;
+        bool CanSee(Position from, Position to) const;
+        bool PlanPath(Position from, Position to, std::vector<Position>& route, bool monster);
+        void MonsterDamage(PrototypeWorld& world,
+                           std::size_t victim,
+                           float amount,
+                           std::uint64_t monster);
+        void RewardMonsterKill(PrototypeWorld& world, std::size_t citizen, bool boss);
         bool Interact(PrototypeWorld& world);
         void Choose(PrototypeWorld& world, int choice);
         void PlayerTrade(PrototypeWorld& world, bool buy);
@@ -207,6 +224,7 @@ namespace prototype
         float playerAttackTimer = 0, logTimer = 0;
         float communicationTimer = 0, publicationTimer = 0;
         int pathBudget = 4;
+        int monsterPathBudget = 4;
         std::uint64_t pathsBuilt = 0, choicesMade = 0;
         void Decide(PrototypeWorld& world, std::size_t index);
         void Move(Citizen& citizen, float dt);
@@ -221,5 +239,6 @@ namespace prototype
         void AddResidents(int first, int end);
         int TradingTown(const Citizen& citizen, bool buy, int excluded = -1) const;
         bool LearnNews(PrototypeWorld& world, int receiver, int report, int sender);
+        bool UpdateThreat(PrototypeWorld& world, std::size_t index, float dt);
     };
 }

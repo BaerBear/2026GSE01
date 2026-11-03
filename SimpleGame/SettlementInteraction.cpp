@@ -53,6 +53,12 @@ namespace prototype
                    (e.amount == 0 ? L" 공격" : L" 약탈 " + std::to_wstring(e.amount));
         case SocietyEvent::Death:
             return who + L" → " + other + L" 살해 · 전투 사망 확인";
+        case SocietyEvent::MonsterAttack:
+            return L"몬스터 → " + other + L" 공격 · 피해 " + std::to_wstring(e.amount);
+        case SocietyEvent::MonsterDeath:
+            return L"몬스터 → " + other + L" 전투 사망 확인";
+        case SocietyEvent::MonsterSlain:
+            return who + L" 몬스터 처치 · 사냥 전리품 획득";
         case SocietyEvent::Rumor:
             if (e.amount >= 1000)
                 return (e.actor < 0 ? std::wstring(L"마을 게시판") : who) + L" → " + other +

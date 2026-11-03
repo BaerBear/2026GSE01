@@ -175,6 +175,7 @@
     <ClInclude Include="GameplayActors.h" />
     <ClInclude Include="ActorUpdateContext.h" />
     <ClInclude Include="EnemyActor.h" />
+    <ClInclude Include="BehaviorPolicy.h" />
     <ClInclude Include="ProjectileActor.h" />
     <ClInclude Include="LootActor.h" />
     <ClInclude Include="PlayerActor.h" />
@@ -253,6 +254,26 @@
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <ClCompile Include="EnemyActor.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="EnemyBehavior.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="BehaviorPolicy.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="AgentNavigation.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="SettlementThreats.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="AgentAiChecks.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
@@ -412,6 +433,7 @@
     <None Include="..\Docs\Art_에셋로더_2026-10-20.md" />
     <None Include="..\Docs\GPU스키닝_에셋적용_2026-10-26.md" />
     <None Include="..\Docs\마을축소와주택밀집_2026-10-26.md" />
+    <None Include="..\Docs\몬스터_NPC_행동과생존판단_2026-10-26.md" />
     <None Include="Tools\Check-ArtGpuIntegration.mjs" />
     <None Include="ThirdParty\README.md" />
     <None Include="ThirdParty\cgltf\LICENSE" />

@@ -89,19 +89,15 @@ namespace prototype
             dirty = true;
         }
 
-        void PrepareNavigation(const PrototypeWorld& world);
-        Position ChaseTarget(const PrototypeWorld& world, Position from) const;
         bool Visible(const PrototypeWorld& world, Position from, Position to) const;
         void Move(const PrototypeWorld& world, Position& position, float dx, float dy) const;
-        void Defeat(PrototypeWorld& world, const EnemyActor& enemy);
+        void Defeat(PrototypeWorld& world, const EnemyActor& enemy, bool playerCredit = true);
         void GainExperience(PrototypeWorld& world, int amount);
         void Hurt(PrototypeWorld& world, float amount);
 
     private:
         float spawnTimer = 0;
         bool dirty = false;
-        std::array<int, RegionGridSize * RegionGridSize> flow{};
-        int flowOriginX = RegionGridOrigin, flowOriginY = RegionGridOrigin;
         std::uint64_t Random();
         void Spawn(const PrototypeWorld& world);
         void AddDrop(Position position, DropKind kind, int value);

@@ -152,8 +152,8 @@ namespace prototype
         {
             for (const auto& entry : order)
                 if (Enabled(entry.id) &&
-                    (context.playerActive || entry.phase == UpdatePhase::Ambient ||
-                     entry.phase == UpdatePhase::Scene))
+                    (context.playerActive || entry.phase == UpdatePhase::Enemy ||
+                     entry.phase == UpdatePhase::Ambient || entry.phase == UpdatePhase::Scene))
                     Find(entry.id)->Update(context);
         }
         catch (...)
