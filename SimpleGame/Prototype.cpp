@@ -13,7 +13,11 @@
 #include "TownSceneryRenderer.h"
 #include "ArtLibrary.h"
 #include "GpuModelRenderer.h"
-#include "Dependencies/freeglut.h"
+#include <Windows.h>
+#include <timeapi.h>
+#define GLFW_INCLUDE_NONE
+#define GLFW_DLL
+#include <GLFW/glfw3.h>
 #include <iostream>
 #include <algorithm>
 #include <array>
@@ -37,6 +41,10 @@ namespace prototype
                                : Ink(205, 104, 89);
         }
 
+        constexpr int InitialWidth = 1280;
+        constexpr int InitialHeight = 800;
+        constexpr double FrameInterval = .016;
+
         class Application
         {
         public:
@@ -47,13 +55,18 @@ namespace prototype
             ArtLibrary art;
             GpuModelRenderer models;
             bool artPreview = true;
-            std::array<bool, 256> keys{};
+            std::array<bool, GLFW_KEY_LAST + 1> keys{};
             float zoom = 1.0f;
-            bool running = true, journal = false, visible = true;
+            bool journal = false;
             bool showRange = true;
             bool societyPanel = true;
             int citizenPage = 0;
-            unsigned lastTick = 0;
+            bool focused = false;
+            bool iconified = false;
+            bool savedOnExit = false;
+            int framebufferWidth = 0;
+            int framebufferHeight = 0;
+            bool resizePending = false;
 
             struct GroundLight
             {
@@ -1599,8 +1612,16 @@ namespace prototype
                 }
             }
 
-            void Display()
+            void Display(GLFWwindow* window)
             {
+                if (iconified || framebufferWidth <= 0 || framebufferHeight <= 0)
+                    return;
+                if (resizePending)
+                {
+                    canvas.Resize(framebufferWidth, framebufferHeight);
+                    resizePending = false;
+                }
+
                 FrameProfiler::Get().BeginFrame();
                 FrameProfiler::Get().SceneState(world.Scene().Size(),
                                                 world.chunks.size(),
@@ -1633,59 +1654,65 @@ namespace prototype
                     canvas.Flush();
                 }
                 FrameProfiler::Get().EndRendering();
-                glutSwapBuffers();
+                glfwSwapBuffers(window);
                 FrameProfiler::Get().EndFrame();
             }
 
-            void Tick()
+            void ClearInput()
             {
-                const unsigned now = static_cast<unsigned>(glutGet(GLUT_ELAPSED_TIME));
-                const float dt = std::min(.05f, (now - lastTick) * .001f);
-                lastTick = now;
-                const HWND activeWindow = GetActiveWindow();
-                const bool inputActive =
-                    visible && activeWindow && activeWindow == GetForegroundWindow();
-                if (!inputActive)
-                {
-                    keys.fill(false);
-                    world.Player().CancelDash();
-                }
-                {
-                    ScopedCpuTime time(CpuStage::Update);
-                    world.Update(dt,
-                                 inputActive ? float(keys['d']) - float(keys['a']) : 0,
-                                 inputActive ? float(keys['s']) - float(keys['w']) : 0,
-                                 inputActive && (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0,
-                                 inputActive && keys['e']);
-                }
-                monitor.Update(world);
-                glutPostRedisplay();
+                keys.fill(false);
+                world.Player().CancelDash();
             }
 
-            void Key(unsigned char input, bool down)
+            void Tick(float dt)
             {
-                const unsigned char key = input >= 'A' && input <= 'Z' ? input - 'A' + 'a' : input;
-                if (down && keys[key])
+                const bool inputActive = focused && !iconified;
+                {
+                    ScopedCpuTime time(CpuStage::Update);
+                    world.Update(
+                        dt,
+                        inputActive ? float(keys[GLFW_KEY_D]) - float(keys[GLFW_KEY_A]) : 0,
+                        inputActive ? float(keys[GLFW_KEY_S]) - float(keys[GLFW_KEY_W]) : 0,
+                        inputActive && (keys[GLFW_KEY_LEFT_SHIFT] || keys[GLFW_KEY_RIGHT_SHIFT]),
+                        inputActive && keys[GLFW_KEY_E]);
+                }
+                monitor.Update(world);
+            }
+
+            void Key(GLFWwindow* window, int key, int action)
+            {
+                if (key < 0 || key > GLFW_KEY_LAST || action == GLFW_REPEAT || !focused ||
+                    iconified || glfwWindowShouldClose(window))
                     return;
-                keys[key] = down;
-                if (!down)
+                keys[key] = action == GLFW_PRESS;
+                if (action != GLFW_PRESS)
                     return;
-                if (key == 27)
+                if (key == GLFW_KEY_ESCAPE)
                 {
                     if (world.dialogueOpen)
                         world.CloseDialogue();
                     else if (!world.SaveEnabled() || world.Save())
-                        glutLeaveMainLoop();
+                    {
+                        savedOnExit = true;
+                        glfwSetWindowShouldClose(window, GLFW_TRUE);
+                    }
+                    return;
+                }
+                if ((key >= GLFW_KEY_F5 && key <= GLFW_KEY_F12) || key == GLFW_KEY_PAGE_UP ||
+                    key == GLFW_KEY_PAGE_DOWN)
+                {
+                    Special(key);
+                    return;
                 }
                 if (world.deathEffect > 0)
                     return;
-                if (key == ' ')
+                if (key == GLFW_KEY_SPACE)
                     world.Player().Dash(world,
-                                        float(keys['d']) - float(keys['a']),
-                                        float(keys['s']) - float(keys['w']));
-                if (key == 'n')
+                                        float(keys[GLFW_KEY_D]) - float(keys[GLFW_KEY_A]),
+                                        float(keys[GLFW_KEY_S]) - float(keys[GLFW_KEY_W]));
+                if (key == GLFW_KEY_N)
                     societyPanel = !societyPanel;
-                if (key == 'p')
+                if (key == GLFW_KEY_P)
                 {
                     world.society.pk = !world.society.pk;
                     world.notice =
@@ -1693,42 +1720,47 @@ namespace prototype
                             ? L"PK 모드 ON · X로 NPC 공격. 사망과 관계 변화는 되돌아오지 않습니다."
                             : L"PK 모드 OFF · 자동 사격은 야생 적만 공격합니다.";
                 }
-                if (key == 'x')
+                if (key == GLFW_KEY_X)
                     world.society.PlayerAttack(world);
-                if (key == 'b')
+                if (key == GLFW_KEY_B)
                     world.society.PlayerTrade(world, true);
-                if (key == 'v')
+                if (key == GLFW_KEY_V)
                     world.society.PlayerTrade(world, false);
-                if (key == 'h')
+                if (key == GLFW_KEY_H)
                     world.society.PlayerRest(world);
-                if (key == 'f')
+                if (key == GLFW_KEY_F)
                     world.Interact();
-                if (key >= '1' && key <= '3')
-                    world.Choose(key - '1');
-                if (key == 'k')
+                if (key >= GLFW_KEY_1 && key <= GLFW_KEY_3)
+                    world.Choose(key - GLFW_KEY_1);
+                if (key >= GLFW_KEY_KP_1 && key <= GLFW_KEY_KP_3)
+                    world.Choose(key - GLFW_KEY_KP_1);
+                if (key == GLFW_KEY_K)
                     world.Die();
-                if (key == 'j')
+                if (key == GLFW_KEY_J)
                     journal = !journal;
-                if (key == 't')
+                if (key == GLFW_KEY_T)
                     world.combat.autoAttack = !world.combat.autoAttack;
-                if (key == 'r')
+                if (key == GLFW_KEY_R)
                     showRange = !showRange;
-                if (key == '+' || key == '=')
+                const bool zoomIn = key == GLFW_KEY_EQUAL || key == GLFW_KEY_KP_ADD;
+                const bool zoomOut = key == GLFW_KEY_MINUS || key == GLFW_KEY_KP_SUBTRACT;
+                if (zoomIn)
                     zoom = std::min(1.5f, zoom + .1f);
-                if (key == '-')
+                if (zoomOut)
                     zoom = std::max(.8f, zoom - .1f);
-                if (key == '[')
+                if (key == GLFW_KEY_LEFT_BRACKET)
                     post.settings.exposure = std::max(.2f, post.settings.exposure - .1f);
-                if (key == ']')
+                if (key == GLFW_KEY_RIGHT_BRACKET)
                     post.settings.exposure = std::min(3.f, post.settings.exposure + .1f);
-                if (key == '+' || key == '=' || key == '-' || key == '[' || key == ']')
+                if (zoomIn || zoomOut || key == GLFW_KEY_LEFT_BRACKET ||
+                    key == GLFW_KEY_RIGHT_BRACKET)
                     PerformanceLog::Get().Event("view zoom=" + std::to_string(zoom) + " exposure=" +
                                                 std::to_string(post.settings.exposure));
             }
 
             void Special(int key)
             {
-                if (key == GLUT_KEY_F11)
+                if (key == GLFW_KEY_F11)
                 {
                     if (!artPreview &&
                         (art.CatalogSize() == 0 || (!models.Ready() && !models.Initialize())))
@@ -1745,7 +1777,7 @@ namespace prototype
                     PerformanceLog::Get().Event("art_preview enabled=" +
                                                 std::to_string(artPreview));
                 }
-                if (key == GLUT_KEY_F12)
+                if (key == GLFW_KEY_F12)
                 {
                     canvas.Flush();
                     std::string error;
@@ -1759,25 +1791,25 @@ namespace prototype
                     if (!error.empty())
                         PerformanceLog::Get().Event("art_reload_failed reason=" + error);
                 }
-                if (key == GLUT_KEY_PAGE_UP)
+                if (key == GLFW_KEY_PAGE_UP)
                     citizenPage = (std::max)(0, citizenPage - 1);
-                if (key == GLUT_KEY_PAGE_DOWN)
+                if (key == GLFW_KEY_PAGE_DOWN)
                     citizenPage =
                         (std::min)((std::max)(0, (int(world.society.citizens.size()) - 1) / 12),
                                    citizenPage + 1);
-                if (key == GLUT_KEY_F5 && world.Save())
+                if (key == GLFW_KEY_F5 && world.Save())
                     world.notice = L"삶의 기록을 저장했습니다.";
-                if (key == GLUT_KEY_F6)
+                if (key == GLFW_KEY_F6)
                     post.settings.enabled = !post.settings.enabled;
-                if (key == GLUT_KEY_F7)
+                if (key == GLFW_KEY_F7)
                     post.settings.bloom = !post.settings.bloom;
-                if (key == GLUT_KEY_F8)
+                if (key == GLFW_KEY_F8)
                     post.settings.vignette = !post.settings.vignette;
-                if (key == GLUT_KEY_F9)
+                if (key == GLFW_KEY_F9)
                     post.settings.edgeBlur = !post.settings.edgeBlur;
-                if (key == GLUT_KEY_F10)
+                if (key == GLFW_KEY_F10)
                     canvas.SetUnifiedBatching(!canvas.UnifiedBatching());
-                if (key >= GLUT_KEY_F6 && key <= GLUT_KEY_F9)
+                if (key >= GLFW_KEY_F6 && key <= GLFW_KEY_F9)
                     PerformanceLog::Get().Event(
                         "post_settings enabled=" + std::to_string(post.settings.enabled) +
                         " bloom=" + std::to_string(post.settings.bloom) +
@@ -1787,11 +1819,8 @@ namespace prototype
 
             void Close()
             {
-                if (!running)
-                    return;
-                running = false;
                 monitor.Stop();
-                if (world.SaveEnabled() && !world.Save())
+                if (!savedOnExit && world.SaveEnabled() && !world.Save())
                     MessageBoxW(nullptr,
                                 world.storageError.c_str(),
                                 L"2026GSE01 · 저장 실패",
@@ -1804,16 +1833,172 @@ namespace prototype
             }
         };
 
-        Application* app = nullptr;
-
-        void Timer(int)
+        Application& GetApplication(GLFWwindow* window)
         {
-            if (!app || !app->running)
-                return;
-            app->Tick();
-            glutTimerFunc(16, Timer, 0);
+            return *static_cast<Application*>(glfwGetWindowUserPointer(window));
         }
     }
+}
+
+static int RunWindow(GLFWwindow* window)
+{
+    using namespace prototype;
+    glfwMakeContextCurrent(window);
+    glewExperimental = GL_TRUE;
+    if (glewInit() != GLEW_OK || !GLEW_VERSION_3_3)
+    {
+        fprintf(stderr, "OpenGL 3.3 initialization failed. Check your graphics driver.\n");
+        return 1;
+    }
+    while (glGetError() != GL_NO_ERROR)
+    {
+    }
+    // The frame loop controls pacing. Avoid adding a second throttle at swap.
+    glfwSwapInterval(0);
+
+    Application app;
+    FrameProfiler::Get().InitializeLogging();
+    PerformanceLog::Get().Event("compiled=" __DATE__ " " __TIME__);
+    const auto gpu = glGetString(GL_RENDERER);
+    const auto vendor = glGetString(GL_VENDOR);
+    const auto version = glGetString(GL_VERSION);
+    PerformanceLog::Get().Event(
+        std::string("gpu=") + (gpu ? reinterpret_cast<const char*>(gpu) : "unknown") +
+        " vendor=" + (vendor ? reinterpret_cast<const char*>(vendor) : "unknown") +
+        " opengl=" + (version ? reinterpret_cast<const char*>(version) : "unknown"));
+#ifdef _DEBUG
+    PerformanceLog::Get().Event(
+        "build=Debug window_backend=GLFW glfw=" + std::string(glfwGetVersionString()) +
+        " timer_ms=16 swap_interval=0 internal_resolution=1280x800");
+#else
+    PerformanceLog::Get().Event(
+        "build=Release window_backend=GLFW glfw=" + std::string(glfwGetVersionString()) +
+        " timer_ms=16 swap_interval=0 internal_resolution=1280x800");
+#endif
+    {
+        std::string error;
+        if (!app.art.Open(ArtLibrary::FindRoot(), error))
+        {
+            app.artPreview = false;
+            PerformanceLog::Get().Event("art_optional_unavailable reason=" + error);
+        }
+    }
+    if (!app.canvas.Initialize())
+    {
+        PerformanceLog::Get().Event("startup_failed canvas_initialization");
+        PerformanceLog::Get().Shutdown();
+        app.canvas.Shutdown();
+        return 1;
+    }
+    app.canvas.Resize(InitialWidth, InitialHeight);
+    app.canvas.Begin();
+    app.canvas.Text(0, 0, L"한글 출력 확인", 16, Ink(255, 255, 255));
+    if (app.canvas.TextFailed())
+    {
+        PerformanceLog::Get().Event("startup_failed korean_text");
+        PerformanceLog::Get().Shutdown();
+        MessageBoxW(nullptr,
+                    L"한국어 글꼴 텍스처를 만들 수 없습니다. Windows 글꼴 환경을 확인하세요.",
+                    L"2026GSE01",
+                    MB_OK | MB_ICONERROR);
+        app.canvas.Shutdown();
+        return 2;
+    }
+    app.canvas.Flush();
+    app.post.Initialize(); // Failure falls back to the original path, shown in the HUD.
+    if (!app.models.Initialize())
+    {
+        app.artPreview = false;
+        PerformanceLog::Get().Event("gpu_skinning_unavailable using_procedural_fallback");
+        std::cerr << "GPU skinning initialization failed; using procedural graphics.\n";
+    }
+    app.world.InitializeStorage();
+    app.world.Load();
+    PerformanceLog::Get().Event("world_seed=" + std::to_string(app.world.combat.seed));
+    app.world.Stream();
+    if (!app.world.CanOccupy(app.world.Player().WorldPosition()))
+    {
+        app.world.Player().SetWorldPosition(Position{});
+        app.world.Stream();
+        app.world.notice = L"저장 위치가 장애물과 겹쳐 시작 모닥불로 이동했습니다.";
+    }
+    if (app.monitor.Start())
+        app.monitor.Update(app.world);
+
+    glfwGetFramebufferSize(window, &app.framebufferWidth, &app.framebufferHeight);
+    app.resizePending = true;
+    app.focused = glfwGetWindowAttrib(window, GLFW_FOCUSED) == GLFW_TRUE;
+    app.iconified = glfwGetWindowAttrib(window, GLFW_ICONIFIED) == GLFW_TRUE;
+    glfwSetWindowUserPointer(window, &app);
+    glfwSetFramebufferSizeCallback(window,
+                                   [](GLFWwindow* source, int width, int height)
+                                   {
+                                       auto& application = GetApplication(source);
+                                       application.framebufferWidth = width;
+                                       application.framebufferHeight = height;
+                                       application.resizePending = true;
+                                   });
+    glfwSetKeyCallback(window,
+                       [](GLFWwindow* source, int key, int, int action, int)
+                       {
+                           GetApplication(source).Key(source, key, action);
+                       });
+    glfwSetWindowFocusCallback(window,
+                               [](GLFWwindow* source, int focused)
+                               {
+                                   auto& application = GetApplication(source);
+                                   application.focused = focused == GLFW_TRUE;
+                                   if (!application.focused)
+                                       application.ClearInput();
+                               });
+    glfwSetWindowIconifyCallback(window,
+                                 [](GLFWwindow* source, int iconified)
+                                 {
+                                     auto& application = GetApplication(source);
+                                     application.iconified = iconified == GLFW_TRUE;
+                                     if (application.iconified)
+                                         application.ClearInput();
+                                     FrameProfiler::Get().Reset();
+                                 });
+
+    // Preserve the existing 1 ms Win32 timer resolution for GLFW's timed waits.
+    const bool preciseWait = timeBeginPeriod(1) == TIMERR_NOERROR;
+    if (!preciseWait)
+        PerformanceLog::Get().Event("glfw_timer_resolution_request_failed");
+
+    double lastTick = glfwGetTime();
+    double nextFrame = lastTick + FrameInterval;
+    while (!glfwWindowShouldClose(window))
+    {
+        const double remaining = nextFrame - glfwGetTime();
+        if (remaining > 0)
+        {
+            // Win32 truncates this timeout to milliseconds. Round up to avoid an early wake.
+            glfwWaitEventsTimeout(std::ceil(remaining * 1000.) / 1000.);
+            if (glfwGetTime() < nextFrame)
+                continue;
+        }
+        else
+        {
+            glfwPollEvents();
+        }
+        if (glfwWindowShouldClose(window))
+            break;
+
+        const double now = glfwGetTime();
+        nextFrame += FrameInterval;
+        if (nextFrame <= now)
+            nextFrame = now + FrameInterval;
+
+        app.Tick(static_cast<float>((std::min)(.05, now - lastTick)));
+        lastTick = now;
+        app.Display(window);
+    }
+
+    if (preciseWait)
+        timeEndPeriod(1);
+    app.Close();
+    return 0;
 }
 
 int RunPrototype(int argc, char** argv)
@@ -1833,144 +2018,31 @@ int RunPrototype(int argc, char** argv)
         return RunArtChecks();
     if (argc > 1 && std::string(argv[1]) == "--check-agent-ai")
         return RunAgentAiChecks();
-    glutInit(&argc, argv);
-    glutInitContextVersion(3, 3);
-    glutInitContextProfile(GLUT_CORE_PROFILE);
-    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA | GLUT_DEPTH);
-    glutInitWindowSize(1280, 800);
-    glutInitWindowPosition(70, 40);
-    glutSetOption(GLUT_ACTION_ON_WINDOW_CLOSE, GLUT_ACTION_GLUTMAINLOOP_RETURNS);
-    const int window = glutCreateWindow("2026GSE01 - Ashes and Embers");
-    glewExperimental = GL_TRUE;
-    if (glewInit() != GLEW_OK || !GLEW_VERSION_3_3)
+
+    glfwSetErrorCallback(
+        [](int code, const char* description)
+        {
+            std::cerr << "GLFW error " << code << " " << description << '\n';
+        });
+    if (!glfwInit())
+        return 1;
+
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+    glfwWindowHint(GLFW_DEPTH_BITS, 24);
+    glfwWindowHint(GLFW_POSITION_X, 70);
+    glfwWindowHint(GLFW_POSITION_Y, 40);
+    GLFWwindow* window = glfwCreateWindow(
+        InitialWidth, InitialHeight, "2026GSE01 - Ashes and Embers", nullptr, nullptr);
+    if (!window)
     {
-        fprintf(stderr, "OpenGL 3.3 initialization failed. Check your graphics driver.\n");
-        glutDestroyWindow(window);
+        glfwTerminate();
         return 1;
     }
-    while (glGetError() != GL_NO_ERROR)
-    {
-    }
-    Application instance;
-    FrameProfiler::Get().InitializeLogging();
-    PerformanceLog::Get().Event("compiled=" __DATE__ " " __TIME__);
-    const auto gpu = glGetString(GL_RENDERER);
-    const auto vendor = glGetString(GL_VENDOR);
-    const auto version = glGetString(GL_VERSION);
-    PerformanceLog::Get().Event(
-        std::string("gpu=") + (gpu ? reinterpret_cast<const char*>(gpu) : "unknown") +
-        " vendor=" + (vendor ? reinterpret_cast<const char*>(vendor) : "unknown") +
-        " opengl=" + (version ? reinterpret_cast<const char*>(version) : "unknown"));
-#ifdef _DEBUG
-    PerformanceLog::Get().Event("build=Debug timer_ms=16 internal_resolution=1280x800");
-#else
-    PerformanceLog::Get().Event("build=Release timer_ms=16 internal_resolution=1280x800");
-#endif
-    app = &instance;
-    {
-        std::string error;
-        if (!app->art.Open(ArtLibrary::FindRoot(), error))
-        {
-            app->artPreview = false;
-            PerformanceLog::Get().Event("art_optional_unavailable reason=" + error);
-        }
-    }
-    if (!app->canvas.Initialize())
-    {
-        PerformanceLog::Get().Event("startup_failed canvas_initialization");
-        PerformanceLog::Get().Shutdown();
-        app->canvas.Shutdown();
-        app = nullptr;
-        glutDestroyWindow(window);
-        return 1;
-    }
-    app->canvas.Resize(1280, 800);
-    app->canvas.Begin();
-    app->canvas.Text(0, 0, L"한글 출력 확인", 16, Ink(255, 255, 255));
-    if (app->canvas.TextFailed())
-    {
-        PerformanceLog::Get().Event("startup_failed korean_text");
-        PerformanceLog::Get().Shutdown();
-        MessageBoxW(nullptr,
-                    L"한국어 글꼴 텍스처를 만들 수 없습니다. Windows 글꼴 환경을 확인하세요.",
-                    L"2026GSE01",
-                    MB_OK | MB_ICONERROR);
-        app->canvas.Shutdown();
-        app = nullptr;
-        glutDestroyWindow(window);
-        return 2;
-    }
-    app->canvas.Flush();
-    app->post.Initialize(); // Failure falls back to the original path, shown in the HUD.
-    if (!app->models.Initialize())
-    {
-        app->artPreview = false;
-        PerformanceLog::Get().Event("gpu_skinning_unavailable using_procedural_fallback");
-        std::cerr << "GPU skinning initialization failed; using procedural graphics.\n";
-    }
-    app->world.InitializeStorage();
-    app->world.Load();
-    PerformanceLog::Get().Event("world_seed=" + std::to_string(app->world.combat.seed));
-    app->world.Stream();
-    if (!app->world.CanOccupy(app->world.Player().WorldPosition()))
-    {
-        app->world.Player().SetWorldPosition(Position{});
-        app->world.Stream();
-        app->world.notice = L"저장 위치가 장애물과 겹쳐 시작 모닥불로 이동했습니다.";
-    }
-    app->lastTick = static_cast<unsigned>(glutGet(GLUT_ELAPSED_TIME));
-    if (app->monitor.Start())
-        app->monitor.Update(app->world);
-    glutIgnoreKeyRepeat(1);
-    glutDisplayFunc(
-        []
-        {
-            if (app && app->running)
-                app->Display();
-        });
-    glutReshapeFunc(
-        [](int w, int h)
-        {
-            if (app)
-                app->canvas.Resize(w, h);
-        });
-    glutKeyboardFunc(
-        [](unsigned char k, int, int)
-        {
-            if (app)
-                app->Key(k, true);
-        });
-    glutKeyboardUpFunc(
-        [](unsigned char k, int, int)
-        {
-            if (app)
-                app->Key(k, false);
-        });
-    glutSpecialFunc(
-        [](int k, int, int)
-        {
-            if (app)
-                app->Special(k);
-        });
-    glutVisibilityFunc(
-        [](int state)
-        {
-            if (app)
-            {
-                app->visible = state == GLUT_VISIBLE;
-                FrameProfiler::Get().Reset();
-                app->keys.fill(false);
-            }
-        });
-    glutCloseFunc(
-        []
-        {
-            if (app)
-                app->Close();
-        });
-    glutTimerFunc(16, Timer, 0);
-    glutMainLoop();
-    // freeglut invokes Close while the context still exists, including Escape exit.
-    app = nullptr;
-    return 0;
+
+    const int result = RunWindow(window);
+    glfwDestroyWindow(window);
+    glfwTerminate();
+    return result;
 }
