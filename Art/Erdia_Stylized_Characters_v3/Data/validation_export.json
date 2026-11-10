@@ -1,0 +1,512 @@
+{
+  "parts": [
+    {
+      "mesh": "SM_ER_NPC_Head_Male_01",
+      "vertices": 7054,
+      "triangles": 14056,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Head_Female_01",
+      "vertices": 7054,
+      "triangles": 14056,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Hair_Short_01",
+      "vertices": 1626,
+      "triangles": 3236,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Hair_Long_01",
+      "vertices": 3698,
+      "triangles": 7352,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Hair_Tied_01",
+      "vertices": 1626,
+      "triangles": 3232,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Hair_Cropped_01",
+      "vertices": 816,
+      "triangles": 1628,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Tunic_M_01",
+      "vertices": 2372,
+      "triangles": 4672,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Tunic_F_01",
+      "vertices": 2372,
+      "triangles": 4672,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Padded_M_01",
+      "vertices": 3548,
+      "triangles": 7000,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Padded_F_01",
+      "vertices": 3548,
+      "triangles": 7000,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Plate_M_01",
+      "vertices": 3590,
+      "triangles": 7080,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Plate_F_01",
+      "vertices": 3590,
+      "triangles": 7080,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Archer_M_01",
+      "vertices": 3500,
+      "triangles": 6904,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Archer_F_01",
+      "vertices": 3500,
+      "triangles": 6904,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Scholar_M_01",
+      "vertices": 2128,
+      "triangles": 4188,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Scholar_F_01",
+      "vertices": 2128,
+      "triangles": 4188,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Priest_M_01",
+      "vertices": 2128,
+      "triangles": 4188,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Priest_F_01",
+      "vertices": 2128,
+      "triangles": 4188,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Lower_Trousers_01",
+      "vertices": 1356,
+      "triangles": 2672,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Lower_Armored_01",
+      "vertices": 2176,
+      "triangles": 4296,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Lower_Robe_01",
+      "vertices": 2244,
+      "triangles": 4456,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Cloak_Short_01",
+      "vertices": 924,
+      "triangles": 1824,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Cloak_Long_01",
+      "vertices": 924,
+      "triangles": 1824,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Headwear_OpenHood_01",
+      "vertices": 824,
+      "triangles": 1644,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Headwear_LedgerHelm_01",
+      "vertices": 1036,
+      "triangles": 2048,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Beard_Short_01",
+      "vertices": 144,
+      "triangles": 284,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Beard_Long_01",
+      "vertices": 144,
+      "triangles": 284,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Face_Scar_01",
+      "vertices": 32,
+      "triangles": 60,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Face_Eyepatch_01",
+      "vertices": 176,
+      "triangles": 344,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Back_TravelPack_01",
+      "vertices": 80,
+      "triangles": 144,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Back_Quiver_01",
+      "vertices": 64,
+      "triangles": 100,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Waist_Pouch_01",
+      "vertices": 40,
+      "triangles": 72,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Waist_Book_01",
+      "vertices": 48,
+      "triangles": 84,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_Waist_Scrolls_01",
+      "vertices": 40,
+      "triangles": 68,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Sword_01",
+      "vertices": 552,
+      "triangles": 1088,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Bow_01",
+      "vertices": 718,
+      "triangles": 1416,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Staff_01",
+      "vertices": 1304,
+      "triangles": 2568,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Lantern_01",
+      "vertices": 152,
+      "triangles": 272,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Axe_01",
+      "vertices": 24,
+      "triangles": 40,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Pick_01",
+      "vertices": 26,
+      "triangles": 44,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_HandL_Shield_01",
+      "vertices": 628,
+      "triangles": 1232,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "mesh": "SM_ER_NPC_HandL_Torch_01",
+      "vertices": 40,
+      "triangles": 68,
+      "weight_errors": 0,
+      "degenerate_triangles": 0,
+      "nonmanifold_edges": 0
+    }
+  ],
+  "presets": [
+    {
+      "file": "Exports/NPC_Presets/SK_ER_npc_rau.glb",
+      "animations": [
+        "AN_ER_NPC_Common_01_Idle",
+        "AN_ER_NPC_Common_01_Walk",
+        "AN_ER_NPC_Common_01_Run",
+        "AN_ER_NPC_Common_01_Jump",
+        "AN_ER_NPC_Common_01_TurnL45",
+        "AN_ER_NPC_Common_01_TurnR45",
+        "AN_ER_NPC_Common_01_TurnL90",
+        "AN_ER_NPC_Common_01_TurnR90",
+        "AN_ER_NPC_Common_01_WalkTurnL",
+        "AN_ER_NPC_Common_01_WalkTurnR",
+        "AN_ER_NPC_Common_01_RunTurnL",
+        "AN_ER_NPC_Common_01_RunTurnR",
+        "AN_ER_NPC_Common_01_HitReact",
+        "AN_ER_NPC_Common_01_DodgeBack"
+      ],
+      "bowstring_morph_in_release": false,
+      "joints": 33
+    },
+    {
+      "file": "Exports/NPC_Presets/SK_ER_npc_vir.glb",
+      "animations": [
+        "AN_ER_NPC_Common_01_Idle",
+        "AN_ER_NPC_Common_01_Walk",
+        "AN_ER_NPC_Common_01_Run",
+        "AN_ER_NPC_Common_01_Jump",
+        "AN_ER_NPC_Common_01_TurnL45",
+        "AN_ER_NPC_Common_01_TurnR45",
+        "AN_ER_NPC_Common_01_TurnL90",
+        "AN_ER_NPC_Common_01_TurnR90",
+        "AN_ER_NPC_Common_01_WalkTurnL",
+        "AN_ER_NPC_Common_01_WalkTurnR",
+        "AN_ER_NPC_Common_01_RunTurnL",
+        "AN_ER_NPC_Common_01_RunTurnR",
+        "AN_ER_NPC_Common_01_HitReact",
+        "AN_ER_NPC_Common_01_DodgeBack"
+      ],
+      "bowstring_morph_in_release": false,
+      "joints": 33
+    },
+    {
+      "file": "Exports/NPC_Presets/SK_ER_npc_sera.glb",
+      "animations": [
+        "AN_ER_NPC_Common_01_Idle",
+        "AN_ER_NPC_Common_01_Walk",
+        "AN_ER_NPC_Common_01_Run",
+        "AN_ER_NPC_Common_01_Jump",
+        "AN_ER_NPC_Common_01_TurnL45",
+        "AN_ER_NPC_Common_01_TurnR45",
+        "AN_ER_NPC_Common_01_TurnL90",
+        "AN_ER_NPC_Common_01_TurnR90",
+        "AN_ER_NPC_Common_01_WalkTurnL",
+        "AN_ER_NPC_Common_01_WalkTurnR",
+        "AN_ER_NPC_Common_01_RunTurnL",
+        "AN_ER_NPC_Common_01_RunTurnR",
+        "AN_ER_NPC_Common_01_CombatReady_Bow",
+        "AN_ER_NPC_Common_01_HitReact",
+        "AN_ER_NPC_Common_01_DodgeBack",
+        "AN_ER_NPC_Common_01_BowDrawRelease"
+      ],
+      "bowstring_morph_in_release": true,
+      "joints": 33
+    },
+    {
+      "file": "Exports/NPC_Presets/SK_ER_npc_maren.glb",
+      "animations": [
+        "AN_ER_NPC_Common_01_Idle",
+        "AN_ER_NPC_Common_01_Walk",
+        "AN_ER_NPC_Common_01_Run",
+        "AN_ER_NPC_Common_01_Jump",
+        "AN_ER_NPC_Common_01_TurnL45",
+        "AN_ER_NPC_Common_01_TurnR45",
+        "AN_ER_NPC_Common_01_TurnL90",
+        "AN_ER_NPC_Common_01_TurnR90",
+        "AN_ER_NPC_Common_01_WalkTurnL",
+        "AN_ER_NPC_Common_01_WalkTurnR",
+        "AN_ER_NPC_Common_01_RunTurnL",
+        "AN_ER_NPC_Common_01_RunTurnR",
+        "AN_ER_NPC_Common_01_CombatReady_Staff",
+        "AN_ER_NPC_Common_01_HitReact",
+        "AN_ER_NPC_Common_01_DodgeBack",
+        "AN_ER_NPC_Common_01_StaffCast"
+      ],
+      "bowstring_morph_in_release": false,
+      "joints": 33
+    },
+    {
+      "file": "Exports/NPC_Presets/SK_ER_npc_elad.glb",
+      "animations": [
+        "AN_ER_NPC_Common_01_Idle",
+        "AN_ER_NPC_Common_01_Walk",
+        "AN_ER_NPC_Common_01_Run",
+        "AN_ER_NPC_Common_01_Jump",
+        "AN_ER_NPC_Common_01_TurnL45",
+        "AN_ER_NPC_Common_01_TurnR45",
+        "AN_ER_NPC_Common_01_TurnL90",
+        "AN_ER_NPC_Common_01_TurnR90",
+        "AN_ER_NPC_Common_01_WalkTurnL",
+        "AN_ER_NPC_Common_01_WalkTurnR",
+        "AN_ER_NPC_Common_01_RunTurnL",
+        "AN_ER_NPC_Common_01_RunTurnR",
+        "AN_ER_NPC_Common_01_CombatReady_Staff",
+        "AN_ER_NPC_Common_01_HitReact",
+        "AN_ER_NPC_Common_01_DodgeBack",
+        "AN_ER_NPC_Common_01_StaffCast"
+      ],
+      "bowstring_morph_in_release": false,
+      "joints": 33
+    },
+    {
+      "file": "Exports/NPC_Presets/SK_ER_npc_varkan.glb",
+      "animations": [
+        "AN_ER_NPC_Common_01_Idle",
+        "AN_ER_NPC_Common_01_Walk",
+        "AN_ER_NPC_Common_01_Run",
+        "AN_ER_NPC_Common_01_Jump",
+        "AN_ER_NPC_Common_01_TurnL45",
+        "AN_ER_NPC_Common_01_TurnR45",
+        "AN_ER_NPC_Common_01_TurnL90",
+        "AN_ER_NPC_Common_01_TurnR90",
+        "AN_ER_NPC_Common_01_WalkTurnL",
+        "AN_ER_NPC_Common_01_WalkTurnR",
+        "AN_ER_NPC_Common_01_RunTurnL",
+        "AN_ER_NPC_Common_01_RunTurnR",
+        "AN_ER_NPC_Common_01_CombatReady_Sword",
+        "AN_ER_NPC_Common_01_SwordSlash",
+        "AN_ER_NPC_Common_01_SwordFollowUp",
+        "AN_ER_NPC_Common_01_ShieldGuard",
+        "AN_ER_NPC_Common_01_HitReact",
+        "AN_ER_NPC_Common_01_DodgeBack"
+      ],
+      "bowstring_morph_in_release": false,
+      "joints": 33
+    }
+  ],
+  "errors": [],
+  "scope": "Source topology/weights and exported GLB skins, tracks, durations and bowstring channel",
+  "blender_reimport": [
+    {
+      "file": "SK_ER_npc_sera.glb",
+      "clip": "BowDrawRelease",
+      "frames": [
+        1,
+        43
+      ],
+      "hand_movement_m": 0.15238078214416828,
+      "bow_max_draw": 1.0
+    },
+    {
+      "file": "SK_ER_npc_varkan.glb",
+      "clip": "SwordSlash",
+      "frames": [
+        1,
+        29
+      ],
+      "hand_movement_m": 0.3566238766024773,
+      "bow_max_draw": 0
+    },
+    {
+      "file": "SK_ER_npc_elad.glb",
+      "clip": "StaffCast",
+      "frames": [
+        1,
+        39
+      ],
+      "hand_movement_m": 0.23745943153538862,
+      "bow_max_draw": 0
+    }
+  ]
+}

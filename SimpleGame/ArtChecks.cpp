@@ -142,6 +142,8 @@ int RunArtChecks()
             check(false, error);
             return 1;
         }
+        const bool stylized = std::filesystem::is_regular_file(
+            library.Root() / "Erdia_Stylized_Characters_v3/Data/npc_part_catalog.json");
         std::size_t files = 0, actualSkins = 0, actualClips = 0;
         for (const auto& entry : std::filesystem::recursive_directory_iterator(library.Root()))
             if (entry.path().extension() == ".glb" || entry.path().extension() == ".gltf")
@@ -167,12 +169,27 @@ int RunArtChecks()
                 check(geometry.driver && FindModelClip(*geometry.driver, "Idle") >= 0 &&
                           FindModelClip(*geometry.driver, "Walk") >= 0 &&
                           FindModelClip(*geometry.driver, "Run") >= 0,
-                      "v2 character uses one animated common rig");
+                      "character uses one animated rig for idle, walk and run");
+                if (stylized)
+                {
+                    check(geometry.baseColorImage && !geometry.baseColorImage->rgba.empty(),
+                          "v3 appearance carries its embedded eye texture");
+                }
             }
         }
         check(library.Resident(42) == library.Resident(0) &&
                   library.Resident(-1, 42) == library.Resident(0),
               "expanded residents and successors share the fixed source appearance cache");
+        if (stylized)
+        {
+            const auto rau = library.Resident(0);
+            const auto maren = library.Resident(5);
+            check(rau && rau->parts.size() == 1 &&
+                      rau->parts[0].model == library.Mesh("__NPC_Preset_npc_rau") && maren &&
+                      maren->parts.size() == 1 &&
+                      maren->parts[0].model == library.Mesh("__NPC_Preset_npc_maren"),
+                  "v3 story GLBs are selected for their linked roster identities");
+        }
         for (int species = 0; species < 7; ++species)
         {
             const auto creature = library.Creature(species);

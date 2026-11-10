@@ -1,0 +1,162 @@
+{
+  "samples": 1518,
+  "clips": [
+    {
+      "clip": "Idle",
+      "robe_shoe_intersection_frames": [],
+      "loop_seam_max": 4.898587368981641e-19,
+      "foot_displacement_m": 1.2297706461896056e-07,
+      "draw_grip_max_error_m": 0
+    },
+    {
+      "clip": "Walk",
+      "robe_shoe_intersection_frames": [],
+      "loop_seam_max": 4.408728321890747e-18,
+      "foot_displacement_m": 0.2743595920587955,
+      "draw_grip_max_error_m": 0
+    },
+    {
+      "clip": "Run",
+      "robe_shoe_intersection_frames": [],
+      "loop_seam_max": 4.408728735481053e-18,
+      "foot_displacement_m": 0.425222810828344,
+      "draw_grip_max_error_m": 0
+    },
+    {
+      "clip": "Jump",
+      "robe_shoe_intersection_frames": [],
+      "loop_seam_max": 0,
+      "foot_displacement_m": 0.6029927610604641,
+      "draw_grip_max_error_m": 0
+    },
+    {
+      "clip": "TurnL45",
+      "robe_shoe_intersection_frames": [],
+      "loop_seam_max": 0,
+      "foot_displacement_m": 0.09930023453317813,
+      "draw_grip_max_error_m": 0
+    },
+    {
+      "clip": "TurnR45",
+      "robe_shoe_intersection_frames": [],
+      "loop_seam_max": 0,
+      "foot_displacement_m": 0.09930035389370014,
+      "draw_grip_max_error_m": 0
+    },
+    {
+      "clip": "TurnL90",
+      "robe_shoe_intersection_frames": [],
+      "loop_seam_max": 0,
+      "foot_displacement_m": 0.17253425268442515,
+      "draw_grip_max_error_m": 0
+    },
+    {
+      "clip": "TurnR90",
+      "robe_shoe_intersection_frames": [],
+      "loop_seam_max": 0,
+      "foot_displacement_m": 0.17253439842786467,
+      "draw_grip_max_error_m": 0
+    },
+    {
+      "clip": "WalkTurnL",
+      "robe_shoe_intersection_frames": [],
+      "loop_seam_max": 0.0,
+      "foot_displacement_m": 0.27435964637130983,
+      "draw_grip_max_error_m": 0
+    },
+    {
+      "clip": "WalkTurnR",
+      "robe_shoe_intersection_frames": [],
+      "loop_seam_max": 0.0,
+      "foot_displacement_m": 0.27435953571750354,
+      "draw_grip_max_error_m": 0
+    },
+    {
+      "clip": "RunTurnL",
+      "robe_shoe_intersection_frames": [],
+      "loop_seam_max": 0.0,
+      "foot_displacement_m": 0.42522282369576136,
+      "draw_grip_max_error_m": 0
+    },
+    {
+      "clip": "RunTurnR",
+      "robe_shoe_intersection_frames": [],
+      "loop_seam_max": 0.0,
+      "foot_displacement_m": 0.425222731570509,
+      "draw_grip_max_error_m": 0
+    },
+    {
+      "clip": "CombatReady_Sword",
+      "robe_shoe_intersection_frames": [],
+      "loop_seam_max": 0.0,
+      "foot_displacement_m": 3.861104801195875e-06,
+      "draw_grip_max_error_m": 0
+    },
+    {
+      "clip": "CombatReady_Bow",
+      "robe_shoe_intersection_frames": [],
+      "loop_seam_max": 0.0,
+      "foot_displacement_m": 2.4783009939939277e-06,
+      "draw_grip_max_error_m": 0
+    },
+    {
+      "clip": "CombatReady_Staff",
+      "robe_shoe_intersection_frames": [],
+      "loop_seam_max": 0.0,
+      "foot_displacement_m": 1.3478757203453909e-06,
+      "draw_grip_max_error_m": 0
+    },
+    {
+      "clip": "SwordSlash",
+      "robe_shoe_intersection_frames": [],
+      "loop_seam_max": 0,
+      "foot_displacement_m": 0.0017958927542213498,
+      "draw_grip_max_error_m": 0
+    },
+    {
+      "clip": "SwordFollowUp",
+      "robe_shoe_intersection_frames": [],
+      "loop_seam_max": 0,
+      "foot_displacement_m": 0.0012355316184330181,
+      "draw_grip_max_error_m": 0
+    },
+    {
+      "clip": "ShieldGuard",
+      "robe_shoe_intersection_frames": [],
+      "loop_seam_max": 0,
+      "foot_displacement_m": 0.00016817787730395305,
+      "draw_grip_max_error_m": 0
+    },
+    {
+      "clip": "HitReact",
+      "robe_shoe_intersection_frames": [],
+      "loop_seam_max": 0,
+      "foot_displacement_m": 0.0008609415418252768,
+      "draw_grip_max_error_m": 0
+    },
+    {
+      "clip": "DodgeBack",
+      "robe_shoe_intersection_frames": [],
+      "loop_seam_max": 0,
+      "foot_displacement_m": 0.148317203589612,
+      "draw_grip_max_error_m": 0
+    },
+    {
+      "clip": "BowDrawRelease",
+      "robe_shoe_intersection_frames": [],
+      "loop_seam_max": 0,
+      "foot_displacement_m": 9.367685976015818e-05,
+      "draw_grip_max_error_m": 0.0029617849477222642
+    },
+    {
+      "clip": "StaffCast",
+      "robe_shoe_intersection_frames": [],
+      "loop_seam_max": 0,
+      "foot_displacement_m": 0.00045334655407948014,
+      "draw_grip_max_error_m": 0
+    }
+  ],
+  "max_bow_draw": 1.0,
+  "errors": [],
+  "scope": "Evaluated Blender poses at integer and half-frames; robe versus footwear triangle intersections, anchored combat feet, loop seams, bow grip alignment"
+}

@@ -2,12 +2,20 @@
 #include "ModelAsset.h"
 #define CGLTF_IMPLEMENTATION
 #include "ThirdParty/cgltf/cgltf.h"
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <Windows.h>
+#include <wincodec.h>
+#include <wrl/client.h>
 #include <algorithm>
 #include <cmath>
 #include <cstring>
 #include <fstream>
 #include <functional>
+#include <map>
 #include <stdexcept>
+
+#pragma comment(lib, "windowscodecs.lib")
 
 namespace prototype
 {
@@ -15,6 +23,67 @@ namespace prototype
     {
         constexpr std::size_t MaxFile = 64 * 1024 * 1024;
         constexpr std::size_t MaxVertices = 2000000;
+
+        std::shared_ptr<const ModelImage> DecodeBaseColor(const cgltf_image& image)
+        {
+            const auto* view = image.buffer_view;
+            if (!view || image.uri || !image.mime_type ||
+                std::strcmp(image.mime_type, "image/png") || view->size == 0 ||
+                view->size > 4 * 1024 * 1024)
+                throw std::runtime_error("base_color_requires_embedded_png");
+            const auto* bytes = cgltf_buffer_view_data(view);
+            if (!bytes)
+                throw std::runtime_error("missing_image_buffer");
+
+            struct Apartment
+            {
+                HRESULT result = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+
+                ~Apartment()
+                {
+                    if (SUCCEEDED(result))
+                        CoUninitialize();
+                }
+            } apartment;
+
+            if (FAILED(apartment.result) && apartment.result != RPC_E_CHANGED_MODE)
+                throw std::runtime_error("image_decoder_initialization_failed");
+
+            using Microsoft::WRL::ComPtr;
+            ComPtr<IWICImagingFactory> factory;
+            ComPtr<IWICStream> stream;
+            ComPtr<IWICBitmapDecoder> decoder;
+            ComPtr<IWICBitmapFrameDecode> frame;
+            ComPtr<IWICFormatConverter> converter;
+            auto result = std::make_shared<ModelImage>();
+            if (FAILED(CoCreateInstance(CLSID_WICImagingFactory,
+                                        nullptr,
+                                        CLSCTX_INPROC_SERVER,
+                                        IID_PPV_ARGS(factory.GetAddressOf()))) ||
+                FAILED(factory->CreateStream(stream.GetAddressOf())) ||
+                FAILED(stream->InitializeFromMemory(const_cast<BYTE*>(bytes), DWORD(view->size))) ||
+                FAILED(factory->CreateDecoderFromStream(stream.Get(),
+                                                        nullptr,
+                                                        WICDecodeMetadataCacheOnDemand,
+                                                        decoder.GetAddressOf())) ||
+                FAILED(decoder->GetFrame(0, frame.GetAddressOf())) ||
+                FAILED(frame->GetSize(&result->width, &result->height)) || result->width == 0 ||
+                result->height == 0 || result->width > 2048 || result->height > 2048 ||
+                FAILED(factory->CreateFormatConverter(converter.GetAddressOf())) ||
+                FAILED(converter->Initialize(frame.Get(),
+                                             GUID_WICPixelFormat32bppRGBA,
+                                             WICBitmapDitherTypeNone,
+                                             nullptr,
+                                             0,
+                                             WICBitmapPaletteTypeCustom)))
+                throw std::runtime_error("embedded_base_color_decode_failed");
+            const unsigned stride = result->width * 4;
+            result->rgba.resize(stride * result->height);
+            if (FAILED(converter->CopyPixels(
+                    nullptr, stride, UINT(result->rgba.size()), result->rgba.data())))
+                throw std::runtime_error("embedded_base_color_pixels_failed");
+            return result;
+        }
 
         bool Inside(const std::filesystem::path& root, const std::filesystem::path& file)
         {
@@ -238,20 +307,31 @@ namespace prototype
             }
             if (cgltf_validate(&data) != cgltf_result_success)
                 throw std::runtime_error("gltf_validation_failed");
-            if (data.textures_count)
-                throw std::runtime_error("textured_material_not_supported_yet");
+            std::map<const cgltf_image*, std::shared_ptr<const ModelImage>> images;
             for (std::size_t i = 0; i < data.materials_count; ++i)
             {
                 const auto& material = data.materials[i];
                 if (material.normal_texture.texture || material.emissive_texture.texture ||
-                    material.pbr_metallic_roughness.base_color_texture.texture)
-                    throw std::runtime_error("textured_material_not_supported_yet");
+                    material.occlusion_texture.texture ||
+                    material.pbr_metallic_roughness.metallic_roughness_texture.texture)
+                    throw std::runtime_error("only_base_color_texture_supported");
                 ModelMaterial m;
                 if (material.name)
                     m.name = material.name;
                 if (material.has_pbr_metallic_roughness)
                     std::copy_n(
                         material.pbr_metallic_roughness.base_color_factor, 4, m.base.begin());
+                const auto& color = material.pbr_metallic_roughness.base_color_texture;
+                if (color.texture)
+                {
+                    const auto* image = color.texture->image;
+                    if (!image || color.texcoord != 0 || color.has_transform)
+                        throw std::runtime_error("unsupported_base_color_binding");
+                    auto& decoded = images[image];
+                    if (!decoded)
+                        decoded = DecodeBaseColor(*image);
+                    m.baseColorImage = decoded;
+                }
                 const float strength = material.has_emissive_strength
                                            ? material.emissive_strength.emissive_strength
                                            : 1;
@@ -262,14 +342,25 @@ namespace prototype
             }
             std::vector<std::vector<int>> meshes(data.meshes_count);
             std::size_t vertexTotal = 0, indexTotal = 0;
+            // Appearance rendering uses neutral geometry for optional morph channels (bowstring).
+            for (std::size_t i = 0; i < data.nodes_count; ++i)
+                for (std::size_t w = 0; w < data.nodes[i].weights_count; ++w)
+                    if (data.nodes[i].weights[w] != 0)
+                        throw std::runtime_error("non_neutral_morph_default");
             for (std::size_t i = 0; i < data.meshes_count; ++i)
+            {
+                for (std::size_t w = 0; w < data.meshes[i].weights_count; ++w)
+                    if (data.meshes[i].weights[w] != 0)
+                        throw std::runtime_error("non_neutral_morph_default");
                 for (std::size_t j = 0; j < data.meshes[i].primitives_count; ++j)
                 {
                     const auto& p = data.meshes[i].primitives[j];
-                    if (p.type != cgltf_primitive_type_triangles || p.targets_count ||
-                        p.has_draco_mesh_compression)
-                        throw std::runtime_error(
-                            "only_uncompressed_triangles_without_morphs_supported");
+                    if (p.type != cgltf_primitive_type_triangles || p.has_draco_mesh_compression)
+                        throw std::runtime_error("only_uncompressed_triangles_supported");
+                    if (p.material &&
+                        asset->materials.at(p.material - data.materials).baseColorImage &&
+                        !Attribute(p, cgltf_attribute_type_texcoord))
+                        throw std::runtime_error("base_color_requires_texcoord_0");
                     const auto positions = Floats(Attribute(p, cgltf_attribute_type_position), 3);
                     const auto count = positions.size() / 3;
                     vertexTotal += count;
@@ -361,6 +452,7 @@ namespace prototype
                     meshes[i].push_back(int(asset->primitives.size()));
                     asset->primitives.push_back(std::move(result));
                 }
+            }
             std::vector<bool> active(data.nodes_count, false);
             std::function<void(cgltf_node*)> visit = [&](cgltf_node* node)
             {
@@ -439,6 +531,8 @@ namespace prototype
                 for (std::size_t j = 0; j < animation.channels_count; ++j)
                 {
                     const auto& channel = animation.channels[j];
+                    if (channel.target_path == cgltf_animation_path_type_weights)
+                        continue; // Morph animation does not affect the neutral runtime appearance.
                     if (!channel.target_node || !channel.sampler || !channel.sampler->input ||
                         !channel.sampler->output || channel.target_node->has_matrix ||
                         (channel.target_path != cgltf_animation_path_type_translation &&
@@ -500,6 +594,8 @@ namespace prototype
             for (std::size_t i = 0; i < animation.channels_count; ++i)
             {
                 const auto& channel = animation.channels[i];
+                if (channel.target_path == cgltf_animation_path_type_weights)
+                    continue;
                 auto& node = nodes[channel.target_node - data.nodes];
                 const auto value = SampleChannel(channel, time);
                 if (channel.target_path == cgltf_animation_path_type_translation)

@@ -1,0 +1,394 @@
+{
+  "fps": 24,
+  "clips": [
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_Idle",
+      "clip": "Idle",
+      "fps": 24,
+      "frames": [
+        1,
+        49
+      ],
+      "seconds": 2.0,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_Walk",
+      "clip": "Walk",
+      "fps": 24,
+      "frames": [
+        1,
+        33
+      ],
+      "seconds": 1.3333333333333333,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0.31641
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_Run",
+      "clip": "Run",
+      "fps": 24,
+      "frames": [
+        1,
+        19
+      ],
+      "seconds": 0.75,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 1.29825
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_Jump",
+      "clip": "Jump",
+      "fps": 24,
+      "frames": [
+        1,
+        41
+      ],
+      "seconds": 1.6666666666666667,
+      "loop": false,
+      "root_motion": "vertical_jump_arc",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_TurnL45",
+      "clip": "TurnL45",
+      "fps": 24,
+      "frames": [
+        1,
+        33
+      ],
+      "seconds": 1.3333333333333333,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_TurnR45",
+      "clip": "TurnR45",
+      "fps": 24,
+      "frames": [
+        1,
+        33
+      ],
+      "seconds": 1.3333333333333333,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_TurnL90",
+      "clip": "TurnL90",
+      "fps": 24,
+      "frames": [
+        1,
+        41
+      ],
+      "seconds": 1.6666666666666667,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_TurnR90",
+      "clip": "TurnR90",
+      "fps": 24,
+      "frames": [
+        1,
+        41
+      ],
+      "seconds": 1.6666666666666667,
+      "loop": false,
+      "root_motion": "yaw",
+      "steering_degrees": 0,
+      "nominal_forward_speed_mps": 0
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_WalkTurnL",
+      "clip": "WalkTurnL",
+      "fps": 24,
+      "frames": [
+        1,
+        33
+      ],
+      "seconds": 1.3333333333333333,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": -45,
+      "nominal_forward_speed_mps": 0.31641
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_WalkTurnR",
+      "clip": "WalkTurnR",
+      "fps": 24,
+      "frames": [
+        1,
+        33
+      ],
+      "seconds": 1.3333333333333333,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 45,
+      "nominal_forward_speed_mps": 0.31641
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_RunTurnL",
+      "clip": "RunTurnL",
+      "fps": 24,
+      "frames": [
+        1,
+        19
+      ],
+      "seconds": 0.75,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": -45,
+      "nominal_forward_speed_mps": 1.29825
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_RunTurnR",
+      "clip": "RunTurnR",
+      "fps": 24,
+      "frames": [
+        1,
+        19
+      ],
+      "seconds": 0.75,
+      "loop": true,
+      "root_motion": "in_place",
+      "steering_degrees": 45,
+      "nominal_forward_speed_mps": 1.29825
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_CombatReady_Sword",
+      "clip": "CombatReady_Sword",
+      "fps": 24,
+      "frames": [
+        1,
+        49
+      ],
+      "seconds": 2.0,
+      "loop": true,
+      "root_motion": "in_place",
+      "category": "combat",
+      "weapon_family": "sword",
+      "markers_frames": {}
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_CombatReady_Bow",
+      "clip": "CombatReady_Bow",
+      "fps": 24,
+      "frames": [
+        1,
+        49
+      ],
+      "seconds": 2.0,
+      "loop": true,
+      "root_motion": "in_place",
+      "category": "combat",
+      "weapon_family": "bow",
+      "markers_frames": {}
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_CombatReady_Staff",
+      "clip": "CombatReady_Staff",
+      "fps": 24,
+      "frames": [
+        1,
+        49
+      ],
+      "seconds": 2.0,
+      "loop": true,
+      "root_motion": "in_place",
+      "category": "combat",
+      "weapon_family": "staff",
+      "markers_frames": {}
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_SwordSlash",
+      "clip": "SwordSlash",
+      "fps": 24,
+      "frames": [
+        1,
+        29
+      ],
+      "seconds": 1.1666666666666667,
+      "loop": false,
+      "root_motion": "in_place",
+      "category": "combat",
+      "weapon_family": "sword",
+      "markers_frames": {
+        "windup": [
+          1,
+          10
+        ],
+        "active": [
+          11,
+          15
+        ],
+        "recovery": [
+          16,
+          29
+        ]
+      }
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_SwordFollowUp",
+      "clip": "SwordFollowUp",
+      "fps": 24,
+      "frames": [
+        1,
+        31
+      ],
+      "seconds": 1.25,
+      "loop": false,
+      "root_motion": "in_place",
+      "category": "combat",
+      "weapon_family": "sword",
+      "markers_frames": {
+        "windup": [
+          1,
+          11
+        ],
+        "active": [
+          12,
+          16
+        ],
+        "recovery": [
+          17,
+          31
+        ]
+      }
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_ShieldGuard",
+      "clip": "ShieldGuard",
+      "fps": 24,
+      "frames": [
+        1,
+        33
+      ],
+      "seconds": 1.3333333333333333,
+      "loop": false,
+      "root_motion": "in_place",
+      "category": "combat",
+      "weapon_family": "sword",
+      "markers_frames": {
+        "guard": [
+          6,
+          19
+        ]
+      }
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_HitReact",
+      "clip": "HitReact",
+      "fps": 24,
+      "frames": [
+        1,
+        23
+      ],
+      "seconds": 0.9166666666666666,
+      "loop": false,
+      "root_motion": "in_place",
+      "category": "combat",
+      "weapon_family": "common",
+      "markers_frames": {
+        "recoil": 4
+      }
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_DodgeBack",
+      "clip": "DodgeBack",
+      "fps": 24,
+      "frames": [
+        1,
+        31
+      ],
+      "seconds": 1.25,
+      "loop": false,
+      "root_motion": "in_place",
+      "category": "combat",
+      "weapon_family": "common",
+      "markers_frames": {
+        "push_off": 9,
+        "landing": 18
+      }
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_BowDrawRelease",
+      "clip": "BowDrawRelease",
+      "fps": 24,
+      "frames": [
+        1,
+        43
+      ],
+      "seconds": 1.75,
+      "loop": false,
+      "root_motion": "in_place",
+      "category": "combat",
+      "weapon_family": "bow",
+      "markers_frames": {
+        "full_draw": [
+          23,
+          27
+        ],
+        "release": 28
+      }
+    },
+    {
+      "rig": "SK_ER_NPC_Common_01",
+      "action": "AN_ER_NPC_Common_01_StaffCast",
+      "clip": "StaffCast",
+      "fps": 24,
+      "frames": [
+        1,
+        39
+      ],
+      "seconds": 1.5833333333333333,
+      "loop": false,
+      "root_motion": "in_place",
+      "category": "combat",
+      "weapon_family": "staff",
+      "markers_frames": {
+        "charge": [
+          8,
+          18
+        ],
+        "cast": 22
+      }
+    }
+  ],
+  "timing_units": "Blender frames, start frame 1; game timing markers are informational"
+}

@@ -22,11 +22,18 @@ namespace prototype
         std::array<std::uint16_t, 4> joints{};
     };
 
+    struct ModelImage
+    {
+        unsigned width = 0, height = 0;
+        std::vector<std::uint8_t> rgba;
+    };
+
     struct ModelMaterial
     {
         std::string name;
         std::array<float, 4> base{{1, 1, 1, 1}};
         ModelPoint emission{};
+        std::shared_ptr<const ModelImage> baseColorImage;
         bool doubleSided = false;
     };
 

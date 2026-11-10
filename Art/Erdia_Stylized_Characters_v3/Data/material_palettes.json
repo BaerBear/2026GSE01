@@ -1,0 +1,1201 @@
+{
+  "npc_palettes": [
+    {
+      "index": 0,
+      "name": "Ember_WornSage",
+      "replacements": {
+        "Skin": "M_ER_SkinLight",
+        "Hair": "M_ER_HairAsh",
+        "Cloth": "M_ER_Cloth",
+        "Linen": "M_ER_Linen",
+        "ClothVeil": "M_ER_Cloth",
+        "ClothAsh": "M_ER_Cloth"
+      }
+    },
+    {
+      "index": 1,
+      "name": "Rust_Linen",
+      "replacements": {
+        "Skin": "M_ER_Skin",
+        "Hair": "M_ER_Hair",
+        "Cloth": "M_ER_ClothRust",
+        "Linen": "M_ER_LinenLight",
+        "ClothVeil": "M_ER_ClothRust",
+        "ClothAsh": "M_ER_ClothRust"
+      }
+    },
+    {
+      "index": 2,
+      "name": "Forest_Leather",
+      "replacements": {
+        "Skin": "M_ER_SkinLight",
+        "Hair": "M_ER_HairChestnut",
+        "Cloth": "M_ER_ClothDeep",
+        "Linen": "M_ER_ClothGold",
+        "ClothVeil": "M_ER_ClothDeep",
+        "ClothAsh": "M_ER_ClothDeep"
+      }
+    },
+    {
+      "index": 3,
+      "name": "Ash_Archive",
+      "replacements": {
+        "Skin": "M_ER_SkinDark",
+        "Hair": "M_ER_Hair",
+        "Cloth": "M_ER_ClothAsh",
+        "Linen": "M_ER_LinenLight",
+        "ClothVeil": "M_ER_ClothAsh",
+        "ClothAsh": "M_ER_ClothAsh"
+      }
+    },
+    {
+      "index": 4,
+      "name": "Straw_Worker",
+      "replacements": {
+        "Skin": "M_ER_Skin",
+        "Hair": "M_ER_HairAsh",
+        "Cloth": "M_ER_Linen",
+        "Linen": "M_ER_ClothRust",
+        "ClothVeil": "M_ER_Linen",
+        "ClothAsh": "M_ER_Linen"
+      }
+    },
+    {
+      "index": 5,
+      "name": "River_Teal",
+      "replacements": {
+        "Skin": "M_ER_SkinDark",
+        "Hair": "M_ER_HairChestnut",
+        "Cloth": "M_ER_ClothDeep",
+        "Linen": "M_ER_ClothAsh",
+        "ClothVeil": "M_ER_ClothDeep",
+        "ClothAsh": "M_ER_ClothDeep"
+      }
+    },
+    {
+      "index": 6,
+      "name": "Veil_Ivory",
+      "replacements": {
+        "Skin": "M_ER_SkinLight",
+        "Hair": "M_ER_Hair",
+        "Cloth": "M_ER_ClothVeil",
+        "Linen": "M_ER_ClothGold",
+        "ClothVeil": "M_ER_ClothVeil",
+        "ClothAsh": "M_ER_ClothVeil"
+      }
+    }
+  ],
+  "materials": {
+    "M_ER_ArcherLining": {
+      "base_color_linear": [
+        0.027000000700354576,
+        0.08399999886751175,
+        0.08699999749660492,
+        1.0
+      ],
+      "roughness": 0.75,
+      "metallic": 0.0
+    },
+    "M_ER_ArcherWoven": {
+      "base_color_linear": [
+        0.03799999877810478,
+        0.20600000023841858,
+        0.1720000058412552,
+        1.0
+      ],
+      "roughness": 0.7200000286102295,
+      "metallic": 0.0
+    },
+    "M_ER_ArmorLining": {
+      "base_color_linear": [
+        0.06800000369548798,
+        0.09399999678134918,
+        0.13300000131130219,
+        1.0
+      ],
+      "roughness": 0.6600000262260437,
+      "metallic": 0.0
+    },
+    "M_ER_AshEye": {
+      "base_color_linear": [
+        0.800000011920929,
+        0.23999999463558197,
+        0.02500000037252903,
+        1.0
+      ],
+      "roughness": 0.8799999952316284,
+      "metallic": 0.0
+    },
+    "M_ER_Blush": {
+      "base_color_linear": [
+        0.5799999833106995,
+        0.23499999940395355,
+        0.17000000178813934,
+        1.0
+      ],
+      "roughness": 0.6800000071525574,
+      "metallic": 0.0
+    },
+    "M_ER_Bone": {
+      "base_color_linear": [
+        0.6399999856948853,
+        0.5699999928474426,
+        0.4099999964237213,
+        1.0
+      ],
+      "roughness": 0.8799999952316284,
+      "metallic": 0.0
+    },
+    "M_ER_BootSole": {
+      "base_color_linear": [
+        0.050999999046325684,
+        0.0430000014603138,
+        0.03999999910593033,
+        1.0
+      ],
+      "roughness": 0.800000011920929,
+      "metallic": 0.0
+    },
+    "M_ER_Brass": {
+      "base_color_linear": [
+        0.4300000071525574,
+        0.28999999165534973,
+        0.10499999672174454,
+        1.0
+      ],
+      "roughness": 0.5799999833106995,
+      "metallic": 0.6499999761581421
+    },
+    "M_ER_Cloth": {
+      "base_color_linear": [
+        0.1599999964237213,
+        0.20499999821186066,
+        0.18000000715255737,
+        1.0
+      ],
+      "roughness": 0.8199999928474426,
+      "metallic": 0.0
+    },
+    "M_ER_ClothAsh": {
+      "base_color_linear": [
+        0.20499999821186066,
+        0.23000000417232513,
+        0.24500000476837158,
+        1.0
+      ],
+      "roughness": 0.8199999928474426,
+      "metallic": 0.0
+    },
+    "M_ER_ClothDeep": {
+      "base_color_linear": [
+        0.06800000369548798,
+        0.10499999672174454,
+        0.10000000149011612,
+        1.0
+      ],
+      "roughness": 0.8199999928474426,
+      "metallic": 0.0
+    },
+    "M_ER_ClothRust": {
+      "base_color_linear": [
+        0.28999999165534973,
+        0.10499999672174454,
+        0.0560000017285347,
+        1.0
+      ],
+      "roughness": 0.8199999928474426,
+      "metallic": 0.0
+    },
+    "M_ER_ClothVeil": {
+      "base_color_linear": [
+        0.3700000047683716,
+        0.3499999940395355,
+        0.30000001192092896,
+        1.0
+      ],
+      "roughness": 0.8199999928474426,
+      "metallic": 0.0
+    },
+    "M_ER_EarInner": {
+      "base_color_linear": [
+        0.33000001311302185,
+        0.20000000298023224,
+        0.15000000596046448,
+        1.0
+      ],
+      "roughness": 0.8799999952316284,
+      "metallic": 0.0
+    },
+    "M_ER_Ember": {
+      "base_color_linear": [
+        0.949999988079071,
+        0.27000001072883606,
+        0.02500000037252903,
+        1.0
+      ],
+      "roughness": 0.8199999928474426,
+      "metallic": 0.0
+    },
+    "M_ER_EmberGem": {
+      "base_color_linear": [
+        0.8899999856948853,
+        0.2800000011920929,
+        0.05000000074505806,
+        1.0
+      ],
+      "roughness": 0.2800000011920929,
+      "metallic": 0.0
+    },
+    "M_ER_EyeClear_brown": {
+      "base_color_linear": [
+        0.5,
+        0.4699999988079071,
+        0.41999998688697815,
+        1.0
+      ],
+      "roughness": 0.8299999833106995,
+      "metallic": 0.0,
+      "embedded_base_color_texture": "brown.png.001"
+    },
+    "M_ER_EyeClear_honey": {
+      "base_color_linear": [
+        0.5,
+        0.4699999988079071,
+        0.41999998688697815,
+        1.0
+      ],
+      "roughness": 0.8299999833106995,
+      "metallic": 0.0,
+      "embedded_base_color_texture": "honey.png.001"
+    },
+    "M_ER_EyeClear_mist": {
+      "base_color_linear": [
+        0.5,
+        0.4699999988079071,
+        0.41999998688697815,
+        1.0
+      ],
+      "roughness": 0.8299999833106995,
+      "metallic": 0.0,
+      "embedded_base_color_texture": "mist.png.001"
+    },
+    "M_ER_EyeClear_olive": {
+      "base_color_linear": [
+        0.5,
+        0.4699999988079071,
+        0.41999998688697815,
+        1.0
+      ],
+      "roughness": 0.8299999833106995,
+      "metallic": 0.0,
+      "embedded_base_color_texture": "olive.png.001"
+    },
+    "M_ER_EyeClear_sage": {
+      "base_color_linear": [
+        0.5,
+        0.4699999988079071,
+        0.41999998688697815,
+        1.0
+      ],
+      "roughness": 0.8299999833106995,
+      "metallic": 0.0,
+      "embedded_base_color_texture": "sage.png.001"
+    },
+    "M_ER_EyeClear_slate": {
+      "base_color_linear": [
+        0.5,
+        0.4699999988079071,
+        0.41999998688697815,
+        1.0
+      ],
+      "roughness": 0.8299999833106995,
+      "metallic": 0.0,
+      "embedded_base_color_texture": "slate.png.001"
+    },
+    "M_ER_EyeNatural_brown": {
+      "base_color_linear": [
+        0.5,
+        0.4699999988079071,
+        0.41999998688697815,
+        1.0
+      ],
+      "roughness": 0.8299999833106995,
+      "metallic": 0.0,
+      "embedded_base_color_texture": "brown.png"
+    },
+    "M_ER_EyeNatural_honey": {
+      "base_color_linear": [
+        0.5,
+        0.4699999988079071,
+        0.41999998688697815,
+        1.0
+      ],
+      "roughness": 0.8299999833106995,
+      "metallic": 0.0,
+      "embedded_base_color_texture": "honey.png"
+    },
+    "M_ER_EyeNatural_mist": {
+      "base_color_linear": [
+        0.5,
+        0.4699999988079071,
+        0.41999998688697815,
+        1.0
+      ],
+      "roughness": 0.8299999833106995,
+      "metallic": 0.0,
+      "embedded_base_color_texture": "mist.png"
+    },
+    "M_ER_EyeNatural_olive": {
+      "base_color_linear": [
+        0.5,
+        0.4699999988079071,
+        0.41999998688697815,
+        1.0
+      ],
+      "roughness": 0.8299999833106995,
+      "metallic": 0.0,
+      "embedded_base_color_texture": "olive.png"
+    },
+    "M_ER_EyeNatural_sage": {
+      "base_color_linear": [
+        0.5,
+        0.4699999988079071,
+        0.41999998688697815,
+        1.0
+      ],
+      "roughness": 0.8299999833106995,
+      "metallic": 0.0,
+      "embedded_base_color_texture": "sage.png"
+    },
+    "M_ER_EyeNatural_slate": {
+      "base_color_linear": [
+        0.5,
+        0.4699999988079071,
+        0.41999998688697815,
+        1.0
+      ],
+      "roughness": 0.8299999833106995,
+      "metallic": 0.0,
+      "embedded_base_color_texture": "slate.png"
+    },
+    "M_ER_FurAsh": {
+      "base_color_linear": [
+        0.11999999731779099,
+        0.12999999523162842,
+        0.11999999731779099,
+        1.0
+      ],
+      "roughness": 0.8799999952316284,
+      "metallic": 0.0
+    },
+    "M_ER_FurAshLight": {
+      "base_color_linear": [
+        0.23999999463558197,
+        0.23000000417232513,
+        0.1899999976158142,
+        1.0
+      ],
+      "roughness": 0.8799999952316284,
+      "metallic": 0.0
+    },
+    "M_ER_FurBear": {
+      "base_color_linear": [
+        0.1599999964237213,
+        0.0860000029206276,
+        0.04500000178813934,
+        1.0
+      ],
+      "roughness": 0.8799999952316284,
+      "metallic": 0.0
+    },
+    "M_ER_FurBearLight": {
+      "base_color_linear": [
+        0.28999999165534973,
+        0.1899999976158142,
+        0.10999999940395355,
+        1.0
+      ],
+      "roughness": 0.8799999952316284,
+      "metallic": 0.0
+    },
+    "M_ER_FurBoar": {
+      "base_color_linear": [
+        0.20999999344348907,
+        0.11999999731779099,
+        0.06800000369548798,
+        1.0
+      ],
+      "roughness": 0.8799999952316284,
+      "metallic": 0.0
+    },
+    "M_ER_FurDeer": {
+      "base_color_linear": [
+        0.3799999952316284,
+        0.2199999988079071,
+        0.11500000208616257,
+        1.0
+      ],
+      "roughness": 0.8799999952316284,
+      "metallic": 0.0
+    },
+    "M_ER_FurDeerLight": {
+      "base_color_linear": [
+        0.6600000262260437,
+        0.5400000214576721,
+        0.3400000035762787,
+        1.0
+      ],
+      "roughness": 0.8799999952316284,
+      "metallic": 0.0
+    },
+    "M_ER_FurGoat": {
+      "base_color_linear": [
+        0.49000000953674316,
+        0.46000000834465027,
+        0.36000001430511475,
+        1.0
+      ],
+      "roughness": 0.8799999952316284,
+      "metallic": 0.0
+    },
+    "M_ER_FurGoatDark": {
+      "base_color_linear": [
+        0.20999999344348907,
+        0.23000000417232513,
+        0.20999999344348907,
+        1.0
+      ],
+      "roughness": 0.8799999952316284,
+      "metallic": 0.0
+    },
+    "M_ER_FurHare": {
+      "base_color_linear": [
+        0.3400000035762787,
+        0.30000001192092896,
+        0.23999999463558197,
+        1.0
+      ],
+      "roughness": 0.8799999952316284,
+      "metallic": 0.0
+    },
+    "M_ER_FurHareLight": {
+      "base_color_linear": [
+        0.5600000023841858,
+        0.49000000953674316,
+        0.3799999952316284,
+        1.0
+      ],
+      "roughness": 0.8799999952316284,
+      "metallic": 0.0
+    },
+    "M_ER_FurWolf": {
+      "base_color_linear": [
+        0.23000000417232513,
+        0.25,
+        0.23999999463558197,
+        1.0
+      ],
+      "roughness": 0.8799999952316284,
+      "metallic": 0.0
+    },
+    "M_ER_FurWolfLight": {
+      "base_color_linear": [
+        0.4399999976158142,
+        0.4300000071525574,
+        0.36000001430511475,
+        1.0
+      ],
+      "roughness": 0.8799999952316284,
+      "metallic": 0.0
+    },
+    "M_ER_GoldThread": {
+      "base_color_linear": [
+        0.6200000047683716,
+        0.4000000059604645,
+        0.14000000059604645,
+        1.0
+      ],
+      "roughness": 0.5199999809265137,
+      "metallic": 0.0
+    },
+    "M_ER_Hair": {
+      "base_color_linear": [
+        0.04500000178813934,
+        0.027000000700354576,
+        0.01899999938905239,
+        1.0
+      ],
+      "roughness": 0.6200000047683716,
+      "metallic": 0.0
+    },
+    "M_ER_Hair_SoftUpperLid": {
+      "base_color_linear": [
+        0.055649999529123306,
+        0.03378999978303909,
+        0.024629998952150345,
+        1.0
+      ],
+      "roughness": 0.7900000214576721,
+      "metallic": 0.0
+    },
+    "M_ER_HairAsh": {
+      "base_color_linear": [
+        0.2199999988079071,
+        0.20999999344348907,
+        0.1899999976158142,
+        1.0
+      ],
+      "roughness": 0.4399999976158142,
+      "metallic": 0.0
+    },
+    "M_ER_HairAsh_SoftUpperLid": {
+      "base_color_linear": [
+        0.19040000438690186,
+        0.17469999194145203,
+        0.15629999339580536,
+        1.0
+      ],
+      "roughness": 0.7900000214576721,
+      "metallic": 0.0
+    },
+    "M_ER_HairShade": {
+      "base_color_linear": [
+        0.04699999839067459,
+        0.017999999225139618,
+        0.012000000104308128,
+        1.0
+      ],
+      "roughness": 0.6200000047683716,
+      "metallic": 0.0
+    },
+    "M_ER_HairSilk": {
+      "base_color_linear": [
+        0.1599999964237213,
+        0.06400000303983688,
+        0.026000000536441803,
+        1.0
+      ],
+      "roughness": 0.6200000047683716,
+      "metallic": 0.0
+    },
+    "M_ER_Hoof": {
+      "base_color_linear": [
+        0.08500000089406967,
+        0.0729999989271164,
+        0.052000001072883606,
+        1.0
+      ],
+      "roughness": 0.8799999952316284,
+      "metallic": 0.0
+    },
+    "M_ER_Iron": {
+      "base_color_linear": [
+        0.25,
+        0.3400000035762787,
+        0.38999998569488525,
+        1.0
+      ],
+      "roughness": 0.4000000059604645,
+      "metallic": 0.699999988079071
+    },
+    "M_ER_IronDark": {
+      "base_color_linear": [
+        0.07199999690055847,
+        0.10499999672174454,
+        0.10999999940395355,
+        1.0
+      ],
+      "roughness": 0.5799999833106995,
+      "metallic": 0.6499999761581421
+    },
+    "M_ER_Leather": {
+      "base_color_linear": [
+        0.16699999570846558,
+        0.07800000160932541,
+        0.0430000014603138,
+        1.0
+      ],
+      "roughness": 0.6100000143051147,
+      "metallic": 0.0
+    },
+    "M_ER_LeatherEdge": {
+      "base_color_linear": [
+        0.30000001192092896,
+        0.15000000596046448,
+        0.07999999821186066,
+        1.0
+      ],
+      "roughness": 0.5799999833106995,
+      "metallic": 0.0
+    },
+    "M_ER_Linen": {
+      "base_color_linear": [
+        0.33000001311302185,
+        0.2800000011920929,
+        0.1899999976158142,
+        1.0
+      ],
+      "roughness": 0.8199999928474426,
+      "metallic": 0.0
+    },
+    "M_ER_LinenLight": {
+      "base_color_linear": [
+        0.47999998927116394,
+        0.41999998688697815,
+        0.28999999165534973,
+        1.0
+      ],
+      "roughness": 0.8199999928474426,
+      "metallic": 0.0
+    },
+    "M_ER_Nose": {
+      "base_color_linear": [
+        0.02800000086426735,
+        0.03099999949336052,
+        0.028999999165534973,
+        1.0
+      ],
+      "roughness": 0.8799999952316284,
+      "metallic": 0.0
+    },
+    "M_ER_Paper": {
+      "base_color_linear": [
+        0.6100000143051147,
+        0.5299999713897705,
+        0.3499999940395355,
+        1.0
+      ],
+      "roughness": 0.8199999928474426,
+      "metallic": 0.0
+    },
+    "M_ER_Scar": {
+      "base_color_linear": [
+        0.28999999165534973,
+        0.10499999672174454,
+        0.07000000029802322,
+        1.0
+      ],
+      "roughness": 0.8199999928474426,
+      "metallic": 0.0
+    },
+    "M_ER_SeraChestnut": {
+      "base_color_linear": [
+        0.10100000351667404,
+        0.032999999821186066,
+        0.014999999664723873,
+        1.0
+      ],
+      "roughness": 0.6200000047683716,
+      "metallic": 0.0
+    },
+    "M_ER_SeraChestnut_Shade": {
+      "base_color_linear": [
+        0.07575000077486038,
+        0.02474999986588955,
+        0.011249999515712261,
+        1.0
+      ],
+      "roughness": 0.6200000047683716,
+      "metallic": 0.0
+    },
+    "M_ER_SeraChestnut_Silk": {
+      "base_color_linear": [
+        0.1392900049686432,
+        0.04656999930739403,
+        0.022350000217556953,
+        1.0
+      ],
+      "roughness": 0.6200000047683716,
+      "metallic": 0.0
+    },
+    "M_ER_SeraChestnut_SoftUpperLid": {
+      "base_color_linear": [
+        0.09877000004053116,
+        0.0384100005030632,
+        0.021549999713897705,
+        1.0
+      ],
+      "roughness": 0.7900000214576721,
+      "metallic": 0.0
+    },
+    "M_ER_Skin": {
+      "base_color_linear": [
+        0.6100000143051147,
+        0.3400000035762787,
+        0.2199999988079071,
+        1.0
+      ],
+      "roughness": 0.5899999737739563,
+      "metallic": 0.0
+    },
+    "M_ER_Skin_SoftFlush": {
+      "base_color_linear": [
+        0.5781000256538391,
+        0.28839999437332153,
+        0.18619999289512634,
+        1.0
+      ],
+      "roughness": 0.6899999976158142,
+      "metallic": 0.0
+    },
+    "M_ER_Skin_SoftLipTint": {
+      "base_color_linear": [
+        0.43549999594688416,
+        0.20399999618530273,
+        0.12299999594688416,
+        1.0
+      ],
+      "roughness": 0.7599999904632568,
+      "metallic": 0.0
+    },
+    "M_ER_SkinDark": {
+      "base_color_linear": [
+        0.3400000035762787,
+        0.18000000715255737,
+        0.10499999672174454,
+        1.0
+      ],
+      "roughness": 0.5899999737739563,
+      "metallic": 0.0
+    },
+    "M_ER_SkinDark_SoftFlush": {
+      "base_color_linear": [
+        0.33239999413490295,
+        0.1428000032901764,
+        0.0815499946475029,
+        1.0
+      ],
+      "roughness": 0.6899999976158142,
+      "metallic": 0.0
+    },
+    "M_ER_SkinDark_SoftLipTint": {
+      "base_color_linear": [
+        0.25999999046325684,
+        0.10000000149011612,
+        0.048249997198581696,
+        1.0
+      ],
+      "roughness": 0.7599999904632568,
+      "metallic": 0.0
+    },
+    "M_ER_SkinLight": {
+      "base_color_linear": [
+        0.7799999713897705,
+        0.5,
+        0.3499999940395355,
+        1.0
+      ],
+      "roughness": 0.5899999737739563,
+      "metallic": 0.0
+    },
+    "M_ER_SkinLight_SoftFlush": {
+      "base_color_linear": [
+        0.7327999472618103,
+        0.4339999854564667,
+        0.3044999837875366,
+        1.0
+      ],
+      "roughness": 0.6899999976158142,
+      "metallic": 0.0
+    },
+    "M_ER_SkinLight_SoftLipTint": {
+      "base_color_linear": [
+        0.5460000038146973,
+        0.30799999833106995,
+        0.20749999582767487,
+        1.0
+      ],
+      "roughness": 0.7599999904632568,
+      "metallic": 0.0
+    },
+    "M_ER_SoftLid": {
+      "base_color_linear": [
+        0.06599999964237213,
+        0.03999999910593033,
+        0.03099999949336052,
+        1.0
+      ],
+      "roughness": 0.7699999809265137,
+      "metallic": 0.0
+    },
+    "M_ER_SoftLip": {
+      "base_color_linear": [
+        0.2549999952316284,
+        0.11599999666213989,
+        0.08100000023841858,
+        1.0
+      ],
+      "roughness": 0.699999988079071,
+      "metallic": 0.0
+    },
+    "M_ER_SpectacleBronze": {
+      "base_color_linear": [
+        0.18700000643730164,
+        0.11100000143051147,
+        0.04500000178813934,
+        1.0
+      ],
+      "roughness": 0.5400000214576721,
+      "metallic": 0.3799999952316284
+    },
+    "M_ER_TrimSteel": {
+      "base_color_linear": [
+        0.3799999952316284,
+        0.44999998807907104,
+        0.47999998927116394,
+        1.0
+      ],
+      "roughness": 0.4000000059604645,
+      "metallic": 0.4000000059604645
+    },
+    "M_ER_VirMink": {
+      "base_color_linear": [
+        0.06700000166893005,
+        0.04100000113248825,
+        0.026000000536441803,
+        1.0
+      ],
+      "roughness": 0.6200000047683716,
+      "metallic": 0.0
+    },
+    "M_ER_VirMink_Silk": {
+      "base_color_linear": [
+        0.09543000161647797,
+        0.05688999965786934,
+        0.03654000163078308,
+        1.0
+      ],
+      "roughness": 0.6200000047683716,
+      "metallic": 0.0
+    },
+    "M_ER_VirMink_SoftUpperLid": {
+      "base_color_linear": [
+        0.07259000092744827,
+        0.04457000270485878,
+        0.03002000041306019,
+        1.0
+      ],
+      "roughness": 0.7900000214576721,
+      "metallic": 0.0
+    },
+    "M_ER_WarmGlass": {
+      "base_color_linear": [
+        0.949999988079071,
+        0.5299999713897705,
+        0.11999999731779099,
+        1.0
+      ],
+      "roughness": 0.8199999928474426,
+      "metallic": 0.0
+    },
+    "M_ER_Wood": {
+      "base_color_linear": [
+        0.17000000178813934,
+        0.08500000089406967,
+        0.03500000014901161,
+        1.0
+      ],
+      "roughness": 0.8199999928474426,
+      "metallic": 0.0
+    },
+    "M_ER_WoodCut": {
+      "base_color_linear": [
+        0.36000001430511475,
+        0.2199999988079071,
+        0.10000000149011612,
+        1.0
+      ],
+      "roughness": 0.8199999928474426,
+      "metallic": 0.0
+    },
+    "M_ER_WoodDark": {
+      "base_color_linear": [
+        0.07500000298023224,
+        0.04500000178813934,
+        0.02800000086426735,
+        1.0
+      ],
+      "roughness": 0.6899999976158142,
+      "metallic": 0.0
+    }
+  },
+  "preset_part_materials": {
+    "npc_elad": {
+      "head": [
+        "M_ER_SkinLight",
+        "M_ER_SkinLight_SoftFlush",
+        "M_ER_EyeClear_mist",
+        "M_ER_HairAsh_SoftUpperLid",
+        "M_ER_HairAsh",
+        "M_ER_SkinLight_SoftLipTint"
+      ],
+      "upper": [
+        "M_ER_ClothVeil",
+        "M_ER_Leather",
+        "M_ER_GoldThread",
+        "M_ER_EmberGem",
+        "M_ER_LeatherEdge",
+        "M_ER_SkinLight"
+      ],
+      "lower": [
+        "M_ER_BootSole",
+        "M_ER_Leather",
+        "M_ER_LeatherEdge",
+        "M_ER_ClothVeil",
+        "M_ER_GoldThread"
+      ],
+      "cloak": [
+        "M_ER_ClothVeil",
+        "M_ER_GoldThread",
+        "M_ER_LeatherEdge"
+      ],
+      "headwear": [
+        "M_ER_ClothDeep",
+        "M_ER_GoldThread"
+      ],
+      "beard": [
+        "M_ER_Hair"
+      ],
+      "waist": [
+        "M_ER_Leather",
+        "M_ER_Paper",
+        "M_ER_LeatherEdge"
+      ],
+      "hand_r": [
+        "M_ER_Wood",
+        "M_ER_GoldThread",
+        "M_ER_EmberGem"
+      ]
+    },
+    "npc_maren": {
+      "head": [
+        "M_ER_SkinDark",
+        "M_ER_SkinDark_SoftFlush",
+        "M_ER_EyeClear_olive",
+        "M_ER_Hair_SoftUpperLid",
+        "M_ER_Hair",
+        "M_ER_SkinDark_SoftLipTint",
+        "M_ER_SpectacleBronze"
+      ],
+      "hair": [
+        "M_ER_Hair",
+        "M_ER_GoldThread"
+      ],
+      "upper": [
+        "M_ER_ClothAsh",
+        "M_ER_Leather",
+        "M_ER_GoldThread",
+        "M_ER_EmberGem",
+        "M_ER_LinenLight",
+        "M_ER_LeatherEdge",
+        "M_ER_SkinDark"
+      ],
+      "lower": [
+        "M_ER_BootSole",
+        "M_ER_Leather",
+        "M_ER_LeatherEdge",
+        "M_ER_ClothAsh",
+        "M_ER_GoldThread"
+      ],
+      "cloak": [
+        "M_ER_ClothAsh",
+        "M_ER_GoldThread",
+        "M_ER_LeatherEdge"
+      ],
+      "waist": [
+        "M_ER_Leather",
+        "M_ER_Paper",
+        "M_ER_LeatherEdge"
+      ],
+      "hand_r": [
+        "M_ER_Wood",
+        "M_ER_GoldThread",
+        "M_ER_EmberGem"
+      ]
+    },
+    "npc_rau": {
+      "head": [
+        "M_ER_SkinLight",
+        "M_ER_SkinLight_SoftFlush",
+        "M_ER_EyeClear_brown",
+        "M_ER_HairAsh_SoftUpperLid",
+        "M_ER_HairAsh",
+        "M_ER_SkinLight_SoftLipTint"
+      ],
+      "upper": [
+        "M_ER_Cloth",
+        "M_ER_Leather",
+        "M_ER_GoldThread",
+        "M_ER_EmberGem",
+        "M_ER_LinenLight",
+        "M_ER_LeatherEdge",
+        "M_ER_SkinLight"
+      ],
+      "lower": [
+        "M_ER_ClothDeep",
+        "M_ER_Leather",
+        "M_ER_BootSole",
+        "M_ER_LeatherEdge"
+      ],
+      "cloak": [
+        "M_ER_Cloth",
+        "M_ER_GoldThread",
+        "M_ER_LeatherEdge"
+      ],
+      "beard": [
+        "M_ER_HairAsh"
+      ],
+      "waist": [
+        "M_ER_Leather",
+        "M_ER_Brass"
+      ],
+      "hand_r": [
+        "M_ER_IronDark",
+        "M_ER_WarmGlass"
+      ]
+    },
+    "npc_sera": {
+      "head": [
+        "M_ER_SkinLight",
+        "M_ER_SkinLight_SoftFlush",
+        "M_ER_EyeClear_sage",
+        "M_ER_SeraChestnut_SoftUpperLid",
+        "M_ER_SeraChestnut",
+        "M_ER_SkinLight_SoftLipTint"
+      ],
+      "hair": [
+        "M_ER_SeraChestnut",
+        "M_ER_SeraChestnut_Silk",
+        "M_ER_SeraChestnut_Shade"
+      ],
+      "upper": [
+        "M_ER_ArcherWoven",
+        "M_ER_Leather",
+        "M_ER_GoldThread",
+        "M_ER_EmberGem",
+        "M_ER_LinenLight",
+        "M_ER_ArcherLining",
+        "M_ER_LeatherEdge",
+        "M_ER_SkinLight"
+      ],
+      "lower": [
+        "M_ER_ClothDeep",
+        "M_ER_Leather",
+        "M_ER_BootSole",
+        "M_ER_LeatherEdge"
+      ],
+      "cloak": [
+        "M_ER_ArcherLining",
+        "M_ER_GoldThread",
+        "M_ER_LeatherEdge"
+      ],
+      "face_detail": [
+        "M_ER_Scar"
+      ],
+      "waist": [
+        "M_ER_Paper",
+        "M_ER_Leather"
+      ],
+      "hand_r": [
+        "M_ER_WoodCut",
+        "M_ER_LinenLight",
+        "M_ER_Leather",
+        "M_ER_GoldThread"
+      ]
+    },
+    "npc_varkan": {
+      "head": [
+        "M_ER_SkinDark",
+        "M_ER_SkinDark_SoftFlush",
+        "M_ER_EyeClear_slate",
+        "M_ER_Hair_SoftUpperLid",
+        "M_ER_Hair",
+        "M_ER_SkinDark_SoftLipTint"
+      ],
+      "upper": [
+        "M_ER_ArmorLining",
+        "M_ER_Leather",
+        "M_ER_GoldThread",
+        "M_ER_EmberGem",
+        "M_ER_IronDark",
+        "M_ER_LeatherEdge",
+        "M_ER_Iron",
+        "M_ER_TrimSteel"
+      ],
+      "lower": [
+        "M_ER_ClothDeep",
+        "M_ER_IronDark",
+        "M_ER_Iron",
+        "M_ER_TrimSteel",
+        "M_ER_BootSole",
+        "M_ER_Leather"
+      ],
+      "cloak": [
+        "M_ER_ClothAsh",
+        "M_ER_GoldThread",
+        "M_ER_LeatherEdge"
+      ],
+      "headwear": [
+        "M_ER_Iron",
+        "M_ER_IronDark",
+        "M_ER_GoldThread",
+        "M_ER_EmberGem"
+      ],
+      "face_detail": [
+        "M_ER_Scar"
+      ],
+      "waist": [
+        "M_ER_Leather",
+        "M_ER_Paper",
+        "M_ER_LeatherEdge"
+      ],
+      "hand_r": [
+        "M_ER_Leather",
+        "M_ER_GoldThread",
+        "M_ER_TrimSteel"
+      ],
+      "hand_l": [
+        "M_ER_IronDark",
+        "M_ER_WoodDark",
+        "M_ER_GoldThread",
+        "M_ER_TrimSteel",
+        "M_ER_EmberGem",
+        "M_ER_Leather"
+      ]
+    },
+    "npc_vir": {
+      "head": [
+        "M_ER_Skin",
+        "M_ER_Skin_SoftFlush",
+        "M_ER_EyeClear_honey",
+        "M_ER_VirMink_SoftUpperLid",
+        "M_ER_VirMink",
+        "M_ER_Skin_SoftLipTint"
+      ],
+      "hair": [
+        "M_ER_VirMink",
+        "M_ER_VirMink_Silk"
+      ],
+      "upper": [
+        "M_ER_ClothRust",
+        "M_ER_Leather",
+        "M_ER_GoldThread",
+        "M_ER_EmberGem",
+        "M_ER_LinenLight",
+        "M_ER_LeatherEdge",
+        "M_ER_Skin"
+      ],
+      "lower": [
+        "M_ER_ClothDeep",
+        "M_ER_Leather",
+        "M_ER_BootSole",
+        "M_ER_LeatherEdge"
+      ],
+      "cloak": [
+        "M_ER_ClothRust",
+        "M_ER_GoldThread",
+        "M_ER_LeatherEdge"
+      ]
+    }
+  }
+}

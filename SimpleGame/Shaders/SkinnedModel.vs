@@ -4,6 +4,7 @@ layout(location = 1) in vec4 color;
 layout(location = 2) in vec3 emission;
 layout(location = 3) in vec4 weights;
 layout(location = 4) in uvec4 joints;
+layout(location = 5) in vec3 textureUv;
 uniform samplerBuffer bones;
 uniform vec2 feet;
 uniform float modelScale;
@@ -11,6 +12,7 @@ uniform float yaw;
 out vec3 modelPoint;
 out vec4 tint;
 out vec3 glow;
+out vec3 surfaceUv;
 
 mat4 bone(uint index)
 {
@@ -32,4 +34,5 @@ void main()
     modelPoint = p;
     tint = color;
     glow = emission;
+    surfaceUv = textureUv;
 }

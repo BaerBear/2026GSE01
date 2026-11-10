@@ -88,7 +88,15 @@ namespace prototype
                         material = asset.materials.at(primitive.material);
                     const auto replacement = appearance.replacements.find(material.name);
                     if (replacement != appearance.replacements.end())
-                        material = replacement->second;
+                        material.base = replacement->second.base;
+                    if (material.baseColorImage)
+                    {
+                        if (staged.baseColorImage &&
+                            staged.baseColorImage != material.baseColorImage)
+                            throw std::runtime_error(
+                                "combined_appearance_has_multiple_base_color_images");
+                        staged.baseColorImage = material.baseColorImage;
+                    }
                     if (staged.vertices.size() + primitive.vertices.size() > 4000000 ||
                         staged.indices.size() + primitive.indices.size() > 12000000)
                         throw std::runtime_error("combined_geometry_limit");
@@ -105,6 +113,8 @@ namespace prototype
                         for (int k = 0; k < 4; ++k)
                             result.color[k] = material.base[k] * vertex.color[k];
                         result.emission = material.emission;
+                        if (material.baseColorImage)
+                            result.textureUv = {{vertex.uv[0], vertex.uv[1], 1}};
                         if (draw.skin >= 0)
                         {
                             result.weights = vertex.weights;

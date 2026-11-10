@@ -10,6 +10,7 @@ namespace prototype
         ModelPoint emission{};
         std::array<float, 4> weights{{1, 0, 0, 0}};
         std::array<std::uint16_t, 4> joints{};
+        ModelPoint textureUv{}; // xy UV, z is one on textured faces.
     };
 
     struct SkinBinding
@@ -25,6 +26,7 @@ namespace prototype
         std::vector<std::uint32_t> indices;
         std::vector<SkinBinding> bindings;
         std::shared_ptr<const ModelAsset> driver;
+        std::shared_ptr<const ModelImage> baseColorImage;
     };
 
     bool BuildSkinGeometry(const ArtAppearance& appearance,

@@ -44,7 +44,6 @@ namespace prototype
     struct ArtLibrary::State
     {
         std::filesystem::path root;
-        std::filesystem::path animated;
         Json slots, palettes, appearances, buildings, animations;
         std::map<std::string, std::filesystem::path> catalog;
         std::map<std::string, Json> metadata;
@@ -141,14 +140,19 @@ namespace prototype
                                                       "LowPoly_Erdia_v1/Data/mesh_catalog.json"))
                 base = selected.parent_path() / "LowPoly_Erdia_v1";
             staged->root = base;
-            // Only a combined Art layout widens the root to the two explicitly known packs.
+            // Only the known sibling packs widen the root to the combined Art directory.
             if (base != selected ||
                 std::filesystem::is_regular_file(
-                    base.parent_path() / "LowPoly_Erdia_Animated_v2/Data/npc_part_catalog.json"))
+                    base.parent_path() / "LowPoly_Erdia_Animated_v2/Data/npc_part_catalog.json") ||
+                std::filesystem::is_regular_file(
+                    base.parent_path() / "Erdia_Stylized_Characters_v3/Data/npc_part_catalog.json"))
                 staged->root = base.parent_path();
             const auto animated = staged->root / "LowPoly_Erdia_Animated_v2";
-            if (std::filesystem::is_regular_file(animated / "Data/npc_part_catalog.json"))
-                staged->animated = animated;
+            const auto stylized = staged->root / "Erdia_Stylized_Characters_v3";
+            const bool useAnimated =
+                std::filesystem::is_regular_file(animated / "Data/npc_part_catalog.json");
+            const bool useStylized =
+                std::filesystem::is_regular_file(stylized / "Data/npc_part_catalog.json");
             const auto catalog = ReadJson(base / "Data/mesh_catalog.json");
             for (const auto& entry : catalog.at("assets"))
             {
@@ -164,40 +168,59 @@ namespace prototype
                 staged->catalog.emplace(name, path);
                 staged->metadata.emplace(name, entry);
             }
-            if (!staged->animated.empty())
+            const auto addAsset =
+                [&](const std::filesystem::path& pack, const Json& entry, const std::string& name)
             {
-                const auto addAnimated = [&](const Json& entries)
-                {
-                    for (const auto& entry : entries)
-                    {
-                        const auto name = entry.at("mesh").get<std::string>();
-                        const auto relative =
-                            std::filesystem::u8path(entry.at("file").get<std::string>());
-                        const auto path =
-                            std::filesystem::weakly_canonical(staged->animated / relative);
-                        const auto within = path.lexically_relative(staged->animated);
-                        if (relative.is_absolute() || within.empty() || *within.begin() == ".." ||
-                            !std::filesystem::is_regular_file(path))
-                            throw std::runtime_error("animated_catalog_outside_or_missing:" + name);
-                        staged->catalog[name] = path;
-                        staged->metadata[name] = entry;
-                    }
-                };
-                addAnimated(ReadJson(staged->animated / "Data/npc_part_catalog.json").at("parts"));
-                addAnimated(
-                    ReadJson(staged->animated / "Data/creature_catalog.json").at("species"));
-                staged->catalog["__NPC_Common_Animations"] =
-                    staged->animated / "Exports/NPC_Presets/SK_ER_npc_rau.glb";
-                staged->animations =
-                    ReadJson(staged->animated / "Data/animation_catalog.json").at("clips");
+                const auto relative = std::filesystem::u8path(entry.at("file").get<std::string>());
+                const auto path = std::filesystem::weakly_canonical(pack / relative);
+                const auto within = path.lexically_relative(pack);
+                if (name.empty() || relative.is_absolute() || within.empty() ||
+                    *within.begin() == ".." || !std::filesystem::is_regular_file(path))
+                    throw std::runtime_error("animated_catalog_outside_or_missing:" + name);
+                staged->catalog[name] = path;
+                staged->metadata[name] = entry;
+            };
+            const auto addMeshes = [&](const std::filesystem::path& pack, const Json& entries)
+            {
+                for (const auto& entry : entries)
+                    addAsset(pack, entry, entry.at("mesh").get<std::string>());
+            };
+            if (useAnimated)
+            {
+                addMeshes(animated,
+                          ReadJson(animated / "Data/creature_catalog.json").at("species"));
+                staged->animations = ReadJson(animated / "Data/animation_catalog.json").at("clips");
             }
-            const auto characterData = staged->animated.empty() ? base : staged->animated;
+            const auto characterData = useStylized ? stylized : useAnimated ? animated : base;
+            const bool skinned = useStylized || useAnimated;
+            if (skinned)
+                addMeshes(characterData,
+                          ReadJson(characterData / "Data/npc_part_catalog.json").at("parts"));
             staged->slots = ReadJson(characterData / "Data/part_indices.json").at("slots");
             staged->palettes = ReadJson(base / "Data/material_palettes.json");
-            staged->appearances = ReadJson(characterData / (staged->animated.empty()
-                                                                ? "Data/npc_appearance_presets.json"
-                                                                : "Data/npc_presets.json"))
-                                      .at("presets");
+            auto presets = ReadJson(characterData / (skinned ? "Data/npc_presets.json"
+                                                             : "Data/npc_appearance_presets.json"));
+            if (useStylized)
+            {
+                for (const auto& entry : presets.at("exports"))
+                {
+                    const auto id = entry.at("npc_id").get<std::string>();
+                    addAsset(stylized, entry, "__NPC_Preset_" + id);
+                }
+                auto palettes = ReadJson(stylized / "Data/material_palettes.json");
+                auto& materials = palettes.at("materials");
+                for (const auto& material : staged->palettes.at("materials").items())
+                    if (!materials.contains(material.key()))
+                        materials[material.key()] = material.value();
+                staged->palettes = std::move(palettes);
+                const auto clips = ReadJson(stylized / "Data/animation_catalog.json").at("clips");
+                for (const auto& clip : clips)
+                    staged->animations.push_back(clip);
+            }
+            else if (useAnimated)
+                staged->catalog["__NPC_Common_Animations"] =
+                    animated / "Exports/NPC_Presets/SK_ER_npc_rau.glb";
+            staged->appearances = std::move(presets.at("presets"));
             staged->buildings = ReadJson(base / "Data/building_prefabs.json").at("presets");
             std::set<int> identities;
             for (const auto& preset : staged->appearances)
@@ -217,8 +240,9 @@ namespace prototype
             state = std::move(staged);
             error.clear();
             PerformanceLog::Get().Event(
-                "art_catalog meshes=" + std::to_string(state->catalog.size()) + " appearances=" +
-                std::to_string(state->appearances.size()) + " root=" + state->root.u8string());
+                "art_catalog meshes=" + std::to_string(state->catalog.size()) +
+                " appearances=" + std::to_string(state->appearances.size()) + " characters=" +
+                characterData.filename().u8string() + " root=" + state->root.u8string());
             return true;
         }
         catch (const std::exception& exception)
@@ -290,15 +314,30 @@ namespace prototype
                 return state->residentAliases[key] = &shared->second;
             ArtAppearance result;
             state->MotionSpeeds(result, "SK_ER_NPC_Common_01");
-            if (!state->animated.empty())
-            {
-                result.skeleton = Mesh("__NPC_Common_Animations");
-                if (!result.skeleton)
-                    return nullptr;
-            }
             result.scale = chosen->value("scale", 1.f);
             if (!std::isfinite(result.scale) || result.scale <= 0 || result.scale > 10)
                 throw std::runtime_error("invalid_appearance_scale");
+            if (chosen->contains("story_npc_id"))
+            {
+                const auto model =
+                    Mesh("__NPC_Preset_" + chosen->at("story_npc_id").get<std::string>());
+                if (model && !model->skins.empty())
+                {
+                    result.skeleton = model;
+                    result.parts.push_back({model, ModelIdentity()});
+                    return state->residentAliases[key] =
+                               &state->residents.emplace(sourceId, std::move(result)).first->second;
+                }
+            }
+            const char* driver = state->catalog.count("__NPC_Preset_npc_rau")
+                                     ? "__NPC_Preset_npc_rau"
+                                     : "__NPC_Common_Animations";
+            if (state->catalog.count(driver))
+            {
+                result.skeleton = Mesh(driver);
+                if (!result.skeleton)
+                    return nullptr;
+            }
             for (const auto& part : chosen->at("parts").items())
             {
                 const auto& entry =

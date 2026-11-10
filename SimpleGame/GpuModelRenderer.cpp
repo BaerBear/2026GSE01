@@ -15,6 +15,7 @@ namespace prototype
         struct Mesh
         {
             GLuint vao = 0, vertices = 0, indices = 0;
+            GLuint baseColor = 0;
             GLsizei count = 0;
             std::uint64_t vertexCount = 0;
             SkinGeometry geometry;
@@ -42,9 +43,45 @@ namespace prototype
         GLint feet = -1, scale = -1, yaw = -1, linear = -1, flash = -1;
         std::map<const ArtAppearance*, std::unique_ptr<Mesh>> meshes;
         std::set<const ArtAppearance*> failed;
+        std::map<const ModelImage*, GLuint> textures;
         std::map<ActorId, Motion> motions;
         ModelPose pose;
         std::vector<ModelMatrix> palette;
+
+        GLuint BaseColorTexture(const ModelImage& image)
+        {
+            const auto cached = textures.find(&image);
+            if (cached != textures.end())
+                return cached->second;
+            GLuint texture = 0;
+            glGenTextures(1, &texture);
+            glActiveTexture(GL_TEXTURE1);
+            glBindTexture(GL_TEXTURE_2D, texture);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+            glTexImage2D(GL_TEXTURE_2D,
+                         0,
+                         GL_SRGB8_ALPHA8,
+                         GLsizei(image.width),
+                         GLsizei(image.height),
+                         0,
+                         GL_RGBA,
+                         GL_UNSIGNED_BYTE,
+                         image.rgba.data());
+            glGenerateMipmap(GL_TEXTURE_2D);
+            glBindTexture(GL_TEXTURE_2D, 0);
+            glActiveTexture(GL_TEXTURE0);
+            if (!texture || glGetError() != GL_NO_ERROR)
+            {
+                if (texture)
+                    glDeleteTextures(1, &texture);
+                return 0;
+            }
+            textures.emplace(&image, texture);
+            return texture;
+        }
 
         Mesh* Get(const ArtAppearance& appearance)
         {
@@ -94,12 +131,29 @@ namespace prototype
                                    GL_UNSIGNED_SHORT,
                                    sizeof(SkinVertex),
                                    reinterpret_cast<const void*>(offsetof(SkinVertex, joints)));
+            glEnableVertexAttribArray(5);
+            glVertexAttribPointer(5,
+                                  3,
+                                  GL_FLOAT,
+                                  GL_FALSE,
+                                  sizeof(SkinVertex),
+                                  reinterpret_cast<const void*>(offsetof(SkinVertex, textureUv)));
             glBindVertexArray(0);
             if (!mesh->vao || !mesh->vertices || !mesh->indices || glGetError() != GL_NO_ERROR)
             {
                 failed.insert(&appearance);
                 PerformanceLog::Get().Event("gpu_model_upload_failed");
                 return nullptr;
+            }
+            if (const auto& image = mesh->geometry.baseColorImage)
+            {
+                mesh->baseColor = BaseColorTexture(*image);
+                if (!mesh->baseColor)
+                {
+                    failed.insert(&appearance);
+                    PerformanceLog::Get().Event("gpu_model_base_color_upload_failed");
+                    return nullptr;
+                }
             }
             mesh->count = GLsizei(mesh->geometry.indices.size());
             mesh->vertexCount = mesh->geometry.vertices.size();
@@ -146,6 +200,7 @@ namespace prototype
         glTexBuffer(GL_TEXTURE_BUFFER, GL_RGBA32F, state->paletteBuffer);
         glUseProgram(state->program);
         glUniform1i(glGetUniformLocation(state->program, "bones"), 0);
+        glUniform1i(glGetUniformLocation(state->program, "baseColorMap"), 1);
         state->feet = glGetUniformLocation(state->program, "feet");
         state->scale = glGetUniformLocation(state->program, "modelScale");
         state->yaw = glGetUniformLocation(state->program, "yaw");
@@ -175,6 +230,9 @@ namespace prototype
         if (!state)
             return;
         state->meshes.clear();
+        for (const auto& entry : state->textures)
+            glDeleteTextures(1, &entry.second);
+        state->textures.clear();
         state->failed.clear();
         state->motions.clear();
     }
@@ -259,6 +317,11 @@ namespace prototype
                         state->palette.size() * sizeof(ModelMatrix),
                         state->palette.data());
         glUseProgram(state->program);
+        if (mesh->baseColor)
+        {
+            glActiveTexture(GL_TEXTURE1);
+            glBindTexture(GL_TEXTURE_2D, mesh->baseColor);
+        }
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_BUFFER, state->paletteTexture);
         glUniform2f(state->feet, feet.x, feet.y);

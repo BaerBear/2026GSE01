@@ -1,0 +1,1186 @@
+{
+  "parts": [
+    {
+      "mesh": "SM_ER_NPC_Head_Male_01",
+      "label_ko": "남성 머리",
+      "category": "NPC_head",
+      "slot": "head",
+      "index": 1,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Head_Male_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "gender": "male",
+      "head_height_m": 0.6,
+      "bounds_min": [
+        -0.3334226906299591,
+        -0.2812851071357727,
+        1.1050000190734863
+      ],
+      "bounds_max": [
+        0.3334226906299591,
+        0.24307407438755035,
+        1.8279999494552612
+      ],
+      "dimensions_m": [
+        0.6668453812599182,
+        0.5243591815233231,
+        0.7229999303817749
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 14056,
+      "vertices": 7054
+    },
+    {
+      "mesh": "SM_ER_NPC_Head_Female_01",
+      "label_ko": "여성 머리",
+      "category": "NPC_head",
+      "slot": "head",
+      "index": 2,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Head_Female_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "gender": "female",
+      "head_height_m": 0.6,
+      "bounds_min": [
+        -0.3334226906299591,
+        -0.2769051790237427,
+        1.1050000190734863
+      ],
+      "bounds_max": [
+        0.3334226906299591,
+        0.24307407438755035,
+        1.8279999494552612
+      ],
+      "dimensions_m": [
+        0.6668453812599182,
+        0.519979253411293,
+        0.7229999303817749
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 14056,
+      "vertices": 7054
+    },
+    {
+      "mesh": "SM_ER_NPC_Hair_Short_01",
+      "label_ko": "짧은 머리",
+      "category": "NPC_hair",
+      "slot": "hair",
+      "index": 1,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Hair_Short_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        -0.33694300055503845,
+        -0.26806640625,
+        1.4299999475479126
+      ],
+      "bounds_max": [
+        0.33694300055503845,
+        0.2784622013568878,
+        1.8639999628067017
+      ],
+      "dimensions_m": [
+        0.6738860011100769,
+        0.5465286076068878,
+        0.43400001525878906
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 3236,
+      "vertices": 1626
+    },
+    {
+      "mesh": "SM_ER_NPC_Hair_Long_01",
+      "label_ko": "긴 머리",
+      "category": "NPC_hair",
+      "slot": "hair",
+      "index": 2,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Hair_Long_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        -0.37876904010772705,
+        -0.2765856087207794,
+        0.7398449778556824
+      ],
+      "bounds_max": [
+        0.37876904010772705,
+        0.3757035434246063,
+        1.8639999628067017
+      ],
+      "dimensions_m": [
+        0.7575380802154541,
+        0.6522891521453857,
+        1.1241549849510193
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 7352,
+      "vertices": 3698
+    },
+    {
+      "mesh": "SM_ER_NPC_Hair_Tied_01",
+      "label_ko": "묶은 머리",
+      "category": "NPC_hair",
+      "slot": "hair",
+      "index": 3,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Hair_Tied_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        -0.33694300055503845,
+        -0.2421557456254959,
+        1.0785671472549438
+      ],
+      "bounds_max": [
+        0.33694300055503845,
+        0.4438968300819397,
+        1.8639999628067017
+      ],
+      "dimensions_m": [
+        0.6738860011100769,
+        0.6860525757074356,
+        0.7854328155517578
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 3232,
+      "vertices": 1626
+    },
+    {
+      "mesh": "SM_ER_NPC_Hair_Cropped_01",
+      "label_ko": "삭발에 가까운 머리",
+      "category": "NPC_hair",
+      "slot": "hair",
+      "index": 4,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Hair_Cropped_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        -0.3206058442592621,
+        -0.19863227009773254,
+        1.4900000095367432
+      ],
+      "bounds_max": [
+        0.3206058442592621,
+        0.26287543773651123,
+        1.8420000076293945
+      ],
+      "dimensions_m": [
+        0.6412116885185242,
+        0.4615077078342438,
+        0.35199999809265137
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 1628,
+      "vertices": 816
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Tunic_M_01",
+      "label_ko": "기운 평상복 남성",
+      "category": "NPC_upper",
+      "slot": "upper",
+      "index": 1,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Upper_Tunic_M_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "fit_head": [
+        1
+      ],
+      "bounds_min": [
+        -0.5170732736587524,
+        -0.19200000166893005,
+        0.6000000238418579
+      ],
+      "bounds_max": [
+        0.5170732736587524,
+        0.16599999368190765,
+        1.1779999732971191
+      ],
+      "dimensions_m": [
+        1.0341465473175049,
+        0.3579999953508377,
+        0.5779999494552612
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 4672,
+      "vertices": 2372
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Tunic_F_01",
+      "label_ko": "기운 평상복 여성",
+      "category": "NPC_upper",
+      "slot": "upper",
+      "index": 2,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Upper_Tunic_F_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "fit_head": [
+        2
+      ],
+      "bounds_min": [
+        -0.5170732736587524,
+        -0.19200000166893005,
+        0.6000000238418579
+      ],
+      "bounds_max": [
+        0.5170732736587524,
+        0.16599999368190765,
+        1.1779999732971191
+      ],
+      "dimensions_m": [
+        1.0341465473175049,
+        0.3579999953508377,
+        0.5779999494552612
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 4672,
+      "vertices": 2372
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Padded_M_01",
+      "label_ko": "누비옷 남성",
+      "category": "NPC_upper",
+      "slot": "upper",
+      "index": 3,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Upper_Padded_M_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "fit_head": [
+        1
+      ],
+      "bounds_min": [
+        -0.5170732736587524,
+        -0.19200000166893005,
+        0.6000000238418579
+      ],
+      "bounds_max": [
+        0.5170732736587524,
+        0.16599999368190765,
+        1.1779999732971191
+      ],
+      "dimensions_m": [
+        1.0341465473175049,
+        0.3579999953508377,
+        0.5779999494552612
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 7000,
+      "vertices": 3548
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Padded_F_01",
+      "label_ko": "누비옷 여성",
+      "category": "NPC_upper",
+      "slot": "upper",
+      "index": 4,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Upper_Padded_F_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "fit_head": [
+        2
+      ],
+      "bounds_min": [
+        -0.5170732736587524,
+        -0.19200000166893005,
+        0.6000000238418579
+      ],
+      "bounds_max": [
+        0.5170732736587524,
+        0.16599999368190765,
+        1.1779999732971191
+      ],
+      "dimensions_m": [
+        1.0341465473175049,
+        0.3579999953508377,
+        0.5779999494552612
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 7000,
+      "vertices": 3548
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Plate_M_01",
+      "label_ko": "장부국 철갑 남성",
+      "category": "NPC_upper",
+      "slot": "upper",
+      "index": 5,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Upper_Plate_M_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "fit_head": [
+        1
+      ],
+      "bounds_min": [
+        -0.5170732736587524,
+        -0.23899999260902405,
+        0.6000000238418579
+      ],
+      "bounds_max": [
+        0.5170732736587524,
+        0.16599999368190765,
+        1.1779999732971191
+      ],
+      "dimensions_m": [
+        1.0341465473175049,
+        0.4049999862909317,
+        0.5779999494552612
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 7080,
+      "vertices": 3590
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Plate_F_01",
+      "label_ko": "장부국 철갑 여성",
+      "category": "NPC_upper",
+      "slot": "upper",
+      "index": 6,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Upper_Plate_F_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "fit_head": [
+        2
+      ],
+      "bounds_min": [
+        -0.5170732736587524,
+        -0.23899999260902405,
+        0.6000000238418579
+      ],
+      "bounds_max": [
+        0.5170732736587524,
+        0.16599999368190765,
+        1.1779999732971191
+      ],
+      "dimensions_m": [
+        1.0341465473175049,
+        0.4049999862909317,
+        0.5779999494552612
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 7080,
+      "vertices": 3590
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Archer_M_01",
+      "label_ko": "궁수 가죽옷 남성",
+      "category": "NPC_upper",
+      "slot": "upper",
+      "index": 7,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Upper_Archer_M_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "fit_head": [
+        1
+      ],
+      "bounds_min": [
+        -0.5170732736587524,
+        -0.20999999344348907,
+        0.6000000238418579
+      ],
+      "bounds_max": [
+        0.5170732736587524,
+        0.16599999368190765,
+        1.1779999732971191
+      ],
+      "dimensions_m": [
+        1.0341465473175049,
+        0.37599998712539673,
+        0.5779999494552612
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 6904,
+      "vertices": 3500
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Archer_F_01",
+      "label_ko": "궁수 가죽옷 여성",
+      "category": "NPC_upper",
+      "slot": "upper",
+      "index": 8,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Upper_Archer_F_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "fit_head": [
+        2
+      ],
+      "bounds_min": [
+        -0.5170732736587524,
+        -0.20999999344348907,
+        0.6000000238418579
+      ],
+      "bounds_max": [
+        0.5170732736587524,
+        0.16599999368190765,
+        1.1779999732971191
+      ],
+      "dimensions_m": [
+        1.0341465473175049,
+        0.37599998712539673,
+        0.5779999494552612
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 6904,
+      "vertices": 3500
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Scholar_M_01",
+      "label_ko": "학회 학자복 남성",
+      "category": "NPC_upper",
+      "slot": "upper",
+      "index": 9,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Upper_Scholar_M_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "fit_head": [
+        1
+      ],
+      "bounds_min": [
+        -0.5170732736587524,
+        -0.19200000166893005,
+        0.6000000238418579
+      ],
+      "bounds_max": [
+        0.5170732736587524,
+        0.16599999368190765,
+        1.1779999732971191
+      ],
+      "dimensions_m": [
+        1.0341465473175049,
+        0.3579999953508377,
+        0.5779999494552612
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 4188,
+      "vertices": 2128
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Scholar_F_01",
+      "label_ko": "학회 학자복 여성",
+      "category": "NPC_upper",
+      "slot": "upper",
+      "index": 10,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Upper_Scholar_F_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "fit_head": [
+        2
+      ],
+      "bounds_min": [
+        -0.5170732736587524,
+        -0.19200000166893005,
+        0.6000000238418579
+      ],
+      "bounds_max": [
+        0.5170732736587524,
+        0.16599999368190765,
+        1.1779999732971191
+      ],
+      "dimensions_m": [
+        1.0341465473175049,
+        0.3579999953508377,
+        0.5779999494552612
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 4188,
+      "vertices": 2128
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Priest_M_01",
+      "label_ko": "장막 성직복 남성",
+      "category": "NPC_upper",
+      "slot": "upper",
+      "index": 11,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Upper_Priest_M_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "fit_head": [
+        1
+      ],
+      "bounds_min": [
+        -0.5170732736587524,
+        -0.19200000166893005,
+        0.6000000238418579
+      ],
+      "bounds_max": [
+        0.5170732736587524,
+        0.16599999368190765,
+        1.1779999732971191
+      ],
+      "dimensions_m": [
+        1.0341465473175049,
+        0.3579999953508377,
+        0.5779999494552612
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 4188,
+      "vertices": 2128
+    },
+    {
+      "mesh": "SM_ER_NPC_Upper_Priest_F_01",
+      "label_ko": "장막 성직복 여성",
+      "category": "NPC_upper",
+      "slot": "upper",
+      "index": 12,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Upper_Priest_F_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "fit_head": [
+        2
+      ],
+      "bounds_min": [
+        -0.5170732736587524,
+        -0.19200000166893005,
+        0.6000000238418579
+      ],
+      "bounds_max": [
+        0.5170732736587524,
+        0.16599999368190765,
+        1.1779999732971191
+      ],
+      "dimensions_m": [
+        1.0341465473175049,
+        0.3579999953508377,
+        0.5779999494552612
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 4188,
+      "vertices": 2128
+    },
+    {
+      "mesh": "SM_ER_NPC_Lower_Trousers_01",
+      "label_ko": "바지와 가죽 장화",
+      "category": "NPC_lower",
+      "slot": "lower",
+      "index": 1,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Lower_Trousers_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        -0.2242400050163269,
+        -0.20499999821186066,
+        0.0020000000949949026
+      ],
+      "bounds_max": [
+        0.2242400050163269,
+        0.11900000274181366,
+        0.6399999856948853
+      ],
+      "dimensions_m": [
+        0.4484800100326538,
+        0.3240000009536743,
+        0.6379999855998904
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 2672,
+      "vertices": 1356
+    },
+    {
+      "mesh": "SM_ER_NPC_Lower_Armored_01",
+      "label_ko": "철제 경갑과 장화",
+      "category": "NPC_lower",
+      "slot": "lower",
+      "index": 2,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Lower_Armored_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        -0.2242400050163269,
+        -0.20499999821186066,
+        0.0020000000949949026
+      ],
+      "bounds_max": [
+        0.2242400050163269,
+        0.11900000274181366,
+        0.6399999856948853
+      ],
+      "dimensions_m": [
+        0.4484800100326538,
+        0.3240000009536743,
+        0.6379999855998904
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 4296,
+      "vertices": 2176
+    },
+    {
+      "mesh": "SM_ER_NPC_Lower_Robe_01",
+      "label_ko": "긴 로브와 장화",
+      "category": "NPC_lower",
+      "slot": "lower",
+      "index": 3,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Lower_Robe_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        -0.36149999499320984,
+        -0.35156482458114624,
+        0.0020000000949949026
+      ],
+      "bounds_max": [
+        0.36149999499320984,
+        0.35349997878074646,
+        0.6349999904632568
+      ],
+      "dimensions_m": [
+        0.7229999899864197,
+        0.7050648033618927,
+        0.6329999903682619
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 4456,
+      "vertices": 2244
+    },
+    {
+      "mesh": "SM_ER_NPC_Cloak_Short_01",
+      "label_ko": "짧은 망토",
+      "category": "NPC_cloak",
+      "slot": "cloak",
+      "index": 1,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Cloak_Short_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        -0.2944318354129791,
+        -0.13970012962818146,
+        0.7709999680519104
+      ],
+      "bounds_max": [
+        0.2944318354129791,
+        0.382999986410141,
+        1.149989128112793
+      ],
+      "dimensions_m": [
+        0.5888636708259583,
+        0.5227001160383224,
+        0.37898916006088257
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 1824,
+      "vertices": 924
+    },
+    {
+      "mesh": "SM_ER_NPC_Cloak_Long_01",
+      "label_ko": "긴 망토",
+      "category": "NPC_cloak",
+      "slot": "cloak",
+      "index": 2,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Cloak_Long_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        -0.2944318354129791,
+        -0.13970012962818146,
+        0.38099998235702515
+      ],
+      "bounds_max": [
+        0.2944318354129791,
+        0.382999986410141,
+        1.149989128112793
+      ],
+      "dimensions_m": [
+        0.5888636708259583,
+        0.5227001160383224,
+        0.7689891457557678
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 1824,
+      "vertices": 924
+    },
+    {
+      "mesh": "SM_ER_NPC_Headwear_OpenHood_01",
+      "label_ko": "얼굴이 드러난 후드",
+      "category": "NPC_headwear",
+      "slot": "headwear",
+      "index": 1,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Headwear_OpenHood_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "requires_hair": 0,
+      "bounds_min": [
+        -0.34299999475479126,
+        -0.2759999930858612,
+        1.2009999752044678
+      ],
+      "bounds_max": [
+        0.34299999475479126,
+        0.29600000381469727,
+        1.8830000162124634
+      ],
+      "dimensions_m": [
+        0.6859999895095825,
+        0.5719999969005585,
+        0.6820000410079956
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 1644,
+      "vertices": 824
+    },
+    {
+      "mesh": "SM_ER_NPC_Headwear_LedgerHelm_01",
+      "label_ko": "장부국 투구",
+      "category": "NPC_headwear",
+      "slot": "headwear",
+      "index": 2,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Headwear_LedgerHelm_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "requires_hair": 0,
+      "bounds_min": [
+        -0.35600000619888306,
+        -0.30399999022483826,
+        1.3850053548812866
+      ],
+      "bounds_max": [
+        0.35600000619888306,
+        0.28200000524520874,
+        1.8730000257492065
+      ],
+      "dimensions_m": [
+        0.7120000123977661,
+        0.585999995470047,
+        0.4879946708679199
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 2048,
+      "vertices": 1036
+    },
+    {
+      "mesh": "SM_ER_NPC_Beard_Short_01",
+      "label_ko": "짧은 수염",
+      "category": "NPC_beard",
+      "slot": "beard",
+      "index": 1,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Beard_Short_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "fit_head": [
+        1
+      ],
+      "bounds_min": [
+        -0.1899999976158142,
+        -0.24512499570846558,
+        1.218000054359436
+      ],
+      "bounds_max": [
+        0.1899999976158142,
+        -0.1371607929468155,
+        1.3919999599456787
+      ],
+      "dimensions_m": [
+        0.3799999952316284,
+        0.10796420276165009,
+        0.17399990558624268
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 284,
+      "vertices": 144
+    },
+    {
+      "mesh": "SM_ER_NPC_Beard_Long_01",
+      "label_ko": "긴 수염",
+      "category": "NPC_beard",
+      "slot": "beard",
+      "index": 2,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Beard_Long_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "fit_head": [
+        1
+      ],
+      "bounds_min": [
+        -0.1899999976158142,
+        -0.24512499570846558,
+        1.1299999952316284
+      ],
+      "bounds_max": [
+        0.1899999976158142,
+        -0.1371607929468155,
+        1.3919999599456787
+      ],
+      "dimensions_m": [
+        0.3799999952316284,
+        0.10796420276165009,
+        0.2619999647140503
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 284,
+      "vertices": 144
+    },
+    {
+      "mesh": "SM_ER_NPC_Face_Scar_01",
+      "label_ko": "오른눈 흉터",
+      "category": "NPC_face_detail",
+      "slot": "face_detail",
+      "index": 1,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Face_Scar_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        0.172160342335701,
+        -0.2264893352985382,
+        1.4253367185592651
+      ],
+      "bounds_max": [
+        0.20409880578517914,
+        -0.20048214495182037,
+        1.4666557312011719
+      ],
+      "dimensions_m": [
+        0.03193846344947815,
+        0.026007190346717834,
+        0.04131901264190674
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 60,
+      "vertices": 32
+    },
+    {
+      "mesh": "SM_ER_NPC_Face_Eyepatch_01",
+      "label_ko": "왼눈 안대",
+      "category": "NPC_face_detail",
+      "slot": "face_detail",
+      "index": 2,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Face_Eyepatch_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        -0.263210654258728,
+        -0.3002115786075592,
+        1.4429962635040283
+      ],
+      "bounds_max": [
+        0.23456105589866638,
+        -0.158663809299469,
+        1.6289117336273193
+      ],
+      "dimensions_m": [
+        0.4977717101573944,
+        0.1415477693080902,
+        0.18591547012329102
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 344,
+      "vertices": 176
+    },
+    {
+      "mesh": "SM_ER_NPC_Back_TravelPack_01",
+      "label_ko": "행상 배낭",
+      "category": "NPC_back",
+      "slot": "back",
+      "index": 1,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Back_TravelPack_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        -0.17499999701976776,
+        0.13499999046325684,
+        0.7400000095367432
+      ],
+      "bounds_max": [
+        0.17499999701976776,
+        0.39500001072883606,
+        1.1449999809265137
+      ],
+      "dimensions_m": [
+        0.3499999940395355,
+        0.2600000202655792,
+        0.4049999713897705
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 144,
+      "vertices": 80
+    },
+    {
+      "mesh": "SM_ER_NPC_Back_Quiver_01",
+      "label_ko": "화살통과 화살",
+      "category": "NPC_back",
+      "slot": "back",
+      "index": 2,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Back_Quiver_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        0.038011714816093445,
+        0.15790674090385437,
+        0.7053612470626831
+      ],
+      "bounds_max": [
+        0.29880332946777344,
+        0.4089275002479553,
+        1.4249999523162842
+      ],
+      "dimensions_m": [
+        0.26079161465168,
+        0.25102075934410095,
+        0.7196387052536011
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 100,
+      "vertices": 64
+    },
+    {
+      "mesh": "SM_ER_NPC_Waist_Pouch_01",
+      "label_ko": "허리 주머니",
+      "category": "NPC_waist",
+      "slot": "waist",
+      "index": 1,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Waist_Pouch_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        0.17500001192092896,
+        -0.13499999046325684,
+        0.5049999952316284
+      ],
+      "bounds_max": [
+        0.3149999976158142,
+        0.009999997913837433,
+        0.7050000429153442
+      ],
+      "dimensions_m": [
+        0.13999998569488525,
+        0.14499998837709427,
+        0.20000004768371582
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 72,
+      "vertices": 40
+    },
+    {
+      "mesh": "SM_ER_NPC_Waist_Book_01",
+      "label_ko": "허리 기록서",
+      "category": "NPC_waist",
+      "slot": "waist",
+      "index": 2,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Waist_Book_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        -0.3149999976158142,
+        -0.16899999976158142,
+        0.4599999785423279
+      ],
+      "bounds_max": [
+        -0.16499999165534973,
+        0.030000004917383194,
+        0.699999988079071
+      ],
+      "dimensions_m": [
+        0.15000000596046448,
+        0.19900000467896461,
+        0.24000000953674316
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 84,
+      "vertices": 48
+    },
+    {
+      "mesh": "SM_ER_NPC_Waist_Scrolls_01",
+      "label_ko": "허리 두루마리",
+      "category": "NPC_waist",
+      "slot": "waist",
+      "index": 3,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_Waist_Scrolls_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        0.1850000023841858,
+        -0.15199999511241913,
+        0.4599999785423279
+      ],
+      "bounds_max": [
+        0.3050000071525574,
+        -0.06800000369548798,
+        0.7200000286102295
+      ],
+      "dimensions_m": [
+        0.12000000476837158,
+        0.08399999141693115,
+        0.2600000500679016
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 68,
+      "vertices": 40
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Sword_01",
+      "label_ko": "철검",
+      "category": "NPC_hand_r",
+      "slot": "hand_r",
+      "index": 1,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_HandR_Sword_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        0.3135654628276825,
+        -0.041999999433755875,
+        0.05299999937415123
+      ],
+      "bounds_max": [
+        0.5984345078468323,
+        0.019999999552965164,
+        0.8599984645843506
+      ],
+      "dimensions_m": [
+        0.2848690450191498,
+        0.06199999898672104,
+        0.8069984652101994
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 1088,
+      "vertices": 552
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Bow_01",
+      "label_ko": "목제 활",
+      "category": "NPC_hand_r",
+      "slot": "hand_r",
+      "index": 2,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_HandR_Bow_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        0.33470335602760315,
+        -0.04600000008940697,
+        0.22143249213695526
+      ],
+      "bounds_max": [
+        0.5264982581138611,
+        0.024000000208616257,
+        1.178443193435669
+      ],
+      "dimensions_m": [
+        0.19179490208625793,
+        0.07000000029802322,
+        0.9570107012987137
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 1416,
+      "vertices": 718
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Staff_01",
+      "label_ko": "순례 지팡이",
+      "category": "NPC_hand_r",
+      "slot": "hand_r",
+      "index": 3,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_HandR_Staff_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        0.37601494789123535,
+        -0.09098505973815918,
+        0.029999999329447746
+      ],
+      "bounds_max": [
+        0.5359850525856018,
+        0.06898505985736847,
+        1.6089961528778076
+      ],
+      "dimensions_m": [
+        0.15997010469436646,
+        0.15997011959552765,
+        1.5789961535483599
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 2568,
+      "vertices": 1304
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Lantern_01",
+      "label_ko": "모닥불지기 등불",
+      "category": "NPC_hand_r",
+      "slot": "hand_r",
+      "index": 4,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_HandR_Lantern_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        0.36430418491363525,
+        -0.12049999833106995,
+        0.21462500095367432
+      ],
+      "bounds_max": [
+        0.5556958317756653,
+        0.10050000250339508,
+        0.699999988079071
+      ],
+      "dimensions_m": [
+        0.19139164686203003,
+        0.22100000083446503,
+        0.48537498712539673
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 272,
+      "vertices": 152
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Axe_01",
+      "label_ko": "손도끼",
+      "category": "NPC_hand_r",
+      "slot": "hand_r",
+      "index": 5,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_HandR_Axe_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        0.43270203471183777,
+        -0.03522712364792824,
+        0.12999999523162842
+      ],
+      "bounds_max": [
+        0.7400000095367432,
+        0.01799999363720417,
+        1.0299999713897705
+      ],
+      "dimensions_m": [
+        0.3072979748249054,
+        0.05322711728513241,
+        0.8999999761581421
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 40,
+      "vertices": 24
+    },
+    {
+      "mesh": "SM_ER_NPC_HandR_Pick_01",
+      "label_ko": "곡괭이",
+      "category": "NPC_hand_r",
+      "slot": "hand_r",
+      "index": 6,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_HandR_Pick_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        0.18000000715255737,
+        -0.03522712364792824,
+        0.12999999523162842
+      ],
+      "bounds_max": [
+        0.7400000095367432,
+        0.01799999363720417,
+        1.0199999809265137
+      ],
+      "dimensions_m": [
+        0.5600000023841858,
+        0.05322711728513241,
+        0.8899999856948853
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 44,
+      "vertices": 26
+    },
+    {
+      "mesh": "SM_ER_NPC_HandL_Shield_01",
+      "label_ko": "목제 방패",
+      "category": "NPC_hand_l",
+      "slot": "hand_l",
+      "index": 1,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_HandL_Shield_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        -0.6460000276565552,
+        -0.23000000417232513,
+        0.4970000088214874
+      ],
+      "bounds_max": [
+        -0.26600000262260437,
+        0.05900000035762787,
+        0.9700000286102295
+      ],
+      "dimensions_m": [
+        0.3800000250339508,
+        0.289000004529953,
+        0.47300001978874207
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 1232,
+      "vertices": 628
+    },
+    {
+      "mesh": "SM_ER_NPC_HandL_Torch_01",
+      "label_ko": "횃불",
+      "category": "NPC_hand_l",
+      "slot": "hand_l",
+      "index": 2,
+      "file": "Exports/NPC_Parts/SM_ER_NPC_HandL_Torch_01.glb",
+      "origin": "shared feet (0,0,0)",
+      "bounds_min": [
+        -0.5233703255653381,
+        -0.06499999761581421,
+        0.4400000274181366
+      ],
+      "bounds_max": [
+        -0.3966296911239624,
+        0.058562975376844406,
+        1.2999999523162842
+      ],
+      "dimensions_m": [
+        0.12674063444137573,
+        0.12356297299265862,
+        0.8599999248981476
+      ],
+      "skeleton": "SK_ER_NPC_Common_01",
+      "triangles": 68,
+      "vertices": 40
+    }
+  ]
+}
