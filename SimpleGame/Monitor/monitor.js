@@ -69,7 +69,9 @@ function renderTowns()
     {
         const card = node("article", undefined, "town");
         const title = node("div", undefined, "section-title");
-        title.append(node("h3", town.name), node("span", town.restored ? "복구됨" : "복구 전", "tag"));
+        const townStatus = (town.restored ? "복구됨" : "복구 전") +
+            (town.alertEnemyId ? " · 침입 경보" : "");
+        title.append(node("h3", town.name), node("span", townStatus, "tag"));
         const stats = node("div", undefined, "stats");
         const values = [
             ["소속 생존 / 사망", format(town.aliveResidents) + " / " + format(town.deadResidents)],

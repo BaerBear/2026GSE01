@@ -6,8 +6,7 @@ namespace prototype
 {
     void LevelOne::Hurt(PrototypeWorld& world, float amount)
     {
-        if (invulnerable > 0 || Distance(world.Player().WorldPosition(), Camp()) < 3.3f ||
-            SettlementWorld::TownAt(world.Player().WorldPosition()) >= 0)
+        if (invulnerable > 0 || world.deathEffect > 0)
             return;
         world.Player().health = (std::max)(0.f, world.Player().health - amount);
         invulnerable = .75f;

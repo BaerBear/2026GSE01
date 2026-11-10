@@ -8,12 +8,7 @@ namespace prototype
 {
     float EnemyActor::DetectionRange() const
     {
-        return boss ? 10.f : 7.f;
-    }
-
-    bool EnemyActor::Engaged() const
-    {
-        return warning > 0 || targetKind != EnemyTarget::None || behavior == EnemyBehavior::Chase;
+        return Profile().detection;
     }
 
     const char* EnemyActor::BehaviorName(EnemyBehavior value)
@@ -70,7 +65,7 @@ namespace prototype
             position = world.society.citizens[targetCitizen].position;
         else
             return false;
-        return SettlementWorld::InSociety(position) && SettlementWorld::TownAt(position) < 0;
+        return SettlementWorld::InSociety(position);
     }
 
     void EnemyActor::Perceive(PrototypeWorld& world)
@@ -102,7 +97,7 @@ namespace prototype
         {
             const float distance = Distance(WorldPosition(), candidate);
             if (distance > nearest || distance > DetectionRange() ||
-                SettlementWorld::TownAt(candidate) >= 0 ||
+                !SettlementWorld::InSociety(candidate) ||
                 !world.society.CanSee(WorldPosition(), candidate))
                 return;
             nearest = distance;
@@ -147,7 +142,7 @@ namespace prototype
                 next.x += (float(goal.cx - p.cx) * ChunkSize + goal.x - p.x) / distance * step;
                 next.y += (float(goal.cy - p.cy) * ChunkSize + goal.y - p.y) / distance * step;
                 next.Normalize();
-                if (!world.society.CanStand(next) || SettlementWorld::TownAt(next) >= 0)
+                if (!world.society.CanStand(next))
                 {
                     route.clear();
                     waypoint = 0;
@@ -166,6 +161,7 @@ namespace prototype
         if (!context.world || health <= 0)
             return;
         auto& world = *context.world;
+        const auto& stats = Profile();
         const float dt = context.dt;
         if (!brainReady)
             ResetBrain(WorldPosition());
@@ -180,25 +176,51 @@ namespace prototype
             if (warning <= 0)
             {
                 Position victim;
-                if (TargetPosition(world, victim) &&
-                    Distance(victim, strike) < (boss ? 2.2f : .9f) &&
-                    world.society.CanSee(WorldPosition(), victim))
+                if (stats.projectileSpeed > 0 && TargetPosition(world, victim))
+                {
+                    const auto origin = WorldPosition();
+                    const float distance = Distance(origin, strike);
+                    if (distance > .05f && distance <= stats.attackRange + 1 &&
+                        world.society.CanSee(origin, strike))
+                    {
+                        auto& shot = world.Scene().Create<ProjectileActor>(0);
+                        shot.SetWorldPosition(origin);
+                        shot.dx = (float(strike.cx - origin.cx) * ChunkSize + strike.x - origin.x) /
+                                  distance;
+                        shot.dy = (float(strike.cy - origin.cy) * ChunkSize + strike.y - origin.y) /
+                                  distance;
+                        shot.damage = stats.damage;
+                        shot.speed = stats.projectileSpeed;
+                        shot.remaining = stats.attackRange + 1;
+                        shot.enemySource = Id();
+                        shot.targetCitizen = targetCitizen;
+                    }
+                }
+                else if (TargetPosition(world, victim) &&
+                         Distance(victim, strike) < stats.impactRadius &&
+                         Distance(WorldPosition(), victim) <=
+                             stats.attackRange + stats.impactRadius &&
+                         world.society.CanSee(WorldPosition(), victim))
                 {
                     if (targetKind == EnemyTarget::Player)
                     {
                         world.CloseDialogue();
-                        world.combat.Hurt(world, boss ? 28.f : 9.f);
+                        world.combat.Hurt(world, stats.damage);
                     }
                     else
                         world.society.MonsterDamage(
-                            world, std::size_t(targetCitizen), boss ? 28.f : 9.f, Id());
+                            world, std::size_t(targetCitizen), stats.damage, Id());
                 }
-                cooldown = boss ? 2.5f : 1.2f;
+                cooldown = stats.cooldown;
                 SetBehavior(EnemyBehavior::Chase);
             }
             return;
         }
-        if (Distance(WorldPosition(), home) > (boss ? 22.f : 14.f))
+        const float fromHome = Distance(WorldPosition(), home);
+        const float leash = boss ? 22.f : 16.f;
+        const bool raidIntoTown = !boss && targetKind != EnemyTarget::None && memory > 0 &&
+                                  SettlementWorld::TownAt(lastSeen) >= 0;
+        if (fromHome > (raidIntoTown ? 49.f : leash))
         {
             targetKind = EnemyTarget::None;
             targetCitizen = -1;
@@ -208,7 +230,7 @@ namespace prototype
         {
             if (Distance(WorldPosition(), home) > 1)
             {
-                Travel(world, home, boss ? 1.2f : 1.4f, dt);
+                Travel(world, home, stats.speed, dt);
                 return;
             }
             SetBehavior(EnemyBehavior::Patrol);
@@ -222,16 +244,42 @@ namespace prototype
         if (targetKind != EnemyTarget::None && TargetPosition(world, victim) && memory > 0)
         {
             SetBehavior(EnemyBehavior::Chase);
-            if (cooldown <= 0 && Distance(WorldPosition(), victim) < (boss ? 4.8f : 1.f) &&
-                world.society.CanSee(WorldPosition(), victim))
+            const auto origin = WorldPosition();
+            const float distance = Distance(origin, victim);
+            const bool ranged = stats.projectileSpeed > 0;
+            const bool canAttack =
+                distance <= stats.attackRange && world.society.CanSee(origin, victim);
+            if (cooldown <= 0 && canAttack && (!ranged || distance > .05f))
             {
                 strike = victim;
-                warning = boss ? 1.1f : .5f;
+                warning = stats.windup;
                 SetBehavior(EnemyBehavior::Windup);
                 return;
             }
-            Travel(
-                world, lastSeen, boss ? (health < maximumHealth * .5f ? 1.45f : 1.f) : 1.15f, dt);
+            if (ranged && canAttack)
+            {
+                if (distance < 2.8f)
+                {
+                    auto retreat = origin;
+                    if (distance <= .05f)
+                        retreat.x += Id() % 2 ? 2.f : -2.f;
+                    else
+                    {
+                        retreat.x -=
+                            (float(victim.cx - origin.cx) * ChunkSize + victim.x - origin.x) /
+                            distance * 2;
+                        retreat.y -=
+                            (float(victim.cy - origin.cy) * ChunkSize + victim.y - origin.y) /
+                            distance * 2;
+                    }
+                    retreat.Normalize();
+                    if (world.society.CanStand(retreat) && world.society.CanSee(origin, retreat))
+                        Travel(world, retreat, stats.speed, dt);
+                }
+                return;
+            }
+            if (!canAttack)
+                Travel(world, lastSeen, stats.speed, dt);
             return;
         }
         targetKind = EnemyTarget::None;
@@ -254,7 +302,7 @@ namespace prototype
                 candidate.Normalize();
                 candidate.x = std::floor(candidate.x) + .5f;
                 candidate.y = std::floor(candidate.y) + .5f;
-                if (SettlementWorld::TownAt(candidate) < 0 && world.society.CanStand(candidate))
+                if (world.society.CanStand(candidate))
                 {
                     patrol = candidate;
                     repath = 0;
@@ -263,7 +311,7 @@ namespace prototype
             }
             patrolWait = 1.5f;
         }
-        Travel(world, patrol, boss ? .6f : .75f, dt);
+        Travel(world, patrol, stats.speed * .58f, dt);
     }
 
     void EnemyActor::TakeDamageFromNpc(PrototypeWorld& world, float amount, std::size_t citizen)

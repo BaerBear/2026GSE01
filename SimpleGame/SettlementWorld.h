@@ -122,6 +122,7 @@ namespace prototype
         float repath = 0;
         bool recovering = false;
         std::uint64_t monsterThreat = 0; // Transient scene ID; reacquired after loading.
+        std::uint64_t defenseEnemy = 0;
         int aggressor = -1; // Citizen index, or -2 for the player. Transient retaliation context.
         float threatTimer = 0, restUtility = 0, fightUtility = 0, fleeUtility = 0;
     };
@@ -221,12 +222,27 @@ namespace prototype
             return wantedPursued;
         }
 
+        std::uint64_t TownAlertEnemy(int town) const
+        {
+            return townAlerts[town].enemy;
+        }
+
         void Write(std::ostream& out) const;
         bool Read(std::istream& in, std::size_t heirs);
         // Atomic resource transfers shared by NPC and player transactions.
         bool Exchange(int town, int& coins, int& goods, bool buy, int price);
 
     private:
+        struct TownMonsterAlert
+        {
+            std::uint64_t enemy = 0;
+            double expires = 0;
+            bool central = false;
+        };
+
+        std::array<TownMonsterAlert, TownCount> townAlerts{};
+        float townDefenseTimer = 0;
+
         struct GuardPursuit
         {
             int citizen = -1;
@@ -259,6 +275,9 @@ namespace prototype
         int TradingTown(const Citizen& citizen, bool buy, int excluded = -1) const;
         bool LearnNews(PrototypeWorld& world, int receiver, int report, int sender);
         bool UpdateThreat(PrototypeWorld& world, std::size_t index, float dt);
+        void UpdateTownDefense(PrototypeWorld& world, float dt);
+        void ReportTownMonster(
+            PrototypeWorld& world, int town, std::uint64_t enemy, int witness, bool central);
         void UpdateWanted(PrototypeWorld& world, float dt);
         void ClearWanted(PrototypeWorld& world, int town, int amount);
         int GuardPursuitSlot(std::size_t index) const;

@@ -254,9 +254,8 @@ namespace prototype
         clock += dt;
         society.BeginTick(*this, dt);
         const bool active = !dialogueOpen && deathEffect <= 0;
-        if (active)
-            combat.Update(*this, dt); // Level rules only; no per-type actor update loops.
-        else
+        combat.Update(*this, dt); // Regional encounters continue independently of player input.
+        if (!active)
         {
             Player().CancelDash();
             combat.invulnerable = (std::max)(0.f, combat.invulnerable - dt);
@@ -501,7 +500,7 @@ namespace prototype
                 storageError = L"마을의 주택 부지가 부족합니다. 기존 저장은 보존합니다.";
                 return false;
             }
-        out << std::setprecision(17) << "GSE_KO_PROTO_7\n";
+        out << std::setprecision(17) << "GSE_KO_PROTO_8\n";
         WritePosition(out, Player().WorldPosition());
         out << Player().health << ' ' << feeling << ' ' << mysteryStage << ' ' << guideConversations
             << ' ' << guideChoice << ' ' << clock << '\n';
@@ -559,11 +558,12 @@ namespace prototype
                   (version == "GSE_KO_PROTO_1" || version == "GSE_KO_PROTO_2" ||
                    version == "GSE_KO_PROTO_3" || version == "GSE_KO_PROTO_4" ||
                    version == "GSE_KO_PROTO_5" || version == "GSE_KO_PROTO_6" ||
-                   version == "GSE_KO_PROTO_7") &&
+                   version == "GSE_KO_PROTO_7" || version == "GSE_KO_PROTO_8") &&
                   ReadPosition(in,
                                p,
                                (version == "GSE_KO_PROTO_4" || version == "GSE_KO_PROTO_5" ||
-                                version == "GSE_KO_PROTO_6" || version == "GSE_KO_PROTO_7")
+                                version == "GSE_KO_PROTO_6" || version == "GSE_KO_PROTO_7" ||
+                                version == "GSE_KO_PROTO_8")
                                    ? ChunkSize
                                    : 8) &&
                   bool(in >> hp >> mood >> stage >> conversations >> choice >> time) &&
@@ -585,7 +585,8 @@ namespace prototype
             ok = ReadPosition(in,
                               e.birth,
                               (version == "GSE_KO_PROTO_4" || version == "GSE_KO_PROTO_5" ||
-                               version == "GSE_KO_PROTO_6" || version == "GSE_KO_PROTO_7")
+                               version == "GSE_KO_PROTO_6" || version == "GSE_KO_PROTO_7" ||
+                               version == "GSE_KO_PROTO_8")
                                   ? ChunkSize
                                   : 8) &&
                  ReadLife(in, e.inherited) && bool(in >> e.conversations >> e.lastChoice) &&
@@ -604,7 +605,7 @@ namespace prototype
             }
             if (ok && (version == "GSE_KO_PROTO_3" || version == "GSE_KO_PROTO_4" ||
                        version == "GSE_KO_PROTO_5" || version == "GSE_KO_PROTO_6" ||
-                       version == "GSE_KO_PROTO_7"))
+                       version == "GSE_KO_PROTO_7" || version == "GSE_KO_PROTO_8"))
                 ok = loadedSociety.Read(in, count) &&
                      (loadedSociety.history.empty() || loadedSociety.history.back().time <= time);
             if (ok)
@@ -625,7 +626,16 @@ namespace prototype
             return;
         }
         in.close();
-        if (version != "GSE_KO_PROTO_7" &&
+        if (version != "GSE_KO_PROTO_8" &&
+            !CopyFileW(
+                savePath.c_str(), (savePath + L".before_town_invasions.bak").c_str(), TRUE) &&
+            GetLastError() != ERROR_FILE_EXISTS)
+        {
+            saveEnabled = false;
+            storageError = L"몬스터 개편 전 저장 백업에 실패해 자동 저장을 중단했습니다.";
+        }
+        if (version != "GSE_KO_PROTO_7" && version != "GSE_KO_PROTO_8" &&
+
             !CopyFileW(savePath.c_str(), (savePath + L".before_agent_ai.bak").c_str(), TRUE) &&
             GetLastError() != ERROR_FILE_EXISTS)
         {
@@ -634,6 +644,7 @@ namespace prototype
         }
         // Keep the last original layout before the first compact-town save; never overwrite it.
         if (version != "GSE_KO_PROTO_6" && version != "GSE_KO_PROTO_7" &&
+            version != "GSE_KO_PROTO_8" &&
             !CopyFileW(savePath.c_str(), (savePath + L".before_compact_towns.bak").c_str(), TRUE) &&
             GetLastError() != ERROR_FILE_EXISTS)
         {

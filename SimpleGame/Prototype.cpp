@@ -466,7 +466,8 @@ namespace prototype
                 tail.x -= shot.dx * .32f;
                 tail.y -= shot.dy * .32f;
                 const auto t = Project(tail);
-                const auto color = Light(Ink(120, 217, 245), 4);
+                const auto color =
+                    Light(shot.enemySource ? Ink(247, 108, 79) : Ink(120, 217, 245), 4);
                 canvas.Line({t.x, t.y - 17 * zoom}, {p.x, p.y - 17 * zoom}, 3 * zoom, color);
                 canvas.Oval({p.x, p.y - 17 * zoom}, 3 * zoom, 3 * zoom, color);
             }
@@ -914,11 +915,7 @@ namespace prototype
             void DrawLandmark(const SceneryActor& actor, Position position)
             {
                 if (actor.kind == SceneryKind::Camp)
-                {
-                    if (showRange)
-                        WorldRing(position, 3.3f, Ink(164, 186, 114, .35f));
                     return;
-                }
                 const auto altar = Project(position);
                 const bool unlocked = world.combat.kills >= 12;
                 canvas.Oval(altar, 35 * zoom, 18 * zoom, Ink(37, 38, 43));
@@ -972,14 +969,23 @@ namespace prototype
             {
                 if (enemy.warning <= 0)
                     return;
-                const float radius = enemy.boss ? 2.2f : .9f;
+                const auto& stats = enemy.Profile();
+                const float radius = stats.impactRadius;
                 const auto p = Project(enemy.strike);
+                if (stats.projectileSpeed > 0)
+                {
+                    const auto origin = Project(enemy.WorldPosition());
+                    canvas.Line({origin.x, origin.y - 17 * zoom},
+                                {p.x, p.y - 17 * zoom},
+                                2 * zoom,
+                                Light(Ink(237, 80, 70, .65f), 1.3f));
+                }
                 canvas.Oval(p,
                             radius * TileHalfWidth * 1.41421356f * zoom,
                             radius * TileHalfHeight * 1.41421356f * zoom,
                             Ink(215, 54, 61, .16f));
                 WorldRing(enemy.strike, radius, Light(Ink(237, 80, 70), 1.4f), 2);
-                const float progress = 1.f - enemy.warning / (enemy.boss ? 1.1f : .5f);
+                const float progress = std::clamp(1.f - enemy.warning / stats.windup, 0.f, 1.f);
                 WorldRing(
                     enemy.strike, radius * (std::max)(.05f, progress), Ink(255, 180, 100, .8f), 2);
             }
@@ -987,12 +993,17 @@ namespace prototype
             void DrawEnemy(const EnemyActor& enemy, Position position)
             {
                 const auto p = Project(position);
-                const float size = (enemy.boss ? 2.1f : 1.f) * zoom;
+                const float scale = enemy.boss                            ? 2.1f
+                                    : enemy.species == EnemySpecies::Bear ? 1.35f
+                                                                          : 1.f;
+                const float size = scale * zoom;
+                const Color speciesColors[] = {
+                    Ink(108, 112, 108), Ink(126, 81, 58), Ink(100, 64, 55), Ink(151, 98, 99)};
                 const Color cloak = enemy.flash > 0 ? Ink(248, 225, 174)
-                                    : enemy.boss    ? Ink(118, 63, 77)
-                                                    : Ink(110, 99, 83);
+                                    : enemy.boss ? Ink(118, 63, 77)
+                                                 : speciesColors[static_cast<int>(enemy.species)];
                 canvas.Oval(p, 13 * size, 5 * size, Ink(7, 12, 14, .65f));
-                const auto appearance = artPreview ? art.Creature(0) : nullptr;
+                const auto appearance = artPreview ? art.Creature(enemy.Profile().art) : nullptr;
                 const bool drawn = appearance && models.Draw(canvas,
                                                              *appearance,
                                                              enemy.Id(),
@@ -1000,7 +1011,7 @@ namespace prototype
                                                              p,
                                                              zoom,
                                                              world.clock,
-                                                             enemy.boss ? 2.1f : 1,
+                                                             scale,
                                                              enemy.flash > 0);
                 if (!drawn)
                 {

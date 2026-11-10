@@ -159,8 +159,7 @@ namespace prototype
     {
         auto& fight = world.combat;
         fight.shotCooldown = (std::max)(0.f, fight.shotCooldown - dt);
-        if (fight.autoAttack && fight.shotCooldown <= 0 &&
-            Distance(world.Player().WorldPosition(), LevelOne::Camp()) >= 3.3f)
+        if (fight.autoAttack && fight.shotCooldown <= 0)
         {
             const EnemyActor* target = nullptr;
             float nearest = fight.AttackRange();

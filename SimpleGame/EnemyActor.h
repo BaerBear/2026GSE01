@@ -18,11 +18,29 @@ namespace prototype
         Citizen
     };
 
+    enum class EnemySpecies
+    {
+        Wolf,
+        Boar,
+        Bear,
+        AshGoat,
+        Count
+    };
+
+    struct EnemyProfile
+    {
+        const wchar_t* name;
+        int art;
+        float maximumHealth, detection, speed, attackRange, windup, cooldown, damage, impactRadius;
+        float projectileSpeed;
+    };
+
     class EnemyActor : public Actor
     {
     public:
         Position strike;
         bool boss = false;
+        EnemySpecies species = EnemySpecies::Wolf;
         float health = 32;
         float maximumHealth = 32;
         float cooldown = 1;
@@ -39,8 +57,8 @@ namespace prototype
         std::size_t waypoint = 0;
 
         float DetectionRange() const;
+        const EnemyProfile& Profile() const;
         void ResetBrain(Position origin);
-        bool Engaged() const;
         static const char* BehaviorName(EnemyBehavior behavior);
 
         UpdatePhase Phase() const override;

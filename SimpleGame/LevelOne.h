@@ -20,6 +20,7 @@ namespace prototype
         ActorId playerId = 0;
 
     public:
+        static constexpr std::size_t RegularEnemyLimit = 24;
         LevelOne();
         LevelOne(const LevelOne&) = delete;
         LevelOne& operator=(const LevelOne&) = delete;

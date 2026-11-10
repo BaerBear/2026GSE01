@@ -69,9 +69,7 @@ int RunAgentAiChecks()
         maximumMovement = (std::max)(maximumMovement, Distance(origin, enemy.WorldPosition()));
     }
     check(SettlementWorld::TownAt(world.Player().WorldPosition()) == 0 && maximumMovement > .3f,
-          "monsters patrol while the player remains safely in town");
-    check(SettlementWorld::TownAt(enemy.WorldPosition()) < 0,
-          "patrol paths do not enter village safety zones");
+          "monsters patrol while the player remains in town");
 
     enemy.SetWorldPosition(origin);
     enemy.ResetBrain(origin);
@@ -113,7 +111,8 @@ int RunAgentAiChecks()
     enemy.perception = 0;
     world.Player().SetWorldPosition(SettlementWorld::Center(0));
     tick(world, enemy);
-    check(enemy.targetKind == EnemyTarget::None, "entering town drops a pursued NPC target");
+    check(enemy.targetKind == EnemyTarget::None,
+          "leaving detection range drops the pursued target");
 
     enemy.SetWorldPosition(origin);
     enemy.ResetBrain(origin);
@@ -169,6 +168,69 @@ int RunAgentAiChecks()
     check(json.find("\\ubaac\\uc2a4\\ud130") != std::string::npos &&
               json.find("\"recovering\":") != std::string::npos,
           "monitor includes monster incidents and NPC survival decisions");
+
+    {
+        PrototypeWorld invasion;
+        invasion.combat.seed = 2026;
+        invasion.Stream();
+        for (auto& c : invasion.society.citizens)
+            c.position = point(75.5f, 70.5f);
+        auto& invader = invasion.Scene().Create<EnemyActor>(0);
+        invader.SetWorldPosition(point(41.5f, 8.5f));
+        invader.ResetBrain(invader.WorldPosition());
+        invader.cooldown = 5;
+        invasion.Player().SetWorldPosition(point(37.5f, 8.5f));
+        for (int i = 0; i < 22; ++i)
+            tick(invasion, invader);
+        check(SettlementWorld::TownAt(invader.WorldPosition()) == 0 &&
+                  invader.targetKind == EnemyTarget::Player,
+              "monster follows visible prey through the village boundary");
+
+        invader.SetWorldPosition(point(36.5f, 8.5f));
+        auto& witness = invasion.society.citizens[3];
+        witness.position = point(34.5f, 8.5f);
+        witness.profession = Profession::Merchant;
+        auto& guard = invasion.society.citizens[6];
+        guard.position = point(22.5f, 8.5f);
+        invasion.society.UpdateCitizen(invasion, 3, .05f);
+        check(witness.activity == Activity::Flee &&
+                  invasion.society.TownAlertEnemy(0) == invader.Id(),
+              "untrained witness reports an outskirts incursion and flees");
+        invasion.clock += .5;
+        invasion.society.BeginTick(invasion, .5f);
+        invasion.society.UpdateCitizen(invasion, 6, .05f);
+        check(guard.activity == Activity::FightMonster && guard.defenseEnemy == invader.Id(),
+              "reported threat dispatches a guard beyond individual detection range");
+        invader.SetWorldPosition(SettlementWorld::Center(1));
+        invasion.clock += .5;
+        invasion.society.BeginTick(invasion, .5f);
+        check(invasion.society.TownAlertEnemy(1) == invader.Id(),
+              "an intruder in a village center alerts defenders without a witness");
+
+        invader.species = EnemySpecies::AshGoat;
+        invader.health = invader.maximumHealth = invader.Profile().maximumHealth;
+        invader.SetWorldPosition(point(4.5f, 8.5f));
+        invader.ResetBrain(invader.WorldPosition());
+        invasion.Player().SetWorldPosition(SettlementWorld::Center(0));
+        invader.targetKind = EnemyTarget::Player;
+        invader.strike = invasion.Player().WorldPosition();
+        invader.warning = .01f;
+        tick(invasion, invader);
+        check(invasion.combat.projectiles.size() == 1 &&
+                  invasion.combat.projectiles[0].enemySource == invader.Id(),
+              "ranged animal launches a hostile projectile after its warning");
+        ActorUpdateContext shotContext;
+        shotContext.world = &invasion;
+        shotContext.dt = .05f;
+        if (!invasion.combat.projectiles.empty())
+        {
+            auto& shot = invasion.combat.projectiles[0];
+            for (int i = 0; i < 18 && invasion.Scene().Enabled(shot.Id()); ++i)
+                shot.Update(shotContext);
+        }
+        check(invasion.Player().health == 92,
+              "hostile projectile can damage the player at the village camp");
+    }
     std::stringstream societySave;
     resident.recovering = true;
     world.society.Write(societySave);

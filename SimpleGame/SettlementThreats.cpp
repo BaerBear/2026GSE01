@@ -4,6 +4,7 @@
 #include "PerformanceLog.h"
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 namespace prototype
 {
@@ -30,31 +31,116 @@ namespace prototype
         }
     }
 
+    void SettlementWorld::ReportTownMonster(
+        PrototypeWorld& world, int town, std::uint64_t enemy, int witness, bool central)
+    {
+        auto& alert = townAlerts[town];
+        if (alert.enemy && alert.expires > world.clock && alert.enemy != enemy &&
+            (alert.central || !central))
+            return;
+        if (alert.enemy != enemy || (central && !alert.central))
+        {
+            alert = {};
+            alert.enemy = enemy;
+            alert.central = central;
+            PerformanceLog::Get().Event("town_monster_alert town=" + std::to_string(town) +
+                                        " enemy=" + std::to_string(enemy) +
+                                        " witness=" + std::to_string(witness) +
+                                        " central=" + std::to_string(central));
+            if (TownAt(world.Player().WorldPosition()) == town)
+                world.notice = central ? L"마을 중심부에 몬스터가 접근했습니다."
+                                       : L"주민이 몬스터를 발견해 경비를 불렀습니다.";
+        }
+        alert.expires = world.clock + 3;
+    }
+
+    void SettlementWorld::UpdateTownDefense(PrototypeWorld& world, float dt)
+    {
+        townDefenseTimer -= dt;
+        if (townDefenseTimer > 0)
+            return;
+        townDefenseTimer = .45f;
+        for (auto& citizen : citizens)
+            citizen.defenseEnemy = 0;
+        for (int town = 0; town < TownCount; ++town)
+        {
+            auto& alert = townAlerts[town];
+            const auto* enemy = dynamic_cast<const EnemyActor*>(world.Scene().Find(alert.enemy));
+            if (alert.expires <= world.clock || !enemy || enemy->health <= 0 ||
+                TownAt(enemy->WorldPosition()) != town)
+                alert = {};
+            else if (alert.central && Distance(enemy->WorldPosition(), Center(town)) > 12)
+                alert.central = false;
+        }
+        for (const auto& enemy : world.combat.enemies)
+        {
+            if (enemy.health <= 0)
+                continue;
+            const auto position = enemy.WorldPosition();
+            const int town = TownAt(position);
+            if (town >= 0 && Distance(position, Center(town)) <= 12)
+                ReportTownMonster(world, town, enemy.Id(), -1, true);
+        }
+        for (int town = 0; town < TownCount; ++town)
+        {
+            auto& alert = townAlerts[town];
+            if (!alert.enemy)
+                continue;
+            const auto position = world.Scene().WorldPosition(alert.enemy);
+            std::vector<std::pair<float, int>> candidates;
+            for (std::size_t i = 0; i < citizens.size(); ++i)
+            {
+                const auto& citizen = citizens[i];
+                if (citizen.health <= citizen.maximumHealth * .4f || citizen.recovering ||
+                    citizen.hunger > 65 || CombatSkill(citizen.profession) < .7f ||
+                    citizen.activity == Activity::Migrate ||
+                    citizen.activity == Activity::DeliverMail)
+                    continue;
+                const float distance = Distance(citizen.position, position);
+                if (distance <= (alert.central ? 27.f : 18.f) && TownAt(citizen.position) == town)
+                    candidates.emplace_back(
+                        distance - (citizen.profession == Profession::Guard ? 4 : 0), int(i));
+            }
+            std::sort(candidates.begin(), candidates.end());
+            for (std::size_t i = 0; i < (std::min)(candidates.size(), std::size_t{4}); ++i)
+                citizens[candidates[i].second].defenseEnemy = alert.enemy;
+        }
+    }
+
     bool SettlementWorld::UpdateThreat(PrototypeWorld& world, std::size_t index, float dt)
     {
         auto& c = citizens[index];
+        const float skill = CombatSkill(c.profession);
+        const auto assigned = c.defenseEnemy;
         c.threatTimer -= dt;
         if (c.threatTimer <= 0)
         {
             c.monsterThreat = 0;
             float nearest = 8;
-            if (TownAt(c.position) < 0)
-                for (const auto& enemy : world.combat.enemies)
+            for (const auto& enemy : world.combat.enemies)
+            {
+                const float distance = Distance(c.position, enemy.WorldPosition());
+                if (enemy.health > 0 && world.Scene().Enabled(enemy.Id()) && distance <= nearest &&
+                    CanSee(c.position, enemy.WorldPosition()))
                 {
-                    const float distance = Distance(c.position, enemy.WorldPosition());
-                    if (enemy.health > 0 && world.Scene().Enabled(enemy.Id()) &&
-                        distance <= nearest && CanSee(c.position, enemy.WorldPosition()))
-                    {
-                        nearest = distance;
-                        c.monsterThreat = enemy.Id();
-                    }
+                    nearest = distance;
+                    c.monsterThreat = enemy.Id();
                 }
-            c.threatTimer = .35f;
+            }
+            if (c.monsterThreat && skill < .7f)
+            {
+                const int town = TownAt(c.position);
+                if (town >= 0 && TownAt(world.Scene().WorldPosition(c.monsterThreat)) == town)
+                    ReportTownMonster(world, town, c.monsterThreat, int(index), false);
+            }
+            if (!c.monsterThreat)
+                c.monsterThreat = assigned;
+            c.threatTimer = .32f + float(index % 7) * .012f;
         }
         auto monster = dynamic_cast<EnemyActor*>(world.Scene().Find(c.monsterThreat));
         if (monster &&
             (monster->health <= 0 || !world.Scene().Enabled(monster->Id()) ||
-             Distance(c.position, monster->WorldPosition()) > 10 || TownAt(c.position) >= 0))
+             (monster->Id() != assigned && Distance(c.position, monster->WorldPosition()) > 10)))
         {
             monster = nullptr;
             c.monsterThreat = 0;
@@ -88,8 +174,9 @@ namespace prototype
         input.health = c.health / c.maximumHealth;
         input.hunger = c.hunger / 100;
         input.aggression = c.weights[1];
-        input.combatSkill = CombatSkill(c.profession);
-        input.opponentStrength = monster ? (monster->boss ? 2.f : .45f) : 1;
+        input.combatSkill = skill;
+        input.opponentStrength =
+            monster ? (monster->boss ? 2.f : monster->maximumHealth / 72.f) : 1.f;
         input.nearbyThreats = threats;
         input.recovering = c.recovering;
         const auto decision = EvaluateSurvival(input);
@@ -102,12 +189,12 @@ namespace prototype
         c.restUtility = decision.rest;
         c.fightUtility = decision.fight;
         c.fleeUtility = decision.flee;
-        const bool flee = (monster && (c.recovering || decision.flee >= decision.fight)) ||
-                          (human && c.recovering);
+        const bool flee =
+            (monster && (c.recovering || skill < .7f || decision.flee >= decision.fight)) ||
+            (human && c.recovering);
         if (flee)
         {
-            if (c.activity != Activity::Flee || c.decision <= 0 ||
-                (c.route.empty() && c.repath <= 0) || Distance(c.position, c.destination) < .4f)
+            if (c.activity != Activity::Flee || c.decision <= 0)
             {
                 Position best = HomeDoor(c);
                 float score = -1e9f;
@@ -133,7 +220,6 @@ namespace prototype
                         return;
                     const float value = (std::min)(20.f, Distance(candidate, threat)) -
                                         Distance(candidate, c.position) * .25f +
-                                        (monster && TownAt(candidate) >= 0 ? 20.f : 0.f) -
                                         Distance(candidate, HomeDoor(c)) * .03f;
                     if (value > score)
                     {
@@ -166,7 +252,7 @@ namespace prototype
                 c.position = before;
                 c.route.clear();
                 c.waypoint = 0;
-                c.decision = 0;
+                c.decision = .25f;
             }
             return true;
         }
@@ -194,9 +280,14 @@ namespace prototype
             {
                 if (c.decision <= 0 || Distance(c.destination, monster->WorldPosition()) > 1)
                 {
-                    c.destination = monster->WorldPosition();
-                    c.route.clear();
-                    c.waypoint = 0;
+                    const int goal = NavigationCell(monster->WorldPosition());
+                    if (goal >= 0 && goal != NavigationCell(c.destination))
+                    {
+                        c.route.clear();
+                        c.waypoint = 0;
+                    }
+                    if (goal >= 0)
+                        c.destination = NavigationPosition(goal);
                     c.decision = .7f;
                 }
                 c.decision -= dt;
@@ -222,7 +313,7 @@ namespace prototype
         if (victim >= citizens.size() || amount <= 0 || !std::isfinite(amount))
             return;
         auto& c = citizens[victim];
-        if (c.health <= 0 || TownAt(c.position) >= 0)
+        if (c.health <= 0)
             return;
         c.health = (std::max)(0.f, c.health - amount);
         c.monsterThreat = monster;

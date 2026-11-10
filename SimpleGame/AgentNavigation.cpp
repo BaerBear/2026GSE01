@@ -11,8 +11,9 @@ namespace prototype
 {
     bool SettlementWorld::CanStand(Position position, float radius) const
     {
-        for (int y = -1; y <= 1; ++y)
-            for (int x = -1; x <= 1; ++x)
+        const int extent = radius > 0 ? 1 : 0;
+        for (int y = -extent; y <= extent; ++y)
+            for (int x = -extent; x <= extent; ++x)
             {
                 auto sample = position;
                 sample.x += x * radius;
@@ -58,8 +59,7 @@ namespace prototype
         const int start = NavigationCell(from), goal = NavigationCell(to);
         const auto passable = [&](int cell)
         {
-            return cell >= 0 && cell < int(walkable.size()) && walkable[cell] &&
-                   (!monster || TownAt(NavigationPosition(cell)) < 0);
+            return cell >= 0 && cell < int(walkable.size()) && walkable[cell];
         };
         if (!passable(start) || !passable(goal))
             return false;

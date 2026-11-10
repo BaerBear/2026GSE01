@@ -429,6 +429,7 @@ namespace prototype
         pathBudget = 4;
         monsterPathBudget = 4;
         UpdateWanted(world, dt);
+        UpdateTownDefense(world, dt);
         TickCommunication(world, dt);
         playerAttackTimer = (std::max)(0.f, playerAttackTimer - dt);
         for (auto& stock : wildlife)

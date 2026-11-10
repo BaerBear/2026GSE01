@@ -154,6 +154,7 @@ namespace prototype
             out << ",\"width\":" << TownSize << ",\"height\":" << TownSize << '}'
                 << ",\"mapColor\":[" << accent.r << ',' << accent.g << ',' << accent.b << ']';
             out << ",\"treasury\":" << town.treasury << ",\"stock\":" << town.stock
+                << ",\"alertEnemyId\":" << society.TownAlertEnemy(int(townId))
                 << ",\"relief\":" << town.relief
                 << ",\"restored\":" << (town.restored ? "true" : "false")
                 << ",\"buyFromNpcPrice\":" << society.Price(int(townId))
@@ -259,6 +260,9 @@ namespace prototype
             out << "{\"id\":" << enemy.Id() << ",\"boss\":" << (enemy.boss ? "true" : "false")
                 << ",\"health\":" << Number(enemy.health) << ",\"position\":";
             Location(out, enemy.WorldPosition());
+            out << ",\"name\":";
+            Text(out, enemy.Profile().name);
+            out << ",\"ranged\":" << (enemy.Profile().projectileSpeed > 0 ? "true" : "false");
             out << ",\"behavior\":\"" << EnemyActor::BehaviorName(enemy.behavior)
                 << "\",\"targetKind\":\""
                 << (enemy.targetKind == EnemyTarget::Player    ? "player"

@@ -37,7 +37,7 @@ namespace prototype
 
     void LevelOne::Write(std::ostream& out) const
     {
-        out << "LEVEL_ONE_4\n"
+        out << "LEVEL_ONE_5\n"
             << seed << ' ' << sequence << ' ' << level << ' ' << experience << ' ' << weapon << ' '
             << kills << ' ' << collected << ' ' << bossDefeated << ' ' << bossActive << ' '
             << autoAttack << ' ' << shotCooldown << ' ' << invulnerable << ' ' << magnetTime
@@ -53,7 +53,7 @@ namespace prototype
             WritePoint(out, enemy.brainReady ? enemy.patrol : enemy.WorldPosition());
             WritePoint(out, enemy.brainReady ? enemy.lastSeen : enemy.WorldPosition());
             out << int(enemy.targetKind) << ' ' << enemy.targetCitizen << ' '
-                << enemy.patrolSequence << ' ' << enemy.memory << '\n';
+                << enemy.patrolSequence << ' ' << enemy.memory << ' ' << int(enemy.species) << '\n';
         }
         out << drops.size() << '\n';
         for (const auto& drop : drops)
@@ -68,13 +68,14 @@ namespace prototype
         std::string tag;
         if (!(in >> tag) ||
             (tag != "LEVEL_ONE_1" && tag != "LEVEL_ONE_2" && tag != "LEVEL_ONE_3" &&
-             tag != "LEVEL_ONE_4") ||
+             tag != "LEVEL_ONE_4" && tag != "LEVEL_ONE_5") ||
             !(in >> seed >> sequence >> level >> experience >> weapon >> kills >> collected >>
               bossDefeated >> bossActive >> autoAttack >> shotCooldown >> invulnerable >>
               magnetTime))
             return false;
         const int storedChunkSize = tag == "LEVEL_ONE_1" ? 8 : ChunkSize;
-        const bool advanced = tag == "LEVEL_ONE_4";
+        const bool regional = tag == "LEVEL_ONE_5";
+        const bool advanced = regional || tag == "LEVEL_ONE_4";
         const bool large = advanced || tag == "LEVEL_ONE_3";
         if (level < 1 || level > 30 || weapon < 0 || weapon > 20 || experience < 0 ||
             experience >= ExperienceNeeded() || kills < 0 || kills > 1000000 || collected < 0 ||
@@ -83,7 +84,7 @@ namespace prototype
             return false;
         std::size_t count = 0;
         int bosses = 0;
-        if (!(in >> count) || count > 11)
+        if (!(in >> count) || count > (regional ? RegularEnemyLimit + 1 : 11))
             return false;
         enemies.clear();
         for (std::size_t i = 0; i < count; ++i)
@@ -93,9 +94,8 @@ namespace prototype
                 !ReadPoint(in, enemy.strike, storedChunkSize, large) ||
                 !(in >> enemy.boss >> enemy.health >> enemy.maximumHealth >> enemy.cooldown >>
                   enemy.warning) ||
-                !Bounded(enemy.health, enemy.boss ? 620.f : 32.f) || enemy.health <= 0 ||
-                enemy.maximumHealth != (enemy.boss ? 620.f : 32.f) || !Bounded(enemy.cooldown, 3) ||
-                !Bounded(enemy.warning, 1.1f))
+                !Bounded(enemy.health, enemy.maximumHealth) || enemy.health <= 0 ||
+                !Bounded(enemy.cooldown, 3) || !Bounded(enemy.warning, 1.1f))
                 return false;
             if (advanced)
             {
@@ -110,6 +110,13 @@ namespace prototype
                     ((target == int(EnemyTarget::Citizen)) != (enemy.targetCitizen >= 0)))
                     return false;
                 enemy.targetKind = static_cast<EnemyTarget>(target);
+                if (regional)
+                {
+                    int species = 0;
+                    if (!(in >> species) || species < 0 || species >= int(EnemySpecies::Count))
+                        return false;
+                    enemy.species = static_cast<EnemySpecies>(species);
+                }
                 enemy.brainReady = true;
                 enemy.behavior = enemy.warning > 0                       ? EnemyBehavior::Windup
                                  : enemy.targetKind != EnemyTarget::None ? EnemyBehavior::Chase
@@ -129,19 +136,14 @@ namespace prototype
                     enemy.memory = 2;
                 }
             }
+            if (enemy.maximumHealth != enemy.Profile().maximumHealth)
+                return false;
             bosses += enemy.boss ? 1 : 0;
-            if (SettlementWorld::TownAt(enemy.position) >= 0)
-            {
-                enemy.position = Altar();
-                enemy.position.y += enemy.boss ? 0 : 4 + float(i % 3);
-                enemy.position.Normalize();
-                enemy.strike = enemy.position;
-                enemy.warning = 0;
-                enemy.ResetBrain(enemy.position);
-            }
             Scene().Create<EnemyActor>(0, enemy);
         }
-        if (bosses != (bossActive ? 1 : 0) || ((bossActive || bossDefeated) && kills < 12))
+        if (bosses != (bossActive ? 1 : 0) ||
+            count - bosses > (regional ? RegularEnemyLimit : 10) ||
+            ((bossActive || bossDefeated) && kills < 12))
             return false;
         if (!(in >> count) || count > 516)
             return false;

@@ -205,7 +205,8 @@ class WorldOverview
             dot(npc, "npc", "#80d8c0", 3.5, "NPC #" + npc.id + " " + npc.name + " · " + npc.activity);
         for (const enemy of data.enemies)
             dot(enemy, "enemy", enemy.boss ? "#eaa2ff" : "#ff867e", enemy.boss ? 6 : 4,
-                (enemy.boss ? "보스" : "적") + " #" + enemy.id + " · HP " + Math.ceil(enemy.health) +
+                (enemy.name ?? (enemy.boss ? "보스" : "적")) + (enemy.ranged ? " · 원거리" : "") +
+                " #" + enemy.id + " · HP " + Math.ceil(enemy.health) +
                 " · " + ({ patrol: "순찰", chase: "추적", windup: "공격 준비", return: "복귀" }[enemy.behavior] ?? "대기") +
                 (enemy.targetKind === "npc" ? " → NPC #" + enemy.targetNpcId : enemy.targetKind === "player" ? " → 플레이어" : ""));
         dot(data.player, "player", "#ffe69d", 5, "플레이어 · HP " + Math.ceil(data.player.health));

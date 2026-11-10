@@ -108,84 +108,95 @@ namespace prototype
 
     void LevelOne::Spawn(const PrototypeWorld& world)
     {
-        const auto player = world.Player().WorldPosition();
-        if (!InRegion(player))
+        if (enemies.size() >= RegularEnemyLimit + (bossActive ? 1 : 0))
             return;
-        Position anchor = player;
-        const int town = SettlementWorld::TownAt(player);
-        if (town >= 0)
+        constexpr int townHabitatCount = SettlementWorld::TownCount * 2;
+        constexpr int habitatCount = townHabitatCount + 3;
+        std::array<Position, habitatCount> anchors{};
+        for (int town = 0; town < SettlementWorld::TownCount; ++town)
         {
-            // Large safe villages cannot fit the old player-centered spawn ring.
-            // Populate the closest outskirts, without putting enemies inside homes/streets.
+            const auto center = SettlementWorld::Center(town);
             const auto origin = SettlementWorld::Origin(town);
-            const float left = X(origin), top = Y(origin);
-            const std::array<Position, 4> exits = {At(left - 2, Y(player)),
-                                                   At(left + TownSize + 2, Y(player)),
-                                                   At(X(player), top - 2),
-                                                   At(X(player), top + TownSize + 2)};
-            float nearest = 1e9f;
-            for (const auto& exit : exits)
+            if (town % 2 == 0)
             {
-                const float distance = Distance(player, exit);
-                if (InRegion(exit) && distance < nearest)
-                {
-                    anchor = exit;
-                    nearest = distance;
-                }
+                anchors[town * 2] = At(X(origin) - 3.5f, Y(center));
+                anchors[town * 2 + 1] = At(X(origin) + TownSize + 3.5f, Y(center));
+            }
+            else
+            {
+                anchors[town * 2] = At(X(center), Y(origin) - 3.5f);
+                anchors[town * 2 + 1] = At(X(center), Y(origin) + TownSize + 3.5f);
             }
         }
+        for (int site = 0; site < 3; ++site)
+            anchors[townHabitatCount + site] = SettlementWorld::HuntingSite(site);
 
-        int regularCount = 0;
-        EnemyActor* dormant = nullptr;
-        for (auto& enemy : enemies)
+        std::array<int, habitatCount> population{};
+        int total = 0;
+        for (const auto& enemy : enemies)
         {
-            if (enemy.boss)
+            if (enemy.boss || enemy.health <= 0)
                 continue;
-            ++regularCount;
-            // Reuse only distant, inactive regular encounters. Boss progress is never moved.
-            bool nearbyCitizen = false;
-            for (const auto& citizen : world.society.citizens)
-                nearbyCitizen =
-                    nearbyCitizen ||
-                    (citizen.health > 0 && Distance(enemy.WorldPosition(), citizen.position) <=
-                                               enemy.DetectionRange() + 3);
-            if (!dormant && !enemy.Engaged() && !nearbyCitizen &&
-                Distance(enemy.WorldPosition(), player) > ChunkSize * 2 &&
-                Distance(enemy.WorldPosition(), anchor) > ChunkSize * 2)
-                dormant = &enemy;
+            const auto home = enemy.brainReady ? enemy.home : enemy.WorldPosition();
+            int closest = 0;
+            for (int site = 1; site < habitatCount; ++site)
+                if (Distance(home, anchors[site]) < Distance(home, anchors[closest]))
+                    closest = site;
+            ++population[closest];
+            ++total;
         }
-        if (regularCount >= 10 && !dormant)
+        if (total >= RegularEnemyLimit)
             return;
 
-        for (int attempt = 0; attempt < 64; ++attempt)
+        std::array<int, habitatCount> order{};
+        const int offset = int(Random() % habitatCount);
+        for (int i = 0; i < habitatCount; ++i)
+            order[i] = (i + offset) % habitatCount;
+        std::stable_sort(order.begin(),
+                         order.end(),
+                         [&](int a, int b)
+                         {
+                             return population[a] < population[b];
+                         });
+
+        for (int site : order)
         {
-            const float angle = float(Random() % 6283) * .001f;
-            const float distance = 6.5f + float(Random() % 300) * .01f;
-            Position p =
-                At(X(anchor) + std::cos(angle) * distance, Y(anchor) + std::sin(angle) * distance);
-            p = At(std::floor(X(p)) + .5f, std::floor(Y(p)) + .5f);
-            if (!InRegion(p) || !world.CanOccupy(p) || Distance(p, Camp()) < 5.2f ||
-                SettlementWorld::TownAt(p) >= 0)
-                continue;
-            bool occupied = false;
-            for (const auto& enemy : enemies)
-                occupied = occupied || Distance(p, enemy.WorldPosition()) < 1;
-            if (occupied)
-                continue;
-            const bool reused = regularCount >= 10;
-            auto& enemy = reused ? *dormant : Scene().Create<EnemyActor>(0);
-            enemy.SetWorldPosition(p);
-            enemy.ResetBrain(p);
-            enemy.strike = p;
-            enemy.warning = 0;
-            enemy.cooldown = 2;
-            enemy.flash = 0;
-            PerformanceLog::Get().Event(
-                std::string(reused ? "enemy_relocated" : "enemy_spawned") +
-                " id=" + std::to_string(enemy.Id()) + " x=" + std::to_string(X(p)) +
-                " y=" + std::to_string(Y(p)) + " player_town=" + std::to_string(town) +
-                " regular_count=" + std::to_string(reused ? regularCount : regularCount + 1));
-            return;
+            const auto anchor = anchors[site];
+            for (int attempt = 0; attempt < 16; ++attempt)
+            {
+                const int spread = site < townHabitatCount ? 2 : 6;
+                const int dx = int(Random() % (spread * 2 + 1)) - spread;
+                const int dy = int(Random() % (spread * 2 + 1)) - spread;
+                const auto p =
+                    At(std::floor(X(anchor)) + .5f + dx, std::floor(Y(anchor)) + .5f + dy);
+                if (SettlementWorld::TownAt(p) >= 0 || !world.society.CanStand(p) ||
+                    Distance(p, world.Player().WorldPosition()) < 4)
+                    continue;
+                bool occupied = false;
+                for (const auto& enemy : enemies)
+                    if (Distance(p, enemy.WorldPosition()) < 2.5f)
+                    {
+                        occupied = true;
+                        break;
+                    }
+                if (occupied)
+                    continue;
+
+                auto& enemy = Scene().Create<EnemyActor>(0);
+                enemy.species =
+                    static_cast<EnemySpecies>((site + population[site]) % int(EnemySpecies::Count));
+                enemy.health = enemy.maximumHealth = enemy.Profile().maximumHealth;
+                enemy.SetWorldPosition(p);
+                enemy.ResetBrain(p);
+                enemy.strike = p;
+                enemy.cooldown = .6f;
+                PerformanceLog::Get().Event("enemy_spawned id=" + std::to_string(enemy.Id()) +
+                                            " habitat=" + std::to_string(site) +
+                                            " species=" + std::to_string(int(enemy.species)) +
+                                            " x=" + std::to_string(X(p)) +
+                                            " y=" + std::to_string(Y(p)));
+                return;
+            }
         }
     }
 
@@ -241,16 +252,11 @@ namespace prototype
     {
         if (!Scene().Enabled(world.Player().Id()))
             return;
-        if (!InRegion(world.Player().WorldPosition()))
-        {
-            projectiles.clear();
-            return;
-        }
         spawnTimer -= dt;
         if (spawnTimer <= 0)
         {
             Spawn(world);
-            spawnTimer = bossActive ? 5.f : 2.5f;
+            spawnTimer = enemies.size() < 17 ? .65f : 2.5f;
         }
     }
 
@@ -297,7 +303,11 @@ namespace prototype
         weapon = 0;
         Player().health = MaximumHealth();
         Player().ResetMovement();
-        projectiles.clear();
+        projectiles.RemoveIf(
+            [](const ProjectileActor& shot)
+            {
+                return !shot.enemySource || shot.targetCitizen < 0;
+            });
         invulnerable = 2;
         shotCooldown = 0;
         magnetTime = 0;
