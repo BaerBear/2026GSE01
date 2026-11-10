@@ -99,19 +99,6 @@ namespace prototype
         return 20 + (level - 1) * 15;
     }
 
-    std::wstring LevelOne::Objective() const
-    {
-        if (bossActive)
-            return L"재 먹는 사냥개 그라브 · 붉은 예고 원을 피하세요";
-        if (bossDefeated)
-            return L"레벨 1 완료 · F로 제단 재도전 / 파밍은 계속할 수 있습니다";
-        if (kills >= 12)
-            return L"보스 해금! 모닥불 오른쪽 제단에 접근해 F로 소환하세요";
-        if (collected == 0)
-            return L"첫 파밍 · 마을 경계 밖에서 적 탐색 → 자동 사격 → 드랍 습득";
-        return L"파밍 훈련 · 적 처치 " + std::to_wstring(kills) + L" / 12 → 보스 제단 해금";
-    }
-
     std::uint64_t LevelOne::Random()
     {
         ++sequence;

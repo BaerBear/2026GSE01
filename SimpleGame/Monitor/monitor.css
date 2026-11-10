@@ -21,6 +21,12 @@ button:disabled { opacity: .4; cursor: default; }
 button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid #c6d991; outline-offset: 3px; }
 #download { margin-left: 10px; font-size: 12px; }
 #error { background: #412c22; border: 1px solid #916a48; padding: 14px; border-radius: 8px; color: #ffdcab; }
+.controls { margin-bottom: 24px; }
+.controls summary { cursor: pointer; color: #e8d7a2; font-weight: 600; }
+.controls summary:focus-visible { outline: 2px solid #c6d991; outline-offset: 4px; }
+.controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 24px; margin-top: 22px; }
+.controls h3 { font-size: 15px; }
+.controls kbd { display: inline-block; padding: 0 4px; border: 1px solid #536748; border-radius: 4px; background: #142018; color: #e8d7a2; }
 .summary { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 32px; }
 .metric, .panel, .town { background: #19241e; border: 1px solid #33453b; border-radius: 10px; padding: 22px; }
 .metric .value { font-size: 30px; margin: 12px 0 8px; font-variant-numeric: tabular-nums; color: #e8d7a2; }

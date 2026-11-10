@@ -24,6 +24,7 @@
 #include <cmath>
 #include <functional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace prototype
@@ -58,9 +59,9 @@ namespace prototype
             std::array<bool, GLFW_KEY_LAST + 1> keys{};
             float zoom = 1.0f;
             bool journal = false;
-            bool showRange = true;
-            bool societyPanel = true;
-            int citizenPage = 0;
+            bool showRange = false;
+            std::wstring activeNotice;
+            double noticeUntil = 0;
             bool focused = false;
             bool iconified = false;
             bool savedOnExit = false;
@@ -750,21 +751,16 @@ namespace prototype
                 const auto appearance = artPreview ? art.Resident(c.rosterId, c.heir) : nullptr;
                 if (appearance)
                     canvas.Oval(p, 10 * zoom, 4 * zoom, Ink(7, 12, 14, .4f));
-                if (!appearance ||
-                    !models.Draw(canvas, *appearance, actor.Id(), position, p, zoom, world.clock))
+                if (!appearance || !models.Draw(canvas,
+                                                *appearance,
+                                                actor.Id(),
+                                                position,
+                                                p,
+                                                zoom,
+                                                world.clock))
                     Person(p, colors[int(c.profession)], false, c.profession == Profession::Keeper);
-                const float healthY = p.y - (appearance ? 70 : 49) * zoom;
-                canvas.Rect(p.x - 13 * zoom, healthY, 26 * zoom, 3 * zoom, Ink(29, 31, 34));
-                canvas.Rect(p.x - 13 * zoom,
-                            healthY,
-                            26 * zoom * c.health / c.maximumHealth,
-                            3 * zoom,
-                            c.crime > 0 ? Ink(218, 97, 81) : Ink(126, 181, 134));
-                if (c.activity == Activity::Raid)
+                if (c.activity == Activity::Raid && c.target == -2)
                     WorldRing(position, .5f, Ink(228, 85, 64, .8f), 2);
-                if (c.goods > 0)
-                    canvas.Rect(
-                        p.x + 7 * zoom, p.y - 17 * zoom, 7 * zoom, 9 * zoom, Ink(158, 122, 67));
             }
 
             void DrawWorld()
@@ -919,7 +915,8 @@ namespace prototype
             {
                 if (actor.kind == SceneryKind::Camp)
                 {
-                    WorldRing(position, 3.3f, Ink(164, 186, 114, .35f));
+                    if (showRange)
+                        WorldRing(position, 3.3f, Ink(164, 186, 114, .35f));
                     return;
                 }
                 const auto altar = Project(position);
@@ -1034,6 +1031,8 @@ namespace prototype
                                         Ink(179, 183, 170));
                     }
                 }
+                if (enemy.boss || enemy.health >= enemy.maximumHealth)
+                    return;
                 canvas.Rect(p.x - 14 * size, p.y - 47 * size, 28 * size, 3 * zoom, Ink(27, 28, 34));
                 canvas.Rect(p.x - 14 * size,
                             p.y - 47 * size,
@@ -1042,107 +1041,83 @@ namespace prototype
                             Ink(208, 92, 88));
             }
 
-            void DrawCombatUI()
+            void DrawPlayerStatus()
             {
                 const auto& fight = world.combat;
-                if (!journal && !world.dialogueOpen && !societyPanel)
+                const auto& society = world.society;
+                constexpr float width = 226;
+                Panel(24, 24, 254, 75);
+                canvas.Text(38,
+                            33,
+                            L"Lv. " + std::to_wstring(fight.level) + L"   ·   무기 +" +
+                                std::to_wstring(fight.weapon),
+                            15,
+                            Ink(227, 207, 160),
+                            width,
+                            true);
+                canvas.Text(38,
+                            53,
+                            L"체력 " + std::to_wstring(int(world.Player().health)) + L" / " +
+                                std::to_wstring(int(fight.MaximumHealth())),
+                            13,
+                            Ink(220, 214, 191),
+                            width);
+                const float hp =
+                    std::clamp(world.Player().health / fight.MaximumHealth(), 0.f, 1.f);
+                const float xp =
+                    std::clamp(float(fight.experience) / fight.ExperienceNeeded(), 0.f, 1.f);
+                canvas.Rect(38, 74, width, 6, Ink(51, 42, 43));
+                canvas.Rect(38, 74, width * hp, 6, Ink(196, 103, 85));
+                canvas.Rect(38, 86, width, 3, Ink(35, 53, 59));
+                canvas.Rect(38, 86, width * xp, 3, Ink(132, 178, 194));
+                if (society.playerCrime > 0 || society.pk || !fight.autoAttack || fight.magnetTime > 0)
                 {
-                    Panel(30, 157, 360, 230);
-                    canvas.Text(48, 169, L"레벨 1 · 재의 벌판", 21, Ink(234, 207, 155), 330, true);
-                    canvas.Text(48,
-                                205,
-                                L"성장 Lv." + std::to_wstring(fight.level) + L"  /  무기 +" +
-                                    std::to_wstring(fight.weapon),
-                                17,
-                                Ink(211, 214, 190),
-                                325);
-                    canvas.Text(48,
-                                233,
-                                L"경험치 " + std::to_wstring(fight.experience) + L" / " +
-                                    std::to_wstring(fight.ExperienceNeeded()),
-                                14,
-                                Ink(155, 191, 224),
-                                325);
-                    canvas.Rect(48, 259, 321, 5, Ink(35, 53, 67));
-                    canvas.Rect(48,
-                                259,
-                                321.f * fight.experience / fight.ExperienceNeeded(),
-                                5,
-                                Ink(115, 177, 229));
-                    canvas.Text(48,
-                                276,
-                                L"공격력 " + std::to_wstring(int(fight.Damage())) +
-                                    L"  /  발사 간격 " +
-                                    std::to_wstring(int(fight.ShotInterval() * 1000)) + L"ms",
-                                15,
-                                Ink(200, 188, 157),
-                                325);
-                    canvas.Text(48,
-                                306,
-                                std::wstring(L"T 자동 사격 ") +
-                                    (fight.autoAttack ? L"ON" : L"OFF") + L"  /  R 사거리 표시",
-                                15,
-                                Ink(169, 191, 184),
-                                325);
-                    canvas.Text(48,
-                                338,
-                                fight.magnetTime > 0
-                                    ? L"자석 효과 " + std::to_wstring(int(fight.magnetTime)) + L"초"
-                                    : L"드랍 근처로 이동하면 자동 습득",
-                                15,
-                                Ink(157, 219, 168),
-                                325);
-                    Panel(30, 405, 360, 81);
-                    canvas.Text(
-                        48, 416, L"파랑: 영혼석  ·  금색: 무기 강화", 14, Ink(197, 191, 159), 325);
-                    canvas.Text(
-                        48, 446, L"빨강: 체력 회복  ·  초록: 자석", 14, Ink(181, 195, 175), 325);
+                    std::wstring status;
+                    if (society.playerCrime > 0)
+                        status += L"수배  ";
+                    if (society.pk)
+                        status += L"PK 켜짐  ";
+                    if (!fight.autoAttack)
+                        status += L"자동 사격 꺼짐  ";
+                    if (fight.magnetTime > 0)
+                        status +=
+                            L"자석 " + std::to_wstring(int(std::ceil(fight.magnetTime))) + L"초";
+                    Panel(24, 104, 254, 30);
+                    canvas.Text(38, 110, status, 12, Ink(224, 169, 123), width);
                 }
-                if (!world.dialogueOpen)
+            }
+
+            void DrawObjective()
+            {
+                const auto& fight = world.combat;
+                const auto position = world.Player().WorldPosition();
+                if (fight.bossActive)
                 {
-                    Panel(420, 145, 534, 74);
-                    canvas.Text(437, 155, fight.Objective(), 16, Ink(228, 204, 161), 497);
-                    if (!LevelOne::InRegion(world.Player().WorldPosition()))
-                        canvas.Text(437,
-                                    194,
-                                    L"파밍 구역 밖 · 지역 (0, 0)으로 돌아가세요",
-                                    12,
-                                    Ink(158, 176, 174),
-                                    495);
-                    else if (!fight.bossActive && fight.kills >= 12)
-                    {
-                        const auto altar = Project(LevelOne::Altar());
-                        std::wstring direction = altar.x > 660   ? L"오른쪽"
-                                                 : altar.x < 620 ? L"왼쪽"
-                                                                 : L"정면";
-                        canvas.Text(437,
-                                    194,
-                                    L"제단: 화면 " + direction + L" · 거리 " +
-                                        std::to_wstring(int(Distance(world.Player().WorldPosition(),
-                                                                     LevelOne::Altar()))),
-                                    12,
-                                    Ink(181, 155, 175),
-                                    495);
-                    }
                     for (const auto& enemy : fight.enemies)
                     {
-                        if (!enemy.boss)
+                        if (!enemy.boss || enemy.health <= 0 ||
+                            Distance(position, enemy.WorldPosition()) > 14)
                             continue;
-                        Panel(450, 235, 470, 54);
-                        canvas.Text(467,
-                                    241,
-                                    L"그라브  " + std::to_wstring(int(enemy.health)) + L" / 620",
-                                    18,
-                                    Ink(233, 146, 145),
-                                    435,
-                                    true);
-                        canvas.Rect(467,
-                                    276,
-                                    436 * enemy.health / enemy.maximumHealth,
-                                    5,
-                                    Ink(194, 74, 95));
+                        Panel(444, 24, 392, 53);
+                        canvas.TextCentered(
+                            {640, 43}, L"재 먹는 사냥개 그라브", 16, Ink(239, 184, 163), 362, true);
+                        canvas.Rect(459, 62, 362, 5, Ink(61, 38, 44));
+                        canvas.Rect(
+                            459, 62, 362 * enemy.health / enemy.maximumHealth, 5, Ink(194, 74, 95));
+                        return;
                     }
                 }
+                if (fight.bossActive || fight.bossDefeated || !LevelOne::InRegion(position))
+                    return;
+                Panel(978, 24, 278, 56);
+                canvas.Text(992, 33, L"재의 벌판", 15, Ink(228, 204, 161), 248, true);
+                const auto altar = LevelOne::Altar();
+                const std::wstring objective =
+                    fight.kills < 12
+                        ? L"적 처치 " + std::to_wstring(fight.kills) + L" / 12"
+                        : L"보스 제단까지 " + std::to_wstring(int(Distance(position, altar))) +
+                              L"타일";
+                canvas.Text(992, 55, objective, 13, Ink(197, 191, 166), 248);
             }
 
             void DrawScreenLayer(ScreenLayer layer)
@@ -1156,95 +1131,46 @@ namespace prototype
                         DrawAtmosphere();
                     else
                     {
-                        DrawLabels();
                         DrawUI();
                     }
                 }
             }
 
-            void DrawLabels()
+            void DrawInteractionPrompt()
             {
-                const int conversationTarget = world.society.ConversationTarget(world);
-                for (std::size_t i = 0; i < world.society.citizens.size(); ++i)
+                const auto player = world.Player().WorldPosition();
+                const auto draw = [&](Position position, float height, const std::wstring& label)
                 {
-                    const auto& citizen = world.society.citizens[i];
-                    if (Distance(citizen.position, world.Player().WorldPosition()) > 5)
-                        continue;
-                    const auto p = Project(citizen.position);
-                    canvas.Text(p.x - 52,
-                                p.y - (artPreview ? 91 : 69) * zoom,
-                                world.society.Name(i) + L" · " +
-                                    (int(i) == conversationTarget
-                                         ? L"대화 대상"
-                                         : SettlementWorld::ActivityName(citizen.activity)),
-                                12,
-                                int(i) == conversationTarget ? Ink(255, 224, 139)
-                                : citizen.health > 0         ? Ink(201, 205, 174)
-                                                             : Ink(142, 139, 135),
-                                190);
-                }
-                for (int town = 0; town < SettlementWorld::TownCount; ++town)
+                    const auto p = Project(position);
+                    const float y = p.y - height * zoom;
+                    Keycap(p.x, y, L"F");
+                    canvas.TextCentered({p.x, y - 29}, label, 14, Ink(248, 225, 170), 246, true);
+                };
+
+                if (Distance(player, LevelOne::Altar()) < 2.f)
                 {
-                    const auto p = Project(SettlementWorld::Market(town));
-                    if (OnScreen(p))
-                        canvas.Text(p.x - 65,
-                                    p.y - 86 * zoom,
-                                    SettlementWorld::TownName(town),
-                                    14,
-                                    Ink(224, 191, 131),
-                                    210);
+                    draw(LevelOne::Altar(), 53, L"보스 제단");
+                    return;
                 }
-                world.Scene().VisitVisible(
-                    [&](const Actor& actor, const Position& position)
-                    {
-                        const auto npc = dynamic_cast<const SceneryActor*>(&actor);
-                        if (!npc || Distance(position, world.Player().WorldPosition()) >= 5)
-                            return;
-                        const auto p = Project(position);
-                        if (npc->kind == SceneryKind::Gate)
-                        {
-                            const auto& theme = GetTownTheme(npc->town);
-                            canvas.Text(p.x - 80,
-                                        p.y - 73 * zoom,
-                                        std::wstring(SettlementWorld::TownName(npc->town)) +
-                                            L" · 입구",
-                                        12,
-                                        Ink(theme.accent.r, theme.accent.g, theme.accent.b),
-                                        220);
-                        }
-                        else if (npc->kind == SceneryKind::House &&
-                                 npc->record < world.society.homes.size())
-                        {
-                            const auto& home = world.society.homes[npc->record];
-                            const auto title =
-                                home.owner < 0
-                                    ? std::wstring(L"빈집")
-                                    : world.society.Name(std::size_t(home.owner)) + L"의 집";
-                            canvas.TextCentered(
-                                {p.x, p.y - 74 * zoom}, title, 11, Ink(211, 202, 168), 190);
-                        }
-                        else if (npc->kind == SceneryKind::Guide)
-                            canvas.Text(p.x - 51,
-                                        p.y - 65 * zoom,
-                                        L"라우 · 모닥불지기",
-                                        14,
-                                        Ink(213, 196, 148),
-                                        150);
-                        else if (npc->kind == SceneryKind::Echo)
-                            canvas.Text(p.x - 38,
-                                        p.y - 61 * zoom,
-                                        L"계승자 " + std::to_wstring(npc->record + 1),
-                                        14,
-                                        MoodColor(world.echoes[npc->record].inherited.Mood()),
-                                        180);
-                    });
-                // Draw the one actionable key prompt last so nearby labels do not cover it.
-                if (conversationTarget >= 0)
+
+                const int target = world.society.ConversationTarget(world);
+                if (target >= 0)
                 {
-                    const auto p = Project(world.society.citizens[conversationTarget].position);
-                    const float nameTop = p.y - (artPreview ? 91 : 69) * zoom;
-                    Keycap(p.x, nameTop - 26, L"F");
+                    const auto& citizen = world.society.citizens[target];
+                    const bool hasModel =
+                        artPreview && art.Resident(citizen.rosterId, citizen.heir);
+                    draw(citizen.position, hasModel ? 94.f : 70.f, world.society.Name(target));
+                    return;
                 }
+
+                const int town = SettlementWorld::TownAt(player);
+                if (town >= 0 && Distance(player, SettlementWorld::Market(town)) <= 2.5f)
+                {
+                    draw(SettlementWorld::Market(town), 85, L"마을 게시판");
+                    return;
+                }
+                if (world.mysteryStage > 0 && Distance(player, SettlementWorld::RuinSite()) < 2.5f)
+                    draw(SettlementWorld::RuinSite(), 70, L"폐탑 조사");
             }
 
             void Keycap(float centerX, float centerY, const std::wstring& key)
@@ -1287,227 +1213,40 @@ namespace prototype
                 canvas.Rect(x + 3, y, w - 3, 1, Ink(100, 112, 105, .4f));
             }
 
-            void DrawSocietyUI()
-            {
-                const auto& society = world.society;
-                Panel(30, 157, 360, 470);
-                canvas.Text(48,
-                            168,
-                            L"N 주민 현황 · 생존 " + std::to_wstring(society.Living()) + L" / " +
-                                std::to_wstring(society.citizens.size()),
-                            19,
-                            Ink(224, 207, 160),
-                            325,
-                            true);
-                canvas.Text(48,
-                            203,
-                            L"소지금 " + std::to_wstring(society.playerCoins) + L" · 물품 " +
-                                std::to_wstring(society.playerGoods) +
-                                (society.pk ? L" · PK ON" : L" · PK OFF"),
-                            15,
-                            society.pk ? Ink(231, 134, 107) : Ink(160, 203, 177),
-                            325);
-                canvas.Text(48,
-                            229,
-                            L"수배 " + std::to_wstring(society.playerCrime) + L" · 사건 " +
-                                std::to_wstring(society.history.size()) + L" · PgUp/PgDn",
-                            14,
-                            Ink(175, 184, 178),
-                            325);
-                const std::size_t first = std::size_t(citizenPage) * 12;
-                for (std::size_t i = first; i < (std::min)(first + 12, society.citizens.size());
-                     ++i)
-                {
-                    const auto& c = society.citizens[i];
-                    canvas.Text(48,
-                                263 + float(i - first) * 23,
-                                society.Name(i) + L" · " +
-                                    SettlementWorld::ActivityName(c.activity) + L" · " +
-                                    std::to_wstring(int(c.health)) + L"HP / " +
-                                    std::to_wstring(c.coins) + L"전",
-                                13,
-                                c.health > 0 ? Ink(192, 198, 177) : Ink(132, 118, 111),
-                                325);
-                }
-                const int town = SettlementWorld::TownAt(world.Player().WorldPosition());
-                canvas.Text(48,
-                            555,
-                            town >= 0 ? SettlementWorld::TownName(town) : L"야외 · 사냥터와 교역로",
-                            15,
-                            Ink(225, 190, 133),
-                            325);
-                if (town >= 0)
-                    canvas.Text(48,
-                                584,
-                                L"시장 재고 " + std::to_wstring(society.towns[town].stock) +
-                                    L" · 매입 " + std::to_wstring(society.Price(town)) +
-                                    L" / 판매 " + std::to_wstring(society.Price(town) + 2),
-                                13,
-                                Ink(174, 188, 173),
-                                325);
-                else
-                    canvas.Text(48,
-                                584,
-                                L"초록 깃발: 사냥터 · 붉은 원: 교전 중",
-                                13,
-                                Ink(174, 188, 173),
-                                325);
-                Panel(982, 176, 268, 370);
-                const int nearestCitizenIndex = society.Nearest(world.Player().WorldPosition(), 6);
-                if (nearestCitizenIndex >= 0)
-                {
-                    const auto& c = society.citizens[nearestCitizenIndex];
-                    canvas.Text(999,
-                                190,
-                                society.Name(nearestCitizenIndex) + L" · " +
-                                    SettlementWorld::JobName(c.profession),
-                                17,
-                                Ink(225, 202, 151),
-                                235,
-                                true);
-                    canvas.Text(
-                        999,
-                        235,
-                        L"목표: " + std::wstring(SettlementWorld::AmbitionName(c.ambition)) +
-                            L"\n거점: " + SettlementWorld::TownName(c.home) + L"\n체력 " +
-                            std::to_wstring(int(c.health)) + L" / " +
-                            std::to_wstring(int(c.maximumHealth)) + L"\n자산 " +
-                            std::to_wstring(c.coins) + L" · 물품 " + std::to_wstring(c.goods) +
-                            L"\n깨달음 " + std::to_wstring(int(c.insight)) + L" · 약탈 가중치 " +
-                            std::to_wstring(int(c.weights[1] * 100)) + L"%" + L"\n신뢰 " +
-                            std::to_wstring(int(c.relationship[0])) + L" / 원한 " +
-                            std::to_wstring(int(c.relationship[3])),
-                        14,
-                        Ink(184, 198, 183),
-                        235);
-                }
-                else
-                    canvas.Text(999,
-                                192,
-                                L"주변 6칸 안에 살아 있는 주민이 없습니다.",
-                                16,
-                                Ink(184, 198, 183),
-                                230);
-                canvas.Text(999,
-                            468,
-                            society.ledger == 2   ? L"장부 공개: 완료 · 영속 기록"
-                            : society.ledger == 1 ? L"장부 확보: 공개 여부 확인"
-                                                  : L"방앗간 마을에서 장부를 찾으세요.",
-                            14,
-                            Ink(187, 174, 208),
-                            235);
-                if (!society.history.empty())
-                {
-                    Panel(420, 568, 534, 79);
-                    canvas.Text(438, 578, L"최근 세계 기록", 14, Ink(224, 203, 160), 495);
-                    canvas.Text(438,
-                                606,
-                                society.EventText(society.history.back()),
-                                14,
-                                Ink(182, 196, 181),
-                                495);
-                }
-            }
-
             void DrawUI()
             {
-                DrawCombatUI();
-                if (societyPanel && !journal && !world.dialogueOpen)
-                    DrawSocietyUI();
-                Panel(30, 28, 360, 106);
-                canvas.Text(50, 40, L"재의 계보", 29, Ink(233, 219, 184), 320, true);
-                canvas.Text(51, 83, L"에르디아 · 두 마을과 독립된 삶", 15, Ink(152, 173, 168), 310);
-                canvas.Text(51,
-                            108,
-                            L"2026GSE01  /  하나의 죽음, 하나의 생명",
-                            12,
-                            Ink(132, 143, 133),
-                            320);
-                Panel(420, 28, 534, 124);
-                const auto& fx = post.settings;
-                const std::wstring status = !post.Ready() ? L"후처리 초기화 실패 · 기본 렌더링"
-                                            : fx.enabled  ? L"HDR 후처리 켜짐"
-                                                          : L"후처리 꺼짐 · 기본 렌더링";
-                canvas.Text(438, 40, L"F6  " + status, 17, Ink(211, 196, 159), 505);
-                canvas.Text(438,
-                            66,
-                            artPreview && models.Ready()
-                                ? L"Art v2 · GPU 스키닝 | F11 비교 · F12 다시 읽기"
-                                : L"기존 그래픽 | F11 에셋 전환 · F12 다시 읽기",
-                            13,
-                            Ink(155, 190, 174),
-                            535);
-                canvas.Text(438,
-                            90,
-                            std::wstring(L"F7 블룸 ") + (fx.bloom ? L"ON" : L"OFF") +
-                                L"   F8 비네트 " + (fx.vignette ? L"ON" : L"OFF") +
-                                L"   F9 가장자리 블러 " + (fx.edgeBlur ? L"ON" : L"OFF"),
-                            13,
-                            Ink(153, 174, 172),
-                            505);
-                const int exposureTenths = int(std::round(fx.exposure * 10));
-                canvas.Text(438,
-                            118,
-                            L"[ / ] 노출 " + std::to_wstring(exposureTenths / 10) + L"." +
-                                std::to_wstring(exposureTenths % 10) + L"  ·  UI는 후처리 제외",
-                            13,
-                            Ink(132, 150, 147),
-                            505);
-                Panel(982, 28, 268, 134);
-                canvas.Text(1000,
-                            40,
-                            L"삶 " + std::to_wstring(world.echoes.size() + 1) + L"  ·  계승자 " +
-                                std::to_wstring(world.echoes.size()),
-                            19,
-                            Ink(217, 217, 191),
-                            230,
-                            true);
-                canvas.Text(1000,
-                            72,
-                            L"체력  " + std::to_wstring(int(world.Player().health)) + L" / " +
-                                std::to_wstring(int(world.combat.MaximumHealth())),
-                            14,
-                            Ink(174, 181, 166),
-                            230);
-                canvas.Rect(1000, 98, 230, 5, Ink(44, 57, 58));
-                canvas.Rect(1000,
-                            98,
-                            230 * world.Player().health / world.combat.MaximumHealth(),
-                            5,
-                            Ink(215, 160, 90));
-                canvas.Text(1000,
-                            114,
-                            std::wstring(L"현재 감정 · ") + MoodNames[world.feeling],
-                            16,
-                            MoodColor(world.feeling),
-                            230);
-                if (world.NearestFire() < 2.5f && !world.dialogueOpen)
-                    canvas.Text(515,
-                                466,
-                                L"E를 누르고 있으면 불 곁에서 쉽니다",
-                                15,
-                                Ink(229, 187, 120),
-                                320);
-                Panel(30, 668, 1220, 104);
-                canvas.Text(50, 681, world.notice, 17, Ink(216, 208, 180), 1170);
-                canvas.Text(
-                    50,
-                    719,
-                    L"WASD 이동 · Shift 달리기 · Space 대쉬 · F 대화 · B 구매 · V 판매 · H 치료 · P PK · X 공격",
-                    15,
-                    Ink(164, 187, 183),
-                    1150);
-                canvas.Text(
-                    50,
-                    746,
-                    L"N 주민 현황/전투 현황 · E 모닥불 회복 · T 자동 사격 · R 사거리 · K 죽음 · J 기록 · F5 저장 · Esc 종료",
-                    13,
-                    Ink(123, 146, 147),
-                    1150);
-                if (journal && !world.dialogueOpen)
+                if (world.deathEffect <= 0 && !world.dialogueOpen)
                 {
-                    Panel(30, 157, 380, 390);
-                    canvas.Text(50, 175, L"삶의 기록", 23, Ink(219, 204, 171), 330, true);
+                    DrawPlayerStatus();
+                    DrawObjective();
+                    if (!journal)
+                    {
+                        DrawInteractionPrompt();
+                        if (world.Player().health < world.combat.MaximumHealth() &&
+                            world.NearestFire() < 2.5f)
+                        {
+                            Panel(563, 692, 154, 31);
+                            canvas.TextCentered(
+                                {640, 707}, L"E 길게 · 휴식", 14, Ink(229, 187, 120), 134);
+                        }
+                    }
+                    if (!activeNotice.empty() && world.clock < noticeUntil)
+                    {
+                        Panel(296, 739, 688, 46);
+                        canvas.TextCentered({640, 761}, activeNotice, 14, Ink(232, 222, 193), 656);
+                    }
+                }
+                if (journal && !world.dialogueOpen && world.deathEffect <= 0)
+                {
+                    Panel(24, 148, 380, 358);
+                    canvas.Text(50,
+                                175,
+                                L"삶의 기록 · " + std::to_wstring(world.echoes.size() + 1) +
+                                    L"번째 삶",
+                                23,
+                                Ink(219, 204, 171),
+                                330,
+                                true);
                     canvas.Text(50,
                                 216,
                                 L"걷기 " + std::to_wstring(int(world.life.walking)) +
@@ -1532,9 +1271,8 @@ namespace prototype
                                 330);
                     canvas.Text(50,
                                 309,
-                                L"지역 (" + std::to_wstring(world.Player().WorldPosition().cx) +
-                                    L", " + std::to_wstring(world.Player().WorldPosition().cy) +
-                                    L") · 활성 청크 " + std::to_wstring(world.chunks.size()),
+                                L"소지금 " + std::to_wstring(world.society.playerCoins) +
+                                    L" · 물품 " + std::to_wstring(world.society.playerGoods),
                                 14,
                                 Ink(139, 158, 154),
                                 330);
@@ -1558,34 +1296,18 @@ namespace prototype
                                     Ink(141, 169, 174),
                                     330);
                     }
-                    canvas.Text(50,
-                                507,
-                                L"대화: 로컬 사실 / 주민: 목표 기반 행동",
-                                12,
-                                Ink(121, 144, 143),
-                                330);
                 }
                 if (world.dialogueOpen)
                 {
                     Panel(190, 370, 900, 274);
                     canvas.Text(215, 389, world.dialogueName, 23, Ink(231, 196, 133), 845, true);
                     canvas.Text(215, 431, world.dialogueText, 19, Ink(211, 218, 204), 840);
-                    canvas.Text(
-                        215,
-                        563,
+                    const wchar_t* choices =
                         world.society.speaker >= 0
                             ? L"1 물품 기부 (1개)      2 알려진 단서 / 방앗간 장부      3 삶의 목표 묻기"
-                            : L"1 희망을 믿어요.       2 잃어버린 것이 슬퍼요.       3 이 운명에 분노해요.",
-                        16,
-                        Ink(228, 197, 147),
-                        850);
-                    canvas.Text(
-                        215,
-                        614,
-                        L"F / Esc 닫기 · 대화 중에도 주민은 활동합니다. 위협이 있으면 대화를 닫고 이동하세요.",
-                        13,
-                        Ink(134, 158, 159),
-                        840);
+                            : L"1 희망을 믿어요.       2 잃어버린 것이 슬퍼요.       3 이 운명에 분노해요.";
+                    canvas.Text(215, 563, choices, 16, Ink(228, 197, 147), 850);
+                    canvas.Text(215, 614, L"F / Esc 닫기", 13, Ink(134, 158, 159), 840);
                 }
                 if (world.deathEffect > 0)
                 {
@@ -1677,6 +1399,12 @@ namespace prototype
                         inputActive && keys[GLFW_KEY_E]);
                 }
                 monitor.Update(world);
+                if (!world.notice.empty())
+                {
+                    activeNotice = std::move(world.notice);
+                    world.notice.clear();
+                    noticeUntil = world.clock + 4.0 + world.deathEffect;
+                }
             }
 
             void Key(GLFWwindow* window, int key, int action)
@@ -1698,8 +1426,7 @@ namespace prototype
                     }
                     return;
                 }
-                if ((key >= GLFW_KEY_F5 && key <= GLFW_KEY_F12) || key == GLFW_KEY_PAGE_UP ||
-                    key == GLFW_KEY_PAGE_DOWN)
+                if (key >= GLFW_KEY_F5 && key <= GLFW_KEY_F12)
                 {
                     Special(key);
                     return;
@@ -1710,8 +1437,6 @@ namespace prototype
                     world.Player().Dash(world,
                                         float(keys[GLFW_KEY_D]) - float(keys[GLFW_KEY_A]),
                                         float(keys[GLFW_KEY_S]) - float(keys[GLFW_KEY_W]));
-                if (key == GLFW_KEY_N)
-                    societyPanel = !societyPanel;
                 if (key == GLFW_KEY_P)
                 {
                     world.society.pk = !world.society.pk;
@@ -1791,12 +1516,6 @@ namespace prototype
                     if (!error.empty())
                         PerformanceLog::Get().Event("art_reload_failed reason=" + error);
                 }
-                if (key == GLFW_KEY_PAGE_UP)
-                    citizenPage = (std::max)(0, citizenPage - 1);
-                if (key == GLFW_KEY_PAGE_DOWN)
-                    citizenPage =
-                        (std::min)((std::max)(0, (int(world.society.citizens.size()) - 1) / 12),
-                                   citizenPage + 1);
                 if (key == GLFW_KEY_F5 && world.Save())
                     world.notice = L"삶의 기록을 저장했습니다.";
                 if (key == GLFW_KEY_F6)

@@ -73,7 +73,6 @@ namespace prototype
         float AttackRange() const;
         float PickupRange() const;
         int ExperienceNeeded() const;
-        std::wstring Objective() const;
         void Update(PrototypeWorld& world, float dt);
         bool Interact(PrototypeWorld& world);
         void OnDeath();

@@ -103,8 +103,7 @@ namespace prototype
         int guideChoice = -1;
         bool dialogueOpen = false;
         std::wstring dialogueName, dialogueText;
-        std::wstring notice =
-            L"재의 계보 · N 주민 현황 / F 대화 / B 구매 / V 판매 / H 치료 / P PK 전환 / X NPC 공격";
+        std::wstring notice;
         std::wstring storageError;
 
         void InitializeStorage();
@@ -118,7 +117,6 @@ namespace prototype
         void Die();
         void Interact();
         void Choose(int choice);
-
         void CloseDialogue()
         {
             dialogueOpen = false;
