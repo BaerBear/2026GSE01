@@ -1,0 +1,176 @@
+{
+  "AshAcolyte": {
+    "rig": "SK_ER_MOB_AshAcolyte_01",
+    "file": "Exports/SK_ER_MOB_AshAcolyte_01.glb",
+    "bones": 33,
+    "clips": [
+      {
+        "name": "Idle",
+        "action": "AN_ER_MOB_AshAcolyte_01_Idle",
+        "frames": [
+          1,
+          49
+        ],
+        "loop": true
+      },
+      {
+        "name": "Walk",
+        "action": "AN_ER_MOB_AshAcolyte_01_Walk",
+        "frames": [
+          1,
+          33
+        ],
+        "loop": true
+      },
+      {
+        "name": "Run",
+        "action": "AN_ER_MOB_AshAcolyte_01_Run",
+        "frames": [
+          1,
+          19
+        ],
+        "loop": true
+      },
+      {
+        "name": "RelicStrike",
+        "action": "AN_ER_MOB_AshAcolyte_01_RelicStrike",
+        "frames": [
+          1,
+          29
+        ],
+        "loop": false
+      }
+    ],
+    "parts": [
+      {
+        "object": "SM_ER_MOB_VeilCore_Body_01",
+        "mesh": "SM_ER_MOB_VeilCore_Body_01",
+        "slot": "body",
+        "triangles": 2864
+      },
+      {
+        "object": "SM_ER_MOB_VeilCore_Legs_01",
+        "mesh": "SM_ER_MOB_VeilCore_Legs_01",
+        "slot": "legs",
+        "triangles": 2280
+      },
+      {
+        "object": "SM_ER_MOB_AshAcolyte_Hood_01",
+        "mesh": "SM_ER_MOB_AshAcolyte_Hood_01",
+        "slot": "hood",
+        "triangles": 2516
+      },
+      {
+        "object": "SM_ER_MOB_AshAcolyte_Mask_01",
+        "mesh": "SM_ER_MOB_AshAcolyte_Mask_01",
+        "slot": "mask",
+        "triangles": 3420
+      },
+      {
+        "object": "SM_ER_MOB_AshAcolyte_Mantle_01",
+        "mesh": "SM_ER_MOB_AshAcolyte_Mantle_01",
+        "slot": "mantle",
+        "triangles": 3500
+      },
+      {
+        "object": "SM_ER_MOB_AshAcolyte_Robe_01",
+        "mesh": "SM_ER_MOB_AshAcolyte_Robe_01",
+        "slot": "robe",
+        "triangles": 2672
+      },
+      {
+        "object": "SM_ER_MOB_AshAcolyte_Prop_01",
+        "mesh": "SM_ER_MOB_AshAcolyte_Prop_01",
+        "slot": "prop",
+        "triangles": 368
+      }
+    ]
+  },
+  "EmberMage": {
+    "rig": "SK_ER_MOB_EmberMage_01",
+    "file": "Exports/SK_ER_MOB_EmberMage_01.glb",
+    "bones": 33,
+    "clips": [
+      {
+        "name": "Idle",
+        "action": "AN_ER_MOB_EmberMage_01_Idle",
+        "frames": [
+          1,
+          49
+        ],
+        "loop": true
+      },
+      {
+        "name": "Walk",
+        "action": "AN_ER_MOB_EmberMage_01_Walk",
+        "frames": [
+          1,
+          33
+        ],
+        "loop": true
+      },
+      {
+        "name": "Run",
+        "action": "AN_ER_MOB_EmberMage_01_Run",
+        "frames": [
+          1,
+          19
+        ],
+        "loop": true
+      },
+      {
+        "name": "EmberCast",
+        "action": "AN_ER_MOB_EmberMage_01_EmberCast",
+        "frames": [
+          1,
+          39
+        ],
+        "loop": false
+      }
+    ],
+    "parts": [
+      {
+        "object": "SM_ER_MOB_EmberMage_Body_01",
+        "mesh": "SM_ER_MOB_VeilCore_Body_01",
+        "slot": "body",
+        "triangles": 2864
+      },
+      {
+        "object": "SM_ER_MOB_EmberMage_Legs_01",
+        "mesh": "SM_ER_MOB_VeilCore_Legs_01",
+        "slot": "legs",
+        "triangles": 2280
+      },
+      {
+        "object": "SM_ER_MOB_EmberMage_Hood_01",
+        "mesh": "SM_ER_MOB_EmberMage_Hood_01",
+        "slot": "hood",
+        "triangles": 2516
+      },
+      {
+        "object": "SM_ER_MOB_EmberMage_Mask_01",
+        "mesh": "SM_ER_MOB_EmberMage_Mask_01",
+        "slot": "mask",
+        "triangles": 912
+      },
+      {
+        "object": "SM_ER_MOB_EmberMage_Mantle_01",
+        "mesh": "SM_ER_MOB_EmberMage_Mantle_01",
+        "slot": "mantle",
+        "triangles": 3500
+      },
+      {
+        "object": "SM_ER_MOB_EmberMage_Robe_01",
+        "mesh": "SM_ER_MOB_EmberMage_Robe_01",
+        "slot": "robe",
+        "triangles": 2672
+      },
+      {
+        "object": "SM_ER_MOB_EmberMage_Prop_01",
+        "mesh": "SM_ER_MOB_EmberMage_Prop_01",
+        "slot": "prop",
+        "triangles": 1992
+      }
+    ]
+  }
+}

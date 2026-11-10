@@ -1,0 +1,96 @@
+{
+  "clips": {
+    "AshAcolyte": [
+      {
+        "clip": "Idle",
+        "samples": 97,
+        "lower_leg_robe_crossings": [],
+        "lowest_prop_height_m": 0.7443823218345642,
+        "max_second_grip_error_m": 3.158814300409192e-05,
+        "loop_seam_delta": 2.384185791015625e-07
+      },
+      {
+        "clip": "Walk",
+        "samples": 65,
+        "lower_leg_robe_crossings": [],
+        "lowest_prop_height_m": 0.667665958404541,
+        "max_second_grip_error_m": 6.517171738790226e-05,
+        "loop_seam_delta": 3.904104232788086e-06
+      },
+      {
+        "clip": "Run",
+        "samples": 37,
+        "lower_leg_robe_crossings": [],
+        "lowest_prop_height_m": 0.5806679725646973,
+        "max_second_grip_error_m": 0.00015311819840945233,
+        "loop_seam_delta": 3.2782554626464844e-07
+      },
+      {
+        "clip": "RelicStrike",
+        "samples": 57,
+        "lower_leg_robe_crossings": [],
+        "lowest_prop_height_m": 0.5420997738838196,
+        "max_second_grip_error_m": 0.004741748391519677,
+        "loop_seam_delta": null
+      }
+    ],
+    "EmberMage": [
+      {
+        "clip": "Idle",
+        "samples": 97,
+        "lower_leg_robe_crossings": [],
+        "lowest_prop_height_m": 0.18364563584327698,
+        "max_second_grip_error_m": 0,
+        "loop_seam_delta": 1.1920928955078125e-07
+      },
+      {
+        "clip": "Walk",
+        "samples": 65,
+        "lower_leg_robe_crossings": [],
+        "lowest_prop_height_m": 0.12122684717178345,
+        "max_second_grip_error_m": 0,
+        "loop_seam_delta": 2.0861575933395216e-07
+      },
+      {
+        "clip": "Run",
+        "samples": 37,
+        "lower_leg_robe_crossings": [],
+        "lowest_prop_height_m": 0.1462627798318863,
+        "max_second_grip_error_m": 0,
+        "loop_seam_delta": 2.980232238769531e-07
+      },
+      {
+        "clip": "EmberCast",
+        "samples": 77,
+        "lower_leg_robe_crossings": [],
+        "lowest_prop_height_m": 0.32899558544158936,
+        "max_second_grip_error_m": 0,
+        "loop_seam_delta": null
+      }
+    ]
+  },
+  "topology_weight_errors": [],
+  "scope": "Blender integer and half-frame sample, robe vs lower legs, prop height and grip error; GLB count checked during export",
+  "glb_reimport": [
+    {
+      "file": "Exports/SK_ER_MOB_AshAcolyte_01.glb",
+      "tracks": [
+        "RelicStrike",
+        "Run",
+        "Walk",
+        "Idle"
+      ],
+      "sampled_attack_hand_motion_m": 0.36595778425544045
+    },
+    {
+      "file": "Exports/SK_ER_MOB_EmberMage_01.glb",
+      "tracks": [
+        "EmberCast",
+        "Run",
+        "Walk",
+        "Idle"
+      ],
+      "sampled_attack_hand_motion_m": 0.23745934525075366
+    }
+  ]
+}
