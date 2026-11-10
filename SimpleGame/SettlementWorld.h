@@ -49,7 +49,7 @@ namespace prototype
         Relief,
         Ledger,
         Treatment,
-        Fine,
+        WantedCleared, // Existing fine record ID. Zero means escape, -1 means rebirth.
         Rumor,
         MailSent,
         MailDelivered,
@@ -212,12 +212,31 @@ namespace prototype
         void PlayerTrade(PrototypeWorld& world, bool buy);
         void PlayerAttack(PrototypeWorld& world);
         void PlayerRest(PrototypeWorld& world);
+        bool ClearWantedOnRebirth(PrototypeWorld& world);
+        int WantedFine() const;
+        float WantedSecondsRemaining() const;
+
+        bool WantedPursued() const
+        {
+            return wantedPursued;
+        }
+
         void Write(std::ostream& out) const;
         bool Read(std::istream& in, std::size_t heirs);
         // Atomic resource transfers shared by NPC and player transactions.
         bool Exchange(int town, int& coins, int& goods, bool buy, int price);
 
     private:
+        struct GuardPursuit
+        {
+            int citizen = -1;
+            Position lastSeen;
+            double lastSeenAt = 0;
+        };
+
+        std::array<GuardPursuit, 3> wantedGuards{};
+        float wantedHiddenTime = 0, wantedScan = 0;
+        bool wantedPursued = false;
         std::size_t actorsCreated = 0, heirsCreated = 0;
         bool terrainReady = false;
         std::vector<unsigned char> walkable;
@@ -240,5 +259,9 @@ namespace prototype
         int TradingTown(const Citizen& citizen, bool buy, int excluded = -1) const;
         bool LearnNews(PrototypeWorld& world, int receiver, int report, int sender);
         bool UpdateThreat(PrototypeWorld& world, std::size_t index, float dt);
+        void UpdateWanted(PrototypeWorld& world, float dt);
+        void ClearWanted(PrototypeWorld& world, int town, int amount);
+        int GuardPursuitSlot(std::size_t index) const;
+        Position PlayerChaseGoal(const PrototypeWorld& world, std::size_t index, int slot) const;
     };
 }

@@ -2,6 +2,7 @@
 #include "PrototypeWorld.h"
 #include "CitizenActor.h"
 #include "WorldSnapshot.h"
+#include <algorithm>
 #include <iostream>
 #include <sstream>
 #include <set>
@@ -188,21 +189,112 @@ int RunSettlementChecks()
     sim.PlayerAttack(world);
     check(victim.health == 0 && victim.activity == Activity::Dead && sim.playerCrime > 0,
           "explicit PK records permanent NPC death and player crime");
+    auto& pursuingGuard = sim.citizens[6];
+    pursuingGuard.activity = Activity::Raid;
+    pursuingGuard.target = -2;
+    pursuingGuard.aggressor = -2;
+    const int coinsBeforeRebirth = sim.playerCoins;
     world.Die();
     world.Die();
     check(world.echoes.size() == 1 && sim.citizens.size() == 211 && sim.citizens[210].heir == 0,
           "one player death adds exactly one independent heir");
+    check(sim.playerCrime == 0 && sim.playerCoins == coinsBeforeRebirth &&
+              sim.citizens[6].target != -2 && sim.citizens[6].aggressor != -2 &&
+              sim.citizens[3].activity == Activity::Dead,
+          "rebirth clears wanted pursuit while preserving coins and the PK victim's death");
     std::stringstream saved;
     sim.Write(saved);
     SettlementWorld loaded;
     check(loaded.Read(saved, world.echoes.size()) && loaded.citizens.size() == 211 &&
               loaded.citizens[3].health == 0 && loaded.history.size() == sim.history.size() &&
-              loaded.playerCoins == sim.playerCoins && !loaded.pk,
+              loaded.playerCoins == sim.playerCoins && loaded.playerCrime == 0 && !loaded.pk,
           "save round trip preserves death, resources, heirs and history; PK resets safely");
     const auto before = loaded.citizens.size();
     std::istringstream truncated(saved.str().substr(0, 100));
     check(!loaded.Read(truncated, 1) && loaded.citizens.size() == before,
           "corrupt save fails without replacing live state");
+
+    world.deathEffect = 0;
+    sim.playerCrime = 1;
+    const auto square = SettlementWorld::Center(0);
+    world.Player().SetWorldPosition(square);
+    constexpr std::array<int, 4> guardIds{{0, 1, 2, 5}};
+    for (std::size_t i = 0; i < guardIds.size(); ++i)
+    {
+        auto& guard = sim.citizens[guardIds[i]];
+        guard.home = 0;
+        guard.profession = Profession::Guard;
+        guard.activity = Activity::Patrol;
+        guard.health = guard.maximumHealth;
+        guard.hunger = 0;
+        guard.recovering = false;
+        guard.aggressor = -1;
+        guard.position = guard.destination =
+            Place(square.cx, square.cy, square.x - 4 - float(i), square.y);
+    }
+    sim.BeginTick(world, .05f);
+    std::set<int> pursuitGoals;
+    int pursuers = 0;
+    for (int id : guardIds)
+    {
+        auto& guard = sim.citizens[id];
+        if (guard.activity == Activity::Raid && guard.target == -2)
+        {
+            ++pursuers;
+            sim.UpdateCitizen(world, std::size_t(id), .05f);
+            pursuitGoals.insert(SettlementWorld::NavigationCell(guard.destination));
+        }
+    }
+    check(pursuers == 3 && pursuitGoals.size() == 3 && sim.WantedPursued(),
+          "nearby guards take at most three distinct pursuit lanes");
+
+    const auto wilderness = Place(100, 100, 3.5f, 4.5f);
+    world.Player().SetWorldPosition(wilderness);
+    sim.BeginTick(world, 15.f);
+    check(sim.playerCrime > 0 && !sim.WantedPursued() && sim.WantedSecondsRemaining() == 15,
+          "escaping pursuit starts the wanted countdown");
+    world.Player().SetWorldPosition(square);
+    sim.BeginTick(world, 1.f);
+    check(sim.WantedSecondsRemaining() == 30 && sim.playerCrime > 0,
+          "entering a village resets the escape countdown");
+    const int beforeEscape = sim.playerCoins;
+    world.Player().SetWorldPosition(wilderness);
+    sim.BeginTick(world, 30.f);
+    const bool escapeRecorded =
+        std::any_of(sim.history.begin(),
+                    sim.history.end(),
+                    [](const SocietyRecord& event)
+                    {
+                        return event.kind == SocietyEvent::WantedCleared && event.amount == 0;
+                    });
+    check(sim.playerCrime == 0 && sim.playerCoins == beforeEscape && escapeRecorded,
+          "thirty seconds out of pursuit clears wanted status without a fine");
+
+    sim.playerCrime = 2;
+    sim.playerCoins = 9;
+    const auto paymentTown = SettlementWorld::Center(1);
+    const int treasuryBeforeFine = sim.towns[1].treasury;
+    world.Player().SetWorldPosition(paymentTown);
+    sim.PlayerRest(world);
+    check(sim.playerCrime == 2 && sim.playerCoins == 9, "an unaffordable fine is refused");
+    sim.playerCoins = 10;
+    world.Player().SetWorldPosition(wilderness);
+    sim.PlayerRest(world);
+    check(sim.playerCrime == 2 && sim.playerCoins == 10, "fine payment requires entering a town");
+    world.Player().SetWorldPosition(paymentTown);
+    sim.PlayerRest(world);
+    check(sim.playerCrime == 0 && sim.playerCoins == 0 &&
+              sim.history.back().kind == SocietyEvent::WantedCleared &&
+              sim.history.back().amount == 10 && sim.history.back().town == 1 &&
+              sim.towns[1].treasury == treasuryBeforeFine + 10,
+          "paying inside town clears wanted status and credits that town's treasury");
+    std::stringstream resolvedSave;
+    sim.Write(resolvedSave);
+    check(loaded.Read(resolvedSave, world.echoes.size()) && loaded.playerCrime == 0 &&
+              loaded.history.back().kind == SocietyEvent::WantedCleared &&
+              loaded.history.back().amount == 10,
+          "escape and payment records round trip with cleared wanted state");
+
     PrototypeWorld wounded;
     wounded.Stream();
     auto& boss = wounded.Scene().Create<EnemyActor>(0);

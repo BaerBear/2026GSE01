@@ -221,7 +221,7 @@ namespace prototype
                 !std::isfinite(e.time) || e.time < lastTime || e.time > 1e9 || kind < 0 ||
                 kind > int(advanced                          ? SocietyEvent::MonsterSlain
                            : large                           ? SocietyEvent::MailLost
-                           : version == "SETTLEMENT_WORLD_1" ? SocietyEvent::Fine
+                           : version == "SETTLEMENT_WORLD_1" ? SocietyEvent::WantedCleared
                                                              : SocietyEvent::Rumor) ||
                 e.actor < -1 || e.actor >= int(staged.citizens.size()) || e.subject < -1 ||
                 e.subject >= int(staged.citizens.size()) || e.amount < -1000000 ||

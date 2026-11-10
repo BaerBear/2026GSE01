@@ -6,7 +6,7 @@ namespace prototype
 {
     class PlayerActor : public Actor
     {
-      public:
+    public:
         PlayerActor();
         float health = 100;
         static constexpr float DashDistance = 3.f;
@@ -18,10 +18,20 @@ namespace prototype
         bool IsDashing() const;
         float DashCooldown() const;
 
+        float FacingX() const
+        {
+            return facingX;
+        }
+
+        float FacingY() const
+        {
+            return facingY;
+        }
+
         UpdatePhase Phase() const override;
         void Update(const ActorUpdateContext& context) override;
 
-      private:
+    private:
         float facingX = .70710678f, facingY = .70710678f;
         float dashX = 0, dashY = 0, dashRemaining = 0, dashCooldown = 0;
         void AutoAttack(PrototypeWorld& world, float dt);

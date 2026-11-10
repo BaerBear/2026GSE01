@@ -71,8 +71,11 @@ namespace prototype
             return std::wstring(TownName(e.town)) + L" 구호 물품 확보";
         case SocietyEvent::Treatment:
             return L"플레이어가 마을에서 치료받음";
-        case SocietyEvent::Fine:
-            return L"벌금 납부 · 플레이어 수배 해제";
+        case SocietyEvent::WantedCleared:
+            if (e.amount > 0)
+                return L"벌금 납부 · 플레이어 수배 해제";
+            return e.amount < 0 ? L"재탄생 · 이전 삶의 수배 해제"
+                                : L"추격을 따돌려 플레이어 수배 해제";
         case SocietyEvent::Ledger:
             return e.amount == 1 ? L"방앗간 등록 장부 발견"
                                  : L"등록 장부 공개 · 주민들이 사실을 알게 됨";
@@ -228,7 +231,7 @@ namespace prototype
         }
         if (playerCrime > 0)
         {
-            world.notice = L"수배 중에는 거래할 수 없습니다. 마을 밖에서 H로 벌금을 납부하세요.";
+            world.notice = L"수배 중에는 거래할 수 없습니다. 마을 안에서 H로 벌금을 납부하세요.";
             return;
         }
         const int price = Price(town) + (buy ? 2 : 0);
@@ -244,28 +247,28 @@ namespace prototype
 
     void SettlementWorld::PlayerRest(PrototypeWorld& world)
     {
+        const int town = TownAt(world.Player().WorldPosition());
         if (playerCrime > 0)
         {
-            const int fine = (std::min)(1000, playerCrime * 5);
-            if (TownAt(world.Player().WorldPosition()) >= 0 || playerCoins < fine ||
-                towns[0].treasury > 1000000 - fine)
+            const int fine = WantedFine();
+            if (town < 0)
             {
-                world.notice = L"마을 밖에서 벌금 " + std::to_wstring(fine) +
-                               L"을 납부해야 수배가 해제됩니다.";
+                world.notice = L"마을 안에서 H로 벌금을 납부할 수 있습니다.";
+                return;
+            }
+            if (playerCoins < fine)
+            {
+                world.notice =
+                    L"벌금까지 " + std::to_wstring(fine - playerCoins) + L"전 부족합니다.";
                 return;
             }
             playerCoins -= fine;
-            towns[0].treasury += fine;
-            playerCrime = 0;
-            for (auto& c : citizens)
-                if (c.target == -2 && c.profession != Profession::Raider)
-                    SetActivity(c, Activity::Rest, Center(c.home));
-            world.notice = L"벌금을 납부했습니다. 범죄 기록은 남지만 수배는 해제됩니다.";
-            Record(world, SocietyEvent::Fine, -1, -1, fine, 0);
+            towns[town].treasury = (std::min)(1000000, towns[town].treasury + fine);
+            ClearWanted(world, town, fine);
+            world.notice = L"벌금을 납부했습니다. 수배가 해제되었습니다.";
         }
         else
         {
-            const int town = TownAt(world.Player().WorldPosition());
             if (town < 0 || playerCoins < 5 || towns[town].stock <= 0 ||
                 towns[town].treasury > 999995 ||
                 world.Player().health >= world.combat.MaximumHealth())

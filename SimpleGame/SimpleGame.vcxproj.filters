@@ -102,6 +102,7 @@
     <ClCompile Include="BehaviorPolicy.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="AgentNavigation.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="SettlementThreats.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="SettlementPursuit.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="AgentAiChecks.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="ProjectileActor.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="LootActor.cpp"><Filter>소스 파일</Filter></ClCompile>

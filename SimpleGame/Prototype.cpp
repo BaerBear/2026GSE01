@@ -1070,11 +1070,35 @@ namespace prototype
                 canvas.Rect(38, 74, width * hp, 6, Ink(196, 103, 85));
                 canvas.Rect(38, 86, width, 3, Ink(35, 53, 59));
                 canvas.Rect(38, 86, width * xp, 3, Ink(132, 178, 194));
-                if (society.playerCrime > 0 || society.pk || !fight.autoAttack || fight.magnetTime > 0)
+                float statusY = 104;
+                if (society.playerCrime > 0)
+                {
+                    const bool inTown =
+                        SettlementWorld::TownAt(world.Player().WorldPosition()) >= 0;
+                    const int fine = society.WantedFine();
+                    const int shortfall = fine - society.playerCoins;
+                    const std::wstring escape =
+                        inTown ? L"마을 밖에서 추격을 끊고 30초"
+                        : society.WantedPursued()
+                            ? L"추격을 끊으면 30초 시작"
+                            : L"은신 " +
+                                  std::to_wstring(
+                                      int(std::ceil(society.WantedSecondsRemaining()))) +
+                                  L"초 남음";
+                    const std::wstring payment =
+                        L"벌금 " + std::to_wstring(fine) + L"전 · " +
+                        (shortfall > 0 ? std::to_wstring(shortfall) + L"전 부족"
+                         : inTown      ? L"H로 즉시 납부"
+                                       : L"마을 안에서 H");
+                    Panel(24, statusY, 254, 72);
+                    canvas.Text(38, statusY + 8, L"수배 중", 15, Ink(244, 165, 125), width, true);
+                    canvas.Text(38, statusY + 30, escape, 13, Ink(232, 214, 182), width);
+                    canvas.Text(38, statusY + 50, payment, 13, Ink(202, 188, 161), width);
+                    statusY += 77;
+                }
+                if (society.pk || !fight.autoAttack || fight.magnetTime > 0)
                 {
                     std::wstring status;
-                    if (society.playerCrime > 0)
-                        status += L"수배  ";
                     if (society.pk)
                         status += L"PK 켜짐  ";
                     if (!fight.autoAttack)
@@ -1082,8 +1106,8 @@ namespace prototype
                     if (fight.magnetTime > 0)
                         status +=
                             L"자석 " + std::to_wstring(int(std::ceil(fight.magnetTime))) + L"초";
-                    Panel(24, 104, 254, 30);
-                    canvas.Text(38, 110, status, 12, Ink(224, 169, 123), width);
+                    Panel(24, statusY, 254, 30);
+                    canvas.Text(38, statusY + 6, status, 12, Ink(224, 169, 123), width);
                 }
             }
 
@@ -1238,9 +1262,11 @@ namespace prototype
                 }
                 if (journal && !world.dialogueOpen && world.deathEffect <= 0)
                 {
-                    Panel(24, 148, 380, 358);
+                    const float y = world.society.playerCrime > 0 ? 218.f : 148.f;
+                    const float offset = y - 148;
+                    Panel(24, y, 380, 358);
                     canvas.Text(50,
-                                175,
+                                175 + offset,
                                 L"삶의 기록 · " + std::to_wstring(world.echoes.size() + 1) +
                                     L"번째 삶",
                                 23,
@@ -1248,7 +1274,7 @@ namespace prototype
                                 330,
                                 true);
                     canvas.Text(50,
-                                216,
+                                216 + offset,
                                 L"걷기 " + std::to_wstring(int(world.life.walking)) +
                                     L"초 / 달리기 " + std::to_wstring(int(world.life.running)) +
                                     L"초",
@@ -1256,21 +1282,21 @@ namespace prototype
                                 Ink(176, 192, 184),
                                 330);
                     canvas.Text(50,
-                                246,
+                                246 + offset,
                                 L"휴식 " + std::to_wstring(int(world.life.resting)) + L"초 · " +
                                     PatternNames[world.life.Pattern()],
                                 16,
                                 Ink(176, 192, 184),
                                 330);
                     canvas.Text(50,
-                                278,
+                                278 + offset,
                                 std::wstring(L"이번 삶의 짙은 감정: ") +
                                     MoodNames[world.life.Mood()],
                                 16,
                                 MoodColor(world.life.Mood()),
                                 330);
                     canvas.Text(50,
-                                309,
+                                309 + offset,
                                 L"소지금 " + std::to_wstring(world.society.playerCoins) +
                                     L" · 물품 " + std::to_wstring(world.society.playerGoods),
                                 14,
@@ -1282,12 +1308,12 @@ namespace prototype
                         : world.mysteryStage == 1
                             ? L"묘비와 폐탑의 문양이 닮았습니다. 시작 모닥불 오른쪽의 탑에 다가가 F로 조사하세요."
                             : L"폐탑과 묘비에서 같은 문양을 확인했습니다. 누가 먼저 남긴 것일까요?";
-                    canvas.Text(50, 352, mystery, 17, Ink(198, 185, 153), 330);
+                    canvas.Text(50, 352 + offset, mystery, 17, Ink(198, 185, 153), 330);
                     if (!world.echoes.empty())
                     {
                         const auto& last = world.echoes.back();
                         canvas.Text(50,
-                                    445,
+                                    445 + offset,
                                     L"마지막 죽음: 지역 (" + std::to_wstring(last.birth.cx) +
                                         L", " + std::to_wstring(last.birth.cy) + L") · 거리 " +
                                         std::to_wstring(int(

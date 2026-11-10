@@ -428,6 +428,7 @@ namespace prototype
         Initialize(world);
         pathBudget = 4;
         monsterPathBudget = 4;
+        UpdateWanted(world, dt);
         TickCommunication(world, dt);
         playerAttackTimer = (std::max)(0.f, playerAttackTimer - dt);
         for (auto& stock : wildlife)
@@ -505,12 +506,6 @@ namespace prototype
                     SetActivity(c, Activity::Raid, citizens[i].position, int(i));
                     return;
                 }
-            if (playerCrime > 0 && TownAt(world.Player().WorldPosition()) == c.home &&
-                world.deathEffect <= 0)
-            {
-                SetActivity(c, Activity::Raid, world.Player().WorldPosition(), -2);
-                return;
-            }
             auto patrol = Center(c.home);
             patrol.x += (random % 2 ? 2 : -2);
             patrol.y += float((random / 2) % 5) - 2;
@@ -653,6 +648,9 @@ namespace prototype
         target.health = (std::max)(0.f, target.health - amount);
         if (attacker < 0)
         {
+            if (playerCrime == 0)
+                wantedScan = 0;
+            wantedHiddenTime = 0;
             playerCrime = (std::min)(1000, playerCrime + 1);
             target.relationship[1] = Clamp(target.relationship[1] + 10, 100);
             target.relationship[3] = Clamp(target.relationship[3] + 12, 100);
@@ -726,26 +724,43 @@ namespace prototype
                 Decide(world, index);
                 return;
             }
+            const bool chasingPlayer = c.target == -2;
+            const int slot = chasingPlayer ? GuardPursuitSlot(index) : -1;
             const auto target =
-                c.target == -2 ? world.Player().WorldPosition() : citizens[c.target].position;
+                chasingPlayer ? world.Player().WorldPosition() : citizens[c.target].position;
+            const bool civilianChase = chasingPlayer && slot < 0 &&
+                                       (c.profession != Profession::Raider || c.aggressor == -2);
             if (!InSociety(target) || Distance(target, c.position) > 20 ||
+                (civilianChase && (c.aggressor != -2 || Distance(target, c.position) > 6)) ||
                 c.health < c.maximumHealth * .25f)
             {
                 SetActivity(c, Activity::Rest, HomeDoor(c));
                 return;
             }
-            if (c.decision <= 0 || Cell(target) != Cell(c.destination))
+            if (chasingPlayer && c.decision <= 0)
+            {
+                const auto goal = PlayerChaseGoal(world, index, slot);
+                if (Cell(goal) != Cell(c.destination))
+                {
+                    c.route.clear();
+                    c.waypoint = 0;
+                }
+                c.destination = goal;
+                c.decision = .6f + float(index % 7) * .085f;
+            }
+            else if (!chasingPlayer && (c.decision <= 0 || Cell(target) != Cell(c.destination)))
             {
                 c.destination = TileCenter(Cell(target));
                 c.route.clear();
                 c.waypoint = 0;
                 c.decision = 1;
             }
-            if (Distance(c.position, target) < 1.15f)
+            if (Distance(c.position, target) < 1.15f &&
+                (!chasingPlayer || CanSee(c.position, target)))
             {
                 if (c.attack <= 0)
                 {
-                    c.attack = 1.4f;
+                    c.attack = chasingPlayer ? 1.2f + float(index % 4) * .12f : 1.4f;
                     const bool robbery = c.profession == Profession::Raider;
                     Damage(world,
                            int(index),

@@ -293,6 +293,7 @@ namespace prototype
         echo.birth = Player().WorldPosition();
         echo.inherited = life;
         echoes.push_back(echo);
+        const bool wantedCleared = society.ClearWantedOnRebirth(*this);
         Player().SetWorldPosition(Position());
         life = LifeRecord();
         combat.OnDeath();
@@ -304,6 +305,8 @@ namespace prototype
         Stream();
         notice = L"1레벨의 새 삶을 시작했습니다. 사망한 곳에는 묘비와 영혼이 남고, 계승자는 "
                  L"마을에서 살아갑니다.";
+        if (wantedCleared)
+            notice += L" 이전 삶의 수배가 해제되었습니다.";
         Save();
     }
 
