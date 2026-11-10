@@ -921,21 +921,37 @@ namespace prototype
 
             void DrawLandmark(const SceneryActor& actor, Position position)
             {
-                if (actor.kind == SceneryKind::Camp)
+                if (actor.kind == SceneryKind::Camp || world.combat.emberStage < EmberStage::Lair ||
+                    Distance(position, world.Player().WorldPosition()) > 14)
                     return;
-                const auto altar = Project(position);
-                const bool unlocked = world.combat.kills >= 12;
-                canvas.Oval(altar, 35 * zoom, 18 * zoom, Ink(37, 38, 43));
-                WorldRing(
-                    position, 1.1f, unlocked ? Light(Ink(189, 86, 104), 2) : Ink(104, 98, 88), 2);
-                canvas.Line({altar.x - 15 * zoom, altar.y},
-                            {altar.x + 15 * zoom, altar.y},
-                            2 * zoom,
-                            Ink(159, 103, 100));
-                canvas.Line({altar.x, altar.y - 8 * zoom},
-                            {altar.x, altar.y + 8 * zoom},
-                            2 * zoom,
-                            Ink(159, 103, 100));
+                const auto den = Project(position);
+                canvas.Oval(den, 34 * zoom, 12 * zoom, Ink(22, 19, 21, .8f));
+                canvas.Oval({den.x - 10 * zoom, den.y - 3 * zoom},
+                            22 * zoom,
+                            8 * zoom,
+                            Ink(71, 62, 58, .65f));
+                for (int i = 1; i <= 6; ++i)
+                {
+                    auto trace = position;
+                    trace.x -= i * .85f;
+                    trace.y += i % 2 ? .22f : -.22f;
+                    const auto p = Project(trace);
+                    canvas.Oval(p, 5 * zoom, 2.5f * zoom, Ink(87, 75, 68, .8f));
+                }
+                const bool lit = world.combat.emberTorches &&
+                                 (world.combat.bossActive || world.combat.bossDefeated);
+                for (float side : {-1.35f, 1.35f})
+                {
+                    auto torch = position;
+                    torch.y += side;
+                    const auto p = Project(torch);
+                    canvas.Line(p, {p.x + 4 * zoom, p.y - 14 * zoom}, 3 * zoom, Ink(62, 46, 34));
+                    if (lit)
+                        canvas.Oval({p.x + 4 * zoom, p.y - 16 * zoom},
+                                    3 * zoom,
+                                    6 * zoom,
+                                    Light(Ink(243, 159, 80), 2));
+                }
             }
 
             void DrawDrop(const LootActor& drop, Position position)
@@ -1149,16 +1165,18 @@ namespace prototype
                         return;
                     }
                 }
-                if (fight.bossActive || fight.bossDefeated || !LevelOne::InRegion(position))
+                const auto* objective = world.EmberObjective();
+                if (!objective)
                     return;
                 Panel(978, 24, 278, 56);
-                canvas.Text(992, 33, L"재의 벌판", 15, Ink(228, 204, 161), 248, true);
-                const auto altar = LevelOne::Altar();
-                const std::wstring objective =
-                    fight.kills < 12
-                        ? L"적 처치 " + std::to_wstring(fight.kills) + L" / 12"
-                        : L"보스 제단까지 " + std::to_wstring(int(Distance(position, altar))) +
-                              L"타일";
+                canvas.Text(992,
+                            33,
+                            fight.emberStage == EmberStage::Complete ? L"메마른 방앗간"
+                                                                     : L"꺼지지 않는 모닥불",
+                            15,
+                            Ink(228, 204, 161),
+                            248,
+                            true);
                 canvas.Text(992, 55, objective, 13, Ink(197, 191, 166), 248);
             }
 
@@ -1189,9 +1207,14 @@ namespace prototype
                     canvas.TextCentered({p.x, y - 29}, label, 14, Ink(248, 225, 170), 246, true);
                 };
 
-                if (Distance(player, LevelOne::Altar()) < 2.f)
+                if (world.combat.AtEmberLair(player))
                 {
-                    draw(LevelOne::Altar(), 53, L"보스 제단");
+                    draw(LevelOne::Altar(), 53, L"그라브의 굴");
+                    return;
+                }
+                if (world.AtEmberRuin())
+                {
+                    draw(SettlementWorld::RuinSite(), 70, L"폐탑의 흔적");
                     return;
                 }
 
@@ -1208,7 +1231,10 @@ namespace prototype
                 const int town = SettlementWorld::TownAt(player);
                 if (town >= 0 && Distance(player, SettlementWorld::Market(town)) <= 2.5f)
                 {
-                    draw(SettlementWorld::Market(town), 85, L"마을 게시판");
+                    const bool ledger = town == 1 &&
+                                        world.combat.emberStage == EmberStage::Complete &&
+                                        world.society.ledger < 2;
+                    draw(SettlementWorld::Market(town), 85, ledger ? L"등록 장부" : L"마을 게시판");
                     return;
                 }
                 if (world.mysteryStage > 0 && Distance(player, SettlementWorld::RuinSite()) < 2.5f)
@@ -1322,7 +1348,7 @@ namespace prototype
                                 330);
                     const std::wstring mystery =
                         world.mysteryStage == 0
-                            ? L"두 번의 죽음 뒤, 불씨지기에게 다시 말을 걸어 보세요."
+                            ? L"계승자를 만나면 이전 삶의 흔적을 들을 수 있습니다."
                         : world.mysteryStage == 1
                             ? L"묘비와 폐탑의 문양이 닮았습니다. 시작 모닥불 오른쪽의 탑에 다가가 F로 조사하세요."
                             : L"폐탑과 묘비에서 같은 문양을 확인했습니다. 누가 먼저 남긴 것일까요?";
@@ -1346,11 +1372,14 @@ namespace prototype
                     Panel(190, 370, 900, 274);
                     canvas.Text(215, 389, world.dialogueName, 23, Ink(231, 196, 133), 845, true);
                     canvas.Text(215, 431, world.dialogueText, 19, Ink(211, 218, 204), 840);
-                    const wchar_t* choices =
-                        world.society.speaker >= 0
-                            ? L"1 물품 기부 (1개)      2 알려진 단서 / 방앗간 장부      3 삶의 목표 묻기"
-                            : L"1 희망을 믿어요.       2 잃어버린 것이 슬퍼요.       3 이 운명에 분노해요.";
-                    canvas.Text(215, 563, choices, 16, Ink(228, 197, 147), 850);
+                    const auto* choices = world.EmberDialogueChoices();
+                    if (!choices)
+                        choices =
+                            world.society.speaker >= 0
+                                ? L"1 물품 기부 (1개)      2 알려진 단서 / 방앗간 장부      3 삶의 목표 묻기"
+                                : L"1 희망을 믿어요.       2 잃어버린 것이 슬퍼요.       3 이 운명에 분노해요.";
+                    if (*choices)
+                        canvas.Text(215, 563, choices, 16, Ink(228, 197, 147), 850);
                     canvas.Text(215, 614, L"F / Esc 닫기", 13, Ink(134, 158, 159), 840);
                 }
                 if (world.deathEffect > 0)

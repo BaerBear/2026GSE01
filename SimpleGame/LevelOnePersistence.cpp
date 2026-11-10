@@ -37,11 +37,11 @@ namespace prototype
 
     void LevelOne::Write(std::ostream& out) const
     {
-        out << "LEVEL_ONE_5\n"
+        out << "LEVEL_ONE_6\n"
             << seed << ' ' << sequence << ' ' << level << ' ' << experience << ' ' << weapon << ' '
             << kills << ' ' << collected << ' ' << bossDefeated << ' ' << bossActive << ' '
-            << autoAttack << ' ' << shotCooldown << ' ' << invulnerable << ' ' << magnetTime
-            << '\n';
+            << autoAttack << ' ' << shotCooldown << ' ' << invulnerable << ' ' << magnetTime << ' '
+            << int(emberStage) << ' ' << emberTorches << '\n';
         out << enemies.size() << '\n';
         for (const auto& enemy : enemies)
         {
@@ -68,15 +68,35 @@ namespace prototype
         std::string tag;
         if (!(in >> tag) ||
             (tag != "LEVEL_ONE_1" && tag != "LEVEL_ONE_2" && tag != "LEVEL_ONE_3" &&
-             tag != "LEVEL_ONE_4" && tag != "LEVEL_ONE_5") ||
+             tag != "LEVEL_ONE_4" && tag != "LEVEL_ONE_5" && tag != "LEVEL_ONE_6") ||
             !(in >> seed >> sequence >> level >> experience >> weapon >> kills >> collected >>
               bossDefeated >> bossActive >> autoAttack >> shotCooldown >> invulnerable >>
               magnetTime))
             return false;
         const int storedChunkSize = tag == "LEVEL_ONE_1" ? 8 : ChunkSize;
-        const bool regional = tag == "LEVEL_ONE_5";
+        const bool story = tag == "LEVEL_ONE_6";
+        const bool regional = story || tag == "LEVEL_ONE_5";
         const bool advanced = regional || tag == "LEVEL_ONE_4";
         const bool large = advanced || tag == "LEVEL_ONE_3";
+        if (story)
+        {
+            int stage = 0;
+            if (!(in >> stage >> emberTorches) || stage < int(EmberStage::Rumor) ||
+                stage > int(EmberStage::Complete))
+                return false;
+            emberStage = static_cast<EmberStage>(stage);
+            if ((bossActive && emberStage != EmberStage::Lair) ||
+                ((bossDefeated && !bossActive) != (emberStage >= EmberStage::Return)) ||
+                (emberTorches && emberStage < EmberStage::Lair))
+                return false;
+        }
+        else
+        {
+            emberStage = bossActive     ? EmberStage::Lair
+                         : bossDefeated ? EmberStage::Return
+                                        : EmberStage::Rumor;
+            emberTorches = false;
+        }
         if (level < 1 || level > 30 || weapon < 0 || weapon > 20 || experience < 0 ||
             experience >= ExperienceNeeded() || kills < 0 || kills > 1000000 || collected < 0 ||
             collected > 1000000 || !Bounded(shotCooldown, 2) || !Bounded(invulnerable, 2) ||
@@ -143,7 +163,7 @@ namespace prototype
         }
         if (bosses != (bossActive ? 1 : 0) ||
             count - bosses > (regional ? RegularEnemyLimit : 10) ||
-            ((bossActive || bossDefeated) && kills < 12))
+            (!story && (bossActive || bossDefeated) && kills < 12))
             return false;
         if (!(in >> count) || count > 516)
             return false;

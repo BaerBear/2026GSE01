@@ -13,6 +13,16 @@ namespace prototype
 {
     class PrototypeWorld;
 
+    enum class EmberStage
+    {
+        Rumor,
+        Ruin,
+        Testimony,
+        Lair,
+        Return,
+        Complete
+    };
+
     class LevelOne
     {
     private:
@@ -56,6 +66,8 @@ namespace prototype
         int collected = 0;
         bool bossDefeated = false;
         bool bossActive = false;
+        EmberStage emberStage = EmberStage::Rumor;
+        bool emberTorches = false;
         bool autoAttack = true;
         float shotCooldown = 0;
         float invulnerable = 0;
@@ -66,6 +78,7 @@ namespace prototype
 
         static Position Camp();
         static Position Altar();
+        bool AtEmberLair(const Position& position) const;
         static bool InRegion(const Position& position);
         static bool Reserved(const Position& position);
         float MaximumHealth() const;

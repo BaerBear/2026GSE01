@@ -58,6 +58,11 @@ namespace prototype
         return p;
     }
 
+    bool LevelOne::AtEmberLair(const Position& position) const
+    {
+        return emberStage == EmberStage::Lair && Distance(position, Altar()) < 2.f;
+    }
+
     bool LevelOne::InRegion(const Position& p)
     {
         return SettlementWorld::InSociety(p);
@@ -225,10 +230,11 @@ namespace prototype
         {
             bossActive = false;
             bossDefeated = true;
+            emberStage = EmberStage::Return;
             AddDrop(enemy.WorldPosition(), DropKind::Soul, 100);
             AddDrop(enemy.WorldPosition(), DropKind::Weapon, 2);
             AddDrop(enemy.WorldPosition(), DropKind::Healing, 100);
-            world.notice = L"그라브 처치! 모닥불 마을을 위협하던 사냥개가 쓰러졌습니다.";
+            world.notice = L"그라브의 목줄에서 흰 문 문양이 나왔습니다. 모닥불 마을에 전하세요.";
         }
         else if (playerCredit)
         {
@@ -242,8 +248,6 @@ namespace prototype
                 AddDrop(enemy.WorldPosition(), DropKind::Healing, 30);
             if (kills % 6 == 0)
                 AddDrop(enemy.WorldPosition(), DropKind::Magnet, 10);
-            if (kills == 12)
-                world.notice = L"파밍 목표 달성! 오른쪽 제단에서 F를 눌러 보스에 도전하세요.";
         }
         dirty = true;
     }
@@ -270,24 +274,23 @@ namespace prototype
 
     bool LevelOne::Interact(PrototypeWorld& world)
     {
-        if (Distance(world.Player().WorldPosition(), Altar()) >= 2.f)
+        if (!AtEmberLair(world.Player().WorldPosition()))
             return false;
         if (bossActive)
             world.notice = L"보스 전투 중입니다. 붉은 공격 예고를 피하세요.";
-        else if (kills < 12)
-            world.notice =
-                L"적 12마리를 처치해 제단을 깨우세요. 현재 " + std::to_wstring(kills) + L"마리";
         else
         {
             EnemyActor boss;
             boss.position = Altar();
             boss.strike = boss.position;
             boss.boss = true;
-            boss.health = boss.maximumHealth = 620;
+            boss.maximumHealth = boss.Profile().maximumHealth;
+            boss.health = emberTorches ? 440 : boss.maximumHealth;
             boss.cooldown = 2;
             Scene().Create<EnemyActor>(0, boss);
             bossActive = true;
-            world.notice = L"재 먹는 사냥개 그라브 등장! 붉은 공격 예고를 피하세요.";
+            world.notice = emberTorches ? L"횃불이 타오르자 그라브의 재가 벗겨집니다."
+                                        : L"재 속에서 그라브가 기어 나옵니다.";
             world.Save();
         }
         return true;

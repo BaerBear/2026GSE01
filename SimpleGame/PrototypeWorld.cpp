@@ -338,8 +338,8 @@ namespace prototype
             if (c.echoCount > 0)
                 return memory + L"당신이 쓰러진 곳에서 낯선 사람이 일어났어요. 얼굴은 달라도 그 "
                                 L"걸음은 익숙했지요. 가서 이야기해 보세요.";
-            return memory + L"이 불 안에서는 안전해요. 밖에서 가까운 적을 자동으로 쏘고, 드랍을 "
-                            L"모아 성장하세요. 열두 마리를 쓰러뜨리면 오른쪽 제단이 깨어날 거예요.";
+            return memory + L"사람들이 밤마다 같은 노랫소리를 들었다고 해요. "
+                            L"마을 사람이나 게시판에서 증언을 찾아보세요.";
         }
         static const wchar_t* moods[] = {
             L"본 적 없는 불빛이 그리워요. 누구의 희망이었을까요?",
@@ -384,6 +384,16 @@ namespace prototype
         }
         if (combat.Interact(*this))
             return;
+        if (AtEmberRuin())
+        {
+            combat.emberStage = EmberStage::Testimony;
+            if (mysteryStage == 1)
+                mysteryStage = 2;
+            notice =
+                L"폐탑 조사 · 탄 횃불, 사냥개 발자국, 흰 문 아래 새겨진 자장가를 발견했습니다.";
+            Save();
+            return;
+        }
         if (society.Interact(*this))
             return;
         if (mysteryStage > 0 &&
@@ -437,6 +447,11 @@ namespace prototype
     {
         if (choice < 0 || choice > 2)
             return;
+        if (dialogueOpen && emberTalk != EmberTalk::None)
+        {
+            ChooseEmberDialogue(choice);
+            return;
+        }
         if (dialogueOpen && society.speaker >= 0)
         {
             society.Choose(*this, choice);
@@ -500,7 +515,7 @@ namespace prototype
                 storageError = L"마을의 주택 부지가 부족합니다. 기존 저장은 보존합니다.";
                 return false;
             }
-        out << std::setprecision(17) << "GSE_KO_PROTO_8\n";
+        out << std::setprecision(17) << "GSE_KO_PROTO_9\n";
         WritePosition(out, Player().WorldPosition());
         out << Player().health << ' ' << feeling << ' ' << mysteryStage << ' ' << guideConversations
             << ' ' << guideChoice << ' ' << clock << '\n';
@@ -558,12 +573,13 @@ namespace prototype
                   (version == "GSE_KO_PROTO_1" || version == "GSE_KO_PROTO_2" ||
                    version == "GSE_KO_PROTO_3" || version == "GSE_KO_PROTO_4" ||
                    version == "GSE_KO_PROTO_5" || version == "GSE_KO_PROTO_6" ||
-                   version == "GSE_KO_PROTO_7" || version == "GSE_KO_PROTO_8") &&
+                   version == "GSE_KO_PROTO_7" || version == "GSE_KO_PROTO_8" ||
+                   version == "GSE_KO_PROTO_9") &&
                   ReadPosition(in,
                                p,
                                (version == "GSE_KO_PROTO_4" || version == "GSE_KO_PROTO_5" ||
                                 version == "GSE_KO_PROTO_6" || version == "GSE_KO_PROTO_7" ||
-                                version == "GSE_KO_PROTO_8")
+                                version == "GSE_KO_PROTO_8" || version == "GSE_KO_PROTO_9")
                                    ? ChunkSize
                                    : 8) &&
                   bool(in >> hp >> mood >> stage >> conversations >> choice >> time) &&
@@ -586,7 +602,7 @@ namespace prototype
                               e.birth,
                               (version == "GSE_KO_PROTO_4" || version == "GSE_KO_PROTO_5" ||
                                version == "GSE_KO_PROTO_6" || version == "GSE_KO_PROTO_7" ||
-                               version == "GSE_KO_PROTO_8")
+                               version == "GSE_KO_PROTO_8" || version == "GSE_KO_PROTO_9")
                                   ? ChunkSize
                                   : 8) &&
                  ReadLife(in, e.inherited) && bool(in >> e.conversations >> e.lastChoice) &&
@@ -605,7 +621,8 @@ namespace prototype
             }
             if (ok && (version == "GSE_KO_PROTO_3" || version == "GSE_KO_PROTO_4" ||
                        version == "GSE_KO_PROTO_5" || version == "GSE_KO_PROTO_6" ||
-                       version == "GSE_KO_PROTO_7" || version == "GSE_KO_PROTO_8"))
+                       version == "GSE_KO_PROTO_7" || version == "GSE_KO_PROTO_8" ||
+                       version == "GSE_KO_PROTO_9"))
                 ok = loadedSociety.Read(in, count) &&
                      (loadedSociety.history.empty() || loadedSociety.history.back().time <= time);
             if (ok)
@@ -626,7 +643,14 @@ namespace prototype
             return;
         }
         in.close();
-        if (version != "GSE_KO_PROTO_8" &&
+        if (version != "GSE_KO_PROTO_9" &&
+            !CopyFileW(savePath.c_str(), (savePath + L".before_ember_story.bak").c_str(), TRUE) &&
+            GetLastError() != ERROR_FILE_EXISTS)
+        {
+            saveEnabled = false;
+            storageError = L"이야기 업데이트 전 저장 백업에 실패해 자동 저장을 중단했습니다.";
+        }
+        if (version != "GSE_KO_PROTO_8" && version != "GSE_KO_PROTO_9" &&
             !CopyFileW(
                 savePath.c_str(), (savePath + L".before_town_invasions.bak").c_str(), TRUE) &&
             GetLastError() != ERROR_FILE_EXISTS)
@@ -635,7 +659,7 @@ namespace prototype
             storageError = L"몬스터 개편 전 저장 백업에 실패해 자동 저장을 중단했습니다.";
         }
         if (version != "GSE_KO_PROTO_7" && version != "GSE_KO_PROTO_8" &&
-
+            version != "GSE_KO_PROTO_9" &&
             !CopyFileW(savePath.c_str(), (savePath + L".before_agent_ai.bak").c_str(), TRUE) &&
             GetLastError() != ERROR_FILE_EXISTS)
         {
@@ -644,7 +668,7 @@ namespace prototype
         }
         // Keep the last original layout before the first compact-town save; never overwrite it.
         if (version != "GSE_KO_PROTO_6" && version != "GSE_KO_PROTO_7" &&
-            version != "GSE_KO_PROTO_8" &&
+            version != "GSE_KO_PROTO_8" && version != "GSE_KO_PROTO_9" &&
             !CopyFileW(savePath.c_str(), (savePath + L".before_compact_towns.bak").c_str(), TRUE) &&
             GetLastError() != ERROR_FILE_EXISTS)
         {

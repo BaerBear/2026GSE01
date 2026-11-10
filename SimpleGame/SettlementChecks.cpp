@@ -315,6 +315,7 @@ int RunSettlementChecks()
     check(boss.health == 321 && wounded.echoes.size() == 1,
           "boss wounds persist across a player death");
     PrototypeWorld incidents;
+    incidents.combat.emberStage = EmberStage::Lair;
     incidents.Stream();
     auto& records = incidents.society;
     for (auto& citizen : records.citizens)

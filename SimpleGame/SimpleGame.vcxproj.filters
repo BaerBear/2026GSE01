@@ -88,6 +88,7 @@
     </ClCompile>
     <ClCompile Include="Prototype.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="PrototypeWorld.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="EmberStory.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="CitizenActor.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="SettlementWorld.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="SettlementInteraction.cpp"><Filter>소스 파일</Filter></ClCompile>

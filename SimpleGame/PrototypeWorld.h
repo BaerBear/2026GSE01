@@ -117,10 +117,16 @@ namespace prototype
         void Die();
         void Interact();
         void Choose(int choice);
+        bool AtEmberRuin() const;
+        bool OpenEmberDialogue(int town);
+        const wchar_t* EmberDialogueChoices() const;
+        const wchar_t* EmberObjective() const;
+
         void CloseDialogue()
         {
             dialogueOpen = false;
             society.speaker = -1;
+            emberTalk = EmberTalk::None;
         }
 
         bool Blocked(Position pos) const;
@@ -136,6 +142,16 @@ namespace prototype
         }
 
     private:
+        enum class EmberTalk
+        {
+            None,
+            Rumor,
+            Testimony,
+            Return,
+            Done
+        };
+        EmberTalk emberTalk = EmberTalk::None;
+        void ChooseEmberDialogue(int choice);
         std::map<ChunkKey, ActorId> chunkActors;
         std::map<std::size_t, ActorId> echoActors;
         std::map<std::size_t, ActorId> homeActors;

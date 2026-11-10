@@ -97,11 +97,14 @@ namespace prototype
 
     int SettlementWorld::ConversationTarget(const PrototypeWorld& world) const
     {
-        // Match PrototypeWorld::Interact's priority: close dialogue, then boss altar.
+        const auto position = world.Player().WorldPosition();
+        // Inspectable story locations take priority over nearby residents.
         if (world.dialogueOpen || world.deathEffect > 0 || world.Player().health <= 0 ||
-            Distance(world.Player().WorldPosition(), LevelOne::Altar()) < 2.f)
+            world.combat.AtEmberLair(position) || world.AtEmberRuin() ||
+            (world.combat.emberStage == EmberStage::Complete && ledger < 2 &&
+             TownAt(position) == 1 && Distance(position, Market(1)) <= 2.5f))
             return -1;
-        return Nearest(world.Player().WorldPosition(), 2.1f);
+        return Nearest(position, 2.1f);
     }
 
     bool SettlementWorld::Interact(PrototypeWorld& world)
@@ -111,6 +114,9 @@ namespace prototype
         {
             world.dialogueName =
                 Name(std::size_t(speaker)) + L" · " + JobName(citizens[speaker].profession);
+            if (TownAt(citizens[speaker].position) == 0 &&
+                world.OpenEmberDialogue(TownAt(world.Player().WorldPosition())))
+                return true;
             world.dialogueText = Describe(std::size_t(speaker));
             if (!(citizens[speaker].clues & 1u))
                 Record(world, SocietyEvent::Rumor, speaker, -1, 1, citizens[speaker].home);
@@ -129,6 +135,8 @@ namespace prototype
         const int town = TownAt(world.Player().WorldPosition());
         if (town < 0 || Distance(world.Player().WorldPosition(), Market(town)) > 2.5f)
             return false;
+        if (world.OpenEmberDialogue(town))
+            return true;
         if (town == 1 && ledger == 0)
         {
             ledger = 1;

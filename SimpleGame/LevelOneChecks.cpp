@@ -115,6 +115,7 @@ int RunLevelOneChecks()
         boss.maximumHealth = 620;
         encounters.combat.kills = 12;
         encounters.combat.bossActive = true;
+        encounters.combat.emberStage = EmberStage::Lair;
         const auto previousSequence = encounters.combat.sequence;
         encounters.combat.Update(encounters, 6.f);
         check(regular == LevelOne::RegularEnemyLimit &&
@@ -212,8 +213,44 @@ int RunLevelOneChecks()
     check(world.combat.projectiles.empty(), "out-of-range enemy does not trigger fire");
 
     world.combat.kills = 12;
-    world.combat.Interact(world);
-    check(world.combat.bossActive, "12 kills unlock the altar boss");
+    check(!world.combat.Interact(world) && !world.combat.bossActive,
+          "kills alone do not reveal the lair");
+    world.combat.kills = 0;
+    for (auto& citizen : world.society.citizens)
+        citizen.position = SettlementWorld::Center(1);
+    world.Player().SetWorldPosition(SettlementWorld::Market(0));
+    world.Interact();
+    check(world.dialogueOpen && world.EmberDialogueChoices(), "board replaces an absent witness");
+    world.Choose(1);
+    check(world.combat.emberStage == EmberStage::Rumor,
+          "extra testimony can be read before accepting");
+    world.Choose(0);
+    world.CloseDialogue();
+    world.Player().SetWorldPosition(SettlementWorld::StudySite());
+    world.Interact();
+    check(world.combat.emberStage == EmberStage::Testimony && world.echoes.empty(),
+          "investigation advances without a player death");
+    world.Player().SetWorldPosition(SettlementWorld::Market(0));
+    world.society.playerGoods = 0;
+    world.Interact();
+    world.Choose(0);
+    check(world.combat.emberStage == EmberStage::Testimony,
+          "an unaffordable torch choice does not advance or spend resources");
+    world.society.playerGoods = 1;
+    world.Choose(0);
+    world.Choose(0);
+    world.CloseDialogue();
+    check(world.combat.emberStage == EmberStage::Lair && world.combat.emberTorches &&
+              world.society.playerGoods == 0,
+          "prepared approach spends one item and reveals the lair once");
+    world.Player().SetWorldPosition(LevelOne::Altar());
+    world.Interact();
+    bool weakenedBoss = false;
+    for (const auto& enemy : world.combat.enemies)
+        if (enemy.boss)
+            weakenedBoss = enemy.health == 440;
+    check(world.combat.bossActive && weakenedBoss,
+          "story reveals a weaker boss with torches even with zero kills");
     world.combat.autoAttack = false;
     for (auto& enemy : world.combat.enemies)
     {
@@ -227,18 +264,42 @@ int RunLevelOneChecks()
         world.Scene().Create<ProjectileActor>(0, shot);
     }
     world.Update(.01f, 0, 0, false, false);
-    check(world.combat.bossDefeated && !world.combat.bossActive,
+    check(world.combat.bossDefeated && !world.combat.bossActive &&
+              world.combat.emberStage == EmberStage::Return,
           "boss defeat records completion and rewards");
+    world.Player().SetWorldPosition(SettlementWorld::Market(0));
+    world.Interact();
+    world.Choose(0);
+    world.CloseDialogue();
+    check(world.combat.emberStage == EmberStage::Complete && world.society.towns[0].restored &&
+              world.society.towns[0].relief >= 3 && world.EmberObjective(),
+          "reporting the evidence restores the refuge and points to the ledger");
     std::stringstream save;
     save << std::setprecision(17);
     world.combat.Write(save);
     LevelOne restored;
     check(restored.Read(save) && restored.seed == world.combat.seed && restored.level == 2 &&
               restored.weapon == 1 && restored.bossDefeated &&
+              restored.emberStage == EmberStage::Complete && restored.emberTorches &&
               restored.drops.size() == world.combat.drops.size(),
           "combat state round trip preserves growth, enemies and loot");
     std::stringstream damaged("LEVEL_ONE_1 invalid");
     check(!restored.Read(damaged), "invalid combat data is rejected");
+    std::istringstream formerBoss("LEVEL_ONE_5\n2026 0 1 0 0 12 0 1 0 1 0 0 0\n0\n0\n");
+    LevelOne migrated;
+    check(migrated.Read(formerBoss) && migrated.bossDefeated &&
+              migrated.emberStage == EmberStage::Return,
+          "an older defeated boss loads at the report stage");
+    PrototypeWorld unprepared;
+    unprepared.combat.emberStage = EmberStage::Testimony;
+    unprepared.OpenEmberDialogue(0);
+    unprepared.Choose(1);
+    unprepared.CloseDialogue();
+    unprepared.Player().SetWorldPosition(LevelOne::Altar());
+    unprepared.Interact();
+    check(unprepared.combat.bossActive && !unprepared.combat.emberTorches &&
+              unprepared.combat.enemies[0].health == 620,
+          "following the trail without supplies starts the full-strength fight");
     std::istringstream legacyCombatInput("LEVEL_ONE_1\n2026 0 1 0 0 0 0 0 0 1 0 0 0\n"
                                          "1\n1 0 3.5 4.5 1 0 3.5 4.5 0 32 32 1 0\n0\n");
     LevelOne legacyCombat;
