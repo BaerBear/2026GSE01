@@ -17,6 +17,8 @@ namespace prototype
         std::shared_ptr<const ModelAsset> skeleton; // One animation driver for all modular parts.
         float scale = 1;
         float walkSpeed = .31641f, runSpeed = 1.29825f; // Authored nominal meters/second.
+        std::string attackClip;
+        float attackStart = 0;
     };
 
     class ArtLibrary
@@ -26,6 +28,7 @@ namespace prototype
         static std::filesystem::path FindRoot(const std::filesystem::path& overridePath = {});
         std::shared_ptr<const ModelAsset> Mesh(const std::string& mesh);
         const ArtAppearance* Resident(int rosterId, int heirId = -1);
+        const ArtAppearance* Player(bool melee);
         const ArtAppearance* Building(int town);
         const ArtAppearance* Creature(int species);
         const ArtAppearance* Object(const std::string& mesh);
@@ -36,5 +39,9 @@ namespace prototype
     private:
         struct State;
         std::shared_ptr<State> state;
+        bool BindAttack(ArtAppearance& appearance,
+                        const char* rig,
+                        const char* clip,
+                        const char* marker);
     };
 }

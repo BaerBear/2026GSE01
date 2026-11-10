@@ -175,6 +175,10 @@ int RunLevelOneChecks()
     world.Update(.01f, 0, 0, false, false);
     check(!world.combat.projectiles.empty(),
           "nearest visible enemy in range triggers automatic fire");
+    const auto& motion = world.Player().attackMotion;
+    check(motion.Active(world.clock) && motion.kind == AttackKind::Ranged && motion.aimX > 0 &&
+              !motion.Active(world.clock + 1),
+          "automatic shot starts a finite bow motion aimed at the target");
     check(!world.combat.projectiles.empty() && Distance(world.combat.projectiles[0].WorldPosition(),
                                                         world.Player().WorldPosition()) < .001f,
           "projectile created during player update waits until next frame");

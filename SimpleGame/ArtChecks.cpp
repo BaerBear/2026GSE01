@@ -174,6 +174,9 @@ int RunArtChecks()
                 {
                     check(geometry.baseColorImage && !geometry.baseColorImage->rgba.empty(),
                           "v3 appearance carries its embedded eye texture");
+                    check(geometry.driver &&
+                              FindModelClip(*geometry.driver, resident->attackClip) >= 0,
+                          "v3 resident has a compatible attack clip");
                 }
             }
         }
@@ -189,6 +192,14 @@ int RunArtChecks()
                       maren->parts.size() == 1 &&
                       maren->parts[0].model == library.Mesh("__NPC_Preset_npc_maren"),
                   "v3 story GLBs are selected for their linked roster identities");
+            const auto bowPlayer = library.Player(false);
+            const auto axePlayer = library.Player(true);
+            SkinGeometry bowGeometry;
+            check(bowPlayer && bowPlayer != axePlayer && bowPlayer == library.Player(false) &&
+                      BuildSkinGeometry(*bowPlayer, bowGeometry, error) && bowGeometry.driver &&
+                      FindModelClip(*bowGeometry.driver, "BowDrawRelease") >= 0 && axePlayer &&
+                      axePlayer->attackClip == "SwordSlash",
+                  "player equips cached bow or axe geometry with its own attack motion");
         }
         for (int species = 0; species < 7; ++species)
         {

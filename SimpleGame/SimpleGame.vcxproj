@@ -182,6 +182,7 @@
     <ClInclude Include="WorldActors.h" />
     <ClInclude Include="GameplayActors.h" />
     <ClInclude Include="ActorUpdateContext.h" />
+    <ClInclude Include="AttackMotion.h" />
     <ClInclude Include="EnemyActor.h" />
     <ClInclude Include="BehaviorPolicy.h" />
     <ClInclude Include="ProjectileActor.h" />

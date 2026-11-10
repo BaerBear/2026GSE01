@@ -303,6 +303,11 @@ namespace prototype
             return;
         }
         playerAttackTimer = .65f;
+        world.Player().attackMotion.Begin(AttackKind::Melee,
+                                          world.clock,
+                                          world.Player().WorldPosition(),
+                                          citizens[target].position,
+                                          .48f);
         Damage(world, -1, target, world.combat.Damage(), false);
         world.notice = L"NPC를 공격했습니다. 수배와 관계 악화가 발생하며 경비병이 대응합니다.";
         world.Save();

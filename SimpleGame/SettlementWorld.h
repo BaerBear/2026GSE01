@@ -1,5 +1,6 @@
 #pragma once
 #include "WorldPosition.h"
+#include "AttackMotion.h"
 #include <array>
 #include <cstddef>
 #include <iosfwd>
@@ -108,6 +109,7 @@ namespace prototype
         int coins = 30, goods = 0, crime = 0;
         float health = 100, maximumHealth = 100, insight = 0, hunger = 0;
         float decision = 0, work = 0, attack = 0;
+        AttackMotion attackMotion;
         std::array<float, 4> weights{{.6f, .05f, .5f, .2f}}; // hunt, raid, trade, study
         std::array<float, 6>
             relationship{}; // trust, fear, respect, resentment, dependency, intimacy

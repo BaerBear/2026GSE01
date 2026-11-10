@@ -54,6 +54,7 @@ namespace prototype
 
     void PlayerActor::ResetMovement()
     {
+        attackMotion = {};
         CancelDash();
         dashCooldown = 0;
         facingX = facingY = .70710678f;
@@ -187,6 +188,12 @@ namespace prototype
                 shot.damage = fight.Damage();
                 world.Scene().Create<ProjectileActor>(0, shot);
                 fight.shotCooldown = fight.ShotInterval();
+                if (!attackMotion.Active(world.clock) || attackMotion.kind != AttackKind::Melee)
+                    attackMotion.Begin(AttackKind::Ranged,
+                                       world.clock,
+                                       WorldPosition(),
+                                       target->WorldPosition(),
+                                       (std::min)(.5f, fight.shotCooldown * .9f));
             }
         }
     }

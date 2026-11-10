@@ -269,6 +269,8 @@ namespace prototype
                 if (c.attack <= 0)
                 {
                     c.attack = 1.4f;
+                    c.attackMotion.Begin(
+                        AttackKind::Melee, world.clock, c.position, monster->WorldPosition(), .55f);
                     const float damage = c.profession == Profession::Guard    ? 14.f
                                          : c.profession == Profession::Hunter ? 12.f
                                          : c.profession == Profession::Raider ? 11.f

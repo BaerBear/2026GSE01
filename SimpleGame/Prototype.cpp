@@ -758,7 +758,10 @@ namespace prototype
                                                 position,
                                                 p,
                                                 zoom,
-                                                world.clock))
+                                                world.clock,
+                                                1,
+                                                false,
+                                                &c.attackMotion))
                     Person(p, colors[int(c.profession)], false, c.profession == Profession::Keeper);
                 if (c.activity == Activity::Raid && c.target == -2)
                     WorldRing(position, .5f, Ink(228, 85, 64, .8f), 2);
@@ -850,7 +853,10 @@ namespace prototype
                     {
                         const bool flash =
                             world.combat.invulnerable > 0 && int(world.clock * 14) % 2 == 0;
-                        const auto appearance = artPreview ? art.Resident(4) : nullptr;
+                        const auto& attack = world.Player().attackMotion;
+                        const bool melee =
+                            attack.Active(world.clock) && attack.kind == AttackKind::Melee;
+                        const auto appearance = artPreview ? art.Player(melee) : nullptr;
                         canvas.Oval(
                             Project(item.position), 12 * zoom, 5 * zoom, Ink(7, 12, 14, .5f));
                         if (!appearance || !models.Draw(canvas,
@@ -861,7 +867,8 @@ namespace prototype
                                                         zoom,
                                                         world.clock,
                                                         1,
-                                                        flash))
+                                                        flash,
+                                                        &attack))
                             Person(Project(item.position),
                                    flash ? Ink(215, 217, 188) : Ink(98, 128, 128),
                                    true);

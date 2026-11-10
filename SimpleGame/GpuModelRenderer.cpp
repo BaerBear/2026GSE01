@@ -17,6 +17,7 @@ namespace prototype
             GLuint vao = 0, vertices = 0, indices = 0;
             GLuint baseColor = 0;
             GLsizei count = 0;
+            int idle = -1, walk = -1, run = -1, attack = -1;
             std::uint64_t vertexCount = 0;
             SkinGeometry geometry;
 
@@ -156,6 +157,14 @@ namespace prototype
                 }
             }
             mesh->count = GLsizei(mesh->geometry.indices.size());
+            if (const auto& driver = mesh->geometry.driver)
+            {
+                mesh->idle = FindModelClip(*driver, "Idle");
+                mesh->walk = FindModelClip(*driver, "Walk");
+                mesh->run = FindModelClip(*driver, "Run");
+                if (!appearance.attackClip.empty())
+                    mesh->attack = FindModelClip(*driver, appearance.attackClip);
+            }
             mesh->vertexCount = mesh->geometry.vertices.size();
             FrameProfiler::Get().StaticMeshUpload(vertexBytes + indexBytes);
             PerformanceLog::Get().Event(
@@ -259,7 +268,8 @@ namespace prototype
                                 float zoom,
                                 double seconds,
                                 float size,
-                                bool flash)
+                                bool flash,
+                                const AttackMotion* attack)
     {
         if (!Ready())
             return false;
@@ -290,22 +300,35 @@ namespace prototype
         if (mesh->geometry.driver)
         {
             const auto& driver = *mesh->geometry.driver;
-            const bool running = speed > (PlayerWalkSpeed + PlayerRunSpeed) * .5f;
-            const char* action = speed < .02f ? "Idle" : running ? "Run" : "Walk";
-            const int clip = FindModelClip(driver, action);
-            if (motion.clip != clip)
+            if (attack && attack->Active(seconds) && mesh->attack >= 0)
             {
-                motion.clip = clip;
-                motion.time = float(id % 11) * .071f;
+                if (std::abs(attack->aimX) + std::abs(attack->aimY) > .001f)
+                    motion.yaw = std::atan2(attack->aimX, -attack->aimY);
+                const float end = driver.clips[mesh->attack].duration;
+                const float begin = std::clamp(appearance.attackStart, 0.f, end);
+                const float elapsedAttack = float(seconds - attack->started) / attack->duration;
+                driver.Sample(
+                    mesh->attack, begin + (end - begin) * elapsedAttack, false, state->pose);
             }
-            const float nominal = running ? appearance.runSpeed : appearance.walkSpeed;
-            const float rate =
-                speed < .02f ? 1 : (std::clamp)(speed * 2 / (std::max)(.01f, nominal), .65f, 2.5f);
-            if (elapsed > 0 && elapsed <= .25)
-                motion.time += float(elapsed) * rate;
-            if (clip >= 0 && driver.clips[clip].duration > 0)
-                motion.time = std::fmod(motion.time, driver.clips[clip].duration);
-            driver.Sample(clip, motion.time, true, state->pose);
+            else
+            {
+                const bool running = speed > (PlayerWalkSpeed + PlayerRunSpeed) * .5f;
+                const int clip = speed < .02f ? mesh->idle : running ? mesh->run : mesh->walk;
+                if (motion.clip != clip)
+                {
+                    motion.clip = clip;
+                    motion.time = float(id % 11) * .071f;
+                }
+                const float nominal = running ? appearance.runSpeed : appearance.walkSpeed;
+                const float rate =
+                    speed < .02f ? 1
+                                 : (std::clamp)(speed * 2 / (std::max)(.01f, nominal), .65f, 2.5f);
+                if (elapsed > 0 && elapsed <= .25)
+                    motion.time += float(elapsed) * rate;
+                if (clip >= 0 && driver.clips[clip].duration > 0)
+                    motion.time = std::fmod(motion.time, driver.clips[clip].duration);
+                driver.Sample(clip, motion.time, true, state->pose);
+            }
             BuildSkinPalette(mesh->geometry, state->pose, state->palette);
             skinBytes = state->palette.size() * sizeof(ModelMatrix);
         }

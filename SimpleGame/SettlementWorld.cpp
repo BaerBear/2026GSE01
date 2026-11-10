@@ -762,6 +762,7 @@ namespace prototype
                 if (c.attack <= 0)
                 {
                     c.attack = chasingPlayer ? 1.2f + float(index % 4) * .12f : 1.4f;
+                    c.attackMotion.Begin(AttackKind::Melee, world.clock, c.position, target, .55f);
                     const bool robbery = c.profession == Profession::Raider;
                     Damage(world,
                            int(index),

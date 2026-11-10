@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Actor.h"
+#include "AttackMotion.h"
 
 namespace prototype
 {
@@ -9,6 +10,7 @@ namespace prototype
     public:
         PlayerActor();
         float health = 100;
+        AttackMotion attackMotion;
         static constexpr float DashDistance = 3.f;
         static constexpr float DashDuration = .18f;
         static constexpr float DashInterval = 1.f;

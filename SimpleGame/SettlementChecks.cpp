@@ -155,6 +155,8 @@ int RunSettlementChecks()
     check(raider.coins == raiderCoins + 6 && sim.citizens[2].coins == victimCoins - 6 &&
               sim.citizens[2].health == 92 && raider.crime > 0,
           "NPC raid transfers existing wealth and causes damage and crime");
+    check(raider.attackMotion.Active(world.clock) && raider.attackMotion.kind == AttackKind::Melee,
+          "NPC raid starts a melee motion on attack");
     auto& hunter = sim.citizens[1];
     hunter.position = hunter.destination = SettlementWorld::HuntingSite(0);
     hunter.activity = Activity::Hunt;
@@ -189,6 +191,9 @@ int RunSettlementChecks()
     sim.PlayerAttack(world);
     check(victim.health == 0 && victim.activity == Activity::Dead && sim.playerCrime > 0,
           "explicit PK records permanent NPC death and player crime");
+    check(world.Player().attackMotion.Active(world.clock) &&
+              world.Player().attackMotion.kind == AttackKind::Melee,
+          "successful PK starts the player's melee motion");
     auto& pursuingGuard = sim.citizens[6];
     pursuingGuard.activity = Activity::Raid;
     pursuingGuard.target = -2;
@@ -202,6 +207,8 @@ int RunSettlementChecks()
               sim.citizens[6].target != -2 && sim.citizens[6].aggressor != -2 &&
               sim.citizens[3].activity == Activity::Dead,
           "rebirth clears wanted pursuit while preserving coins and the PK victim's death");
+    check(!world.Player().attackMotion.Active(world.clock),
+          "rebirth clears the previous life attack motion");
     std::stringstream saved;
     sim.Write(saved);
     SettlementWorld loaded;

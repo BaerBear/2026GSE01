@@ -1,6 +1,7 @@
 #pragma once
 #include "ModelSkinning.h"
 #include "Actor.h"
+#include "AttackMotion.h"
 #include "SceneCanvas.h"
 #include <memory>
 
@@ -24,7 +25,8 @@ namespace prototype
                   float zoom,
                   double seconds,
                   float size = 1,
-                  bool flash = false);
+                  bool flash = false,
+                  const AttackMotion* attack = nullptr);
 
     private:
         struct State;

@@ -48,6 +48,7 @@
     <ClInclude Include="WorldActors.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="GameplayActors.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="ActorUpdateContext.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="AttackMotion.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="EnemyActor.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="BehaviorPolicy.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="ProjectileActor.h"><Filter>헤더 파일</Filter></ClInclude>

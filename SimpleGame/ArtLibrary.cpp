@@ -1,6 +1,7 @@
 #include "ArtLibrary.h"
 #include "PerformanceLog.h"
 #include "FrameProfiler.h"
+#include "ModelSkinning.h"
 #include "ThirdParty/nlohmann/json.hpp"
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -53,6 +54,7 @@ namespace prototype
         std::map<int, const ArtAppearance*> residentAliases;
         std::map<std::string, ArtAppearance> objects;
         std::set<int> failedResidents, failedHouses;
+        std::unique_ptr<ArtAppearance> playerBow;
 
         void MotionSpeeds(ArtAppearance& appearance, const std::string& rig) const
         {
@@ -280,6 +282,35 @@ namespace prototype
         return model;
     }
 
+    bool ArtLibrary::BindAttack(ArtAppearance& appearance,
+                                const char* rig,
+                                const char* clip,
+                                const char* marker)
+    {
+        const auto driver = Mesh(rig);
+        if (!driver || FindModelClip(*driver, clip) < 0)
+            return false;
+        appearance.skeleton = driver;
+        appearance.attackClip = clip;
+        appearance.attackStart = 0;
+        for (const auto& info : state->animations)
+        {
+            if (info.value("clip", "") != clip || !info.contains("markers_frames") ||
+                !info["markers_frames"].contains(marker))
+                continue;
+            const auto& key = info["markers_frames"][marker];
+            const int frame = key.is_array() ? key.at(0).get<int>() : key.get<int>();
+            const float fps = info.value("fps", 24.f);
+            if (fps > 0)
+            {
+                const int first = info.at("frames").at(0).get<int>();
+                appearance.attackStart = float((std::max)(0, frame - first - 2)) / fps;
+            }
+            break;
+        }
+        return true;
+    }
+
     const ArtAppearance* ArtLibrary::Resident(int rosterId, int heirId)
     {
         if (!state)
@@ -317,13 +348,19 @@ namespace prototype
             result.scale = chosen->value("scale", 1.f);
             if (!std::isfinite(result.scale) || result.scale <= 0 || result.scale > 10)
                 throw std::runtime_error("invalid_appearance_scale");
+            const bool staff = chosen->at("parts").value("hand_r", 0) == 3;
+            if (staff)
+                BindAttack(result, "__NPC_Preset_npc_maren", "StaffCast", "cast");
+            else
+                BindAttack(result, "__NPC_Preset_npc_varkan", "SwordSlash", "active");
             if (chosen->contains("story_npc_id"))
             {
                 const auto model =
                     Mesh("__NPC_Preset_" + chosen->at("story_npc_id").get<std::string>());
                 if (model && !model->skins.empty())
                 {
-                    result.skeleton = model;
+                    if (!result.skeleton)
+                        result.skeleton = model;
                     result.parts.push_back({model, ModelIdentity()});
                     return state->residentAliases[key] =
                                &state->residents.emplace(sourceId, std::move(result)).first->second;
@@ -332,7 +369,7 @@ namespace prototype
             const char* driver = state->catalog.count("__NPC_Preset_npc_rau")
                                      ? "__NPC_Preset_npc_rau"
                                      : "__NPC_Common_Animations";
-            if (state->catalog.count(driver))
+            if (!result.skeleton && state->catalog.count(driver))
             {
                 result.skeleton = Mesh(driver);
                 if (!result.skeleton)
@@ -372,6 +409,33 @@ namespace prototype
                                         exception.what());
             return nullptr;
         }
+    }
+
+    const ArtAppearance* ArtLibrary::Player(bool melee)
+    {
+        const auto* base = Resident(4);
+        if (!base || melee || !state->catalog.count("__NPC_Preset_npc_sera"))
+            return base;
+        if (state->playerBow)
+            return state->playerBow.get();
+
+        const auto axe = Mesh("SM_ER_NPC_HandR_Axe_01");
+        const auto bow = Mesh("SM_ER_NPC_HandR_Bow_01");
+        if (!axe || !bow)
+            return base;
+        auto ranged = *base;
+        const auto hand = std::find_if(ranged.parts.begin(),
+                                       ranged.parts.end(),
+                                       [&](const ArtPart& part)
+                                       {
+                                           return part.model == axe;
+                                       });
+        if (hand == ranged.parts.end() ||
+            !BindAttack(ranged, "__NPC_Preset_npc_sera", "BowDrawRelease", "release"))
+            return base;
+        hand->model = bow;
+        state->playerBow = std::make_unique<ArtAppearance>(std::move(ranged));
+        return state->playerBow.get();
     }
 
     const ArtAppearance* ArtLibrary::Building(int town)
