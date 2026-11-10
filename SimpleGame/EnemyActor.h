@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Actor.h"
+#include "AttackMotion.h"
 
 namespace prototype
 {
@@ -46,6 +47,7 @@ namespace prototype
         float cooldown = 1;
         float warning = 0;
         float flash = 0;
+        AttackMotion attackMotion;
         EnemyBehavior behavior = EnemyBehavior::Patrol;
         EnemyTarget targetKind = EnemyTarget::None;
         int targetCitizen = -1;
@@ -68,6 +70,7 @@ namespace prototype
 
     private:
         void UpdateBrain(const ActorUpdateContext& context);
+        void StartAttackMotion(double now);
         bool TargetPosition(const PrototypeWorld& world, Position& position) const;
         void Perceive(PrototypeWorld& world);
         void SetBehavior(EnemyBehavior value);

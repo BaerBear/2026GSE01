@@ -218,7 +218,12 @@ int RunAgentAiChecks()
         tick(invasion, invader);
         check(invasion.combat.projectiles.size() == 1 &&
                   invasion.combat.projectiles[0].enemySource == invader.Id(),
-              "ranged animal launches a hostile projectile after its warning");
+              "ranged enemy launches a hostile projectile after its warning");
+        const auto& cast = invader.attackMotion;
+        const double release = cast.started + cast.timeToImpact;
+        check(cast.kind == AttackKind::Ranged && cast.Active(invasion.clock) &&
+                  release <= invasion.clock && invasion.clock - release < .05 && cast.aimX > 0,
+              "a resumed ranged windup releases inside the projectile tick and plays recovery");
         ActorUpdateContext shotContext;
         shotContext.world = &invasion;
         shotContext.dt = .05f;

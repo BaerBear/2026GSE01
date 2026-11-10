@@ -323,6 +323,7 @@ namespace prototype
                 enemy.targetKind = EnemyTarget::None;
                 enemy.targetCitizen = -1;
                 enemy.warning = 0;
+                enemy.attackMotion = {};
                 enemy.perception = 0;
             }
         }

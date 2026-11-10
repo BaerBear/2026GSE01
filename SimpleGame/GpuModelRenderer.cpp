@@ -306,13 +306,25 @@ namespace prototype
                     motion.yaw = std::atan2(attack->aimX, -attack->aimY);
                 const float end = driver.clips[mesh->attack].duration;
                 const float begin = std::clamp(appearance.attackStart, 0.f, end);
-                const float elapsedAttack = float(seconds - attack->started) / attack->duration;
-                driver.Sample(
-                    mesh->attack, begin + (end - begin) * elapsedAttack, false, state->pose);
+                const float elapsedAttack = float(seconds - attack->started);
+                float sample = begin + (end - begin) * (elapsedAttack / attack->duration);
+                const float windup = attack->timeToImpact;
+                const float impact = appearance.attackImpact;
+                if (windup > 0 && windup < attack->duration && impact > begin && impact < end)
+                {
+                    const float recoveryProgress =
+                        (elapsedAttack - windup) / (attack->duration - windup);
+                    sample = elapsedAttack < windup ? begin + (impact - begin) * (elapsedAttack / windup)
+                                                   : impact + (end - impact) * recoveryProgress;
+                }
+                driver.Sample(mesh->attack, sample, false, state->pose);
             }
             else
             {
-                const bool running = speed > (PlayerWalkSpeed + PlayerRunSpeed) * .5f;
+                const float runThreshold = appearance.runThreshold > 0
+                                               ? appearance.runThreshold
+                                               : (PlayerWalkSpeed + PlayerRunSpeed) * .5f;
+                const bool running = speed > runThreshold;
                 const int clip = speed < .02f ? mesh->idle : running ? mesh->run : mesh->walk;
                 if (motion.clip != clip)
                 {

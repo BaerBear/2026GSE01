@@ -45,6 +45,7 @@ namespace prototype
         targetKind = EnemyTarget::None;
         targetCitizen = -1;
         warning = perception = memory = patrolWait = repath = 0;
+        attackMotion = {};
         route.clear();
         waypoint = 0;
         SetBehavior(EnemyBehavior::Patrol);
@@ -156,6 +157,15 @@ namespace prototype
         }
     }
 
+    void EnemyActor::StartAttackMotion(double now)
+    {
+        const auto& stats = Profile();
+        const float windup = (std::max)(stats.windup, warning);
+        const auto kind = stats.projectileSpeed > 0 ? AttackKind::Ranged : AttackKind::Melee;
+        attackMotion.Begin(
+            kind, now - (windup - warning), WorldPosition(), strike, windup + .25f, windup);
+    }
+
     void EnemyActor::UpdateBrain(const ActorUpdateContext& context)
     {
         if (!context.world || health <= 0)
@@ -171,6 +181,9 @@ namespace prototype
         perception -= dt;
         if (warning > 0)
         {
+            // A loaded attack already has a saved telegraph but no transient motion.
+            if (attackMotion.duration <= 0)
+                StartAttackMotion(world.clock - dt);
             SetBehavior(EnemyBehavior::Windup);
             warning = (std::max)(0.f, warning - dt);
             if (warning <= 0)
@@ -253,6 +266,7 @@ namespace prototype
             {
                 strike = victim;
                 warning = stats.windup;
+                StartAttackMotion(world.clock);
                 SetBehavior(EnemyBehavior::Windup);
                 return;
             }

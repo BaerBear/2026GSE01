@@ -16,13 +16,20 @@ namespace prototype
         AttackKind kind = AttackKind::Melee;
         double started = -1;
         float duration = 0;
+        float timeToImpact = 0;
         float aimX = 0, aimY = 0;
 
-        void Begin(AttackKind type, double now, Position from, Position to, float seconds)
+        void Begin(AttackKind type,
+                   double now,
+                   Position from,
+                   Position to,
+                   float seconds,
+                   float windup = 0)
         {
             kind = type;
             started = now;
             duration = seconds;
+            timeToImpact = windup;
             aimX = float(to.cx - from.cx) * ChunkSize + to.x - from.x;
             aimY = float(to.cy - from.cy) * ChunkSize + to.y - from.y;
         }

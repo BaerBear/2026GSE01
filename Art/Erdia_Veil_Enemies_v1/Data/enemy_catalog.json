@@ -64,7 +64,7 @@
         "object": "SM_ER_MOB_AshAcolyte_Mask_01",
         "mesh": "SM_ER_MOB_AshAcolyte_Mask_01",
         "slot": "mask",
-        "triangles": 3420
+        "triangles": 3144
       },
       {
         "object": "SM_ER_MOB_AshAcolyte_Mantle_01",
@@ -151,7 +151,7 @@
         "object": "SM_ER_MOB_EmberMage_Mask_01",
         "mesh": "SM_ER_MOB_EmberMage_Mask_01",
         "slot": "mask",
-        "triangles": 912
+        "triangles": 178
       },
       {
         "object": "SM_ER_MOB_EmberMage_Mantle_01",

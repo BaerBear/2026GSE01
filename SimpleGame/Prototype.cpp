@@ -1026,7 +1026,10 @@ namespace prototype
                                     : enemy.boss ? Ink(118, 63, 77)
                                                  : speciesColors[static_cast<int>(enemy.species)];
                 canvas.Oval(p, 13 * size, 5 * size, Ink(7, 12, 14, .65f));
-                const auto appearance = artPreview ? art.Creature(enemy.Profile().art) : nullptr;
+                const auto& stats = enemy.Profile();
+                const auto veil =
+                    artPreview && !enemy.boss ? art.VeilEnemy(stats.projectileSpeed > 0) : nullptr;
+                const auto appearance = veil ? veil : artPreview ? art.Creature(stats.art) : nullptr;
                 const bool drawn = appearance && models.Draw(canvas,
                                                              *appearance,
                                                              enemy.Id(),
@@ -1035,7 +1038,8 @@ namespace prototype
                                                              zoom,
                                                              world.clock,
                                                              scale,
-                                                             enemy.flash > 0);
+                                                             enemy.flash > 0,
+                                                             &enemy.attackMotion);
                 if (!drawn)
                 {
                     canvas.Triangle({p.x, p.y - 35 * size},
@@ -1067,9 +1071,10 @@ namespace prototype
                 }
                 if (enemy.boss || enemy.health >= enemy.maximumHealth)
                     return;
-                canvas.Rect(p.x - 14 * size, p.y - 47 * size, 28 * size, 3 * zoom, Ink(27, 28, 34));
+                const float barY = p.y - (drawn && veil ? 76 : 47) * size;
+                canvas.Rect(p.x - 14 * size, barY, 28 * size, 3 * zoom, Ink(27, 28, 34));
                 canvas.Rect(p.x - 14 * size,
-                            p.y - 47 * size,
+                            barY,
                             28 * size * (std::max)(0.f, enemy.health) / enemy.maximumHealth,
                             3 * zoom,
                             Ink(208, 92, 88));

@@ -19,6 +19,17 @@ namespace prototype
 
     namespace
     {
+        struct VeilArt
+        {
+            const char* name;
+            const char* attack;
+            float impactTime;
+        };
+
+        // The contact and release poses in the exported 24 fps clips.
+        constexpr VeilArt VeilModels[] = {{"AshAcolyte", "RelicStrike", 12.f / 24},
+                                          {"EmberMage", "EmberCast", 22.f / 24}};
+
         Json ReadJson(const std::filesystem::path& file)
         {
             if (!std::filesystem::is_regular_file(file) ||
@@ -147,7 +158,9 @@ namespace prototype
                 std::filesystem::is_regular_file(
                     base.parent_path() / "LowPoly_Erdia_Animated_v2/Data/npc_part_catalog.json") ||
                 std::filesystem::is_regular_file(
-                    base.parent_path() / "Erdia_Stylized_Characters_v3/Data/npc_part_catalog.json"))
+                    base.parent_path() / "Erdia_Stylized_Characters_v3/Data/npc_part_catalog.json") ||
+                std::filesystem::is_regular_file(
+                    base.parent_path() / "Erdia_Veil_Enemies_v1/Data/enemy_catalog.json"))
                 staged->root = base.parent_path();
             const auto animated = staged->root / "LowPoly_Erdia_Animated_v2";
             const auto stylized = staged->root / "Erdia_Stylized_Characters_v3";
@@ -192,6 +205,32 @@ namespace prototype
                 addMeshes(animated,
                           ReadJson(animated / "Data/creature_catalog.json").at("species"));
                 staged->animations = ReadJson(animated / "Data/animation_catalog.json").at("clips");
+            }
+            const auto veil = staged->root / "Erdia_Veil_Enemies_v1";
+            const auto enemyManifest = veil / "Data/enemy_catalog.json";
+            if (std::filesystem::is_regular_file(enemyManifest))
+            {
+                try
+                {
+                    const auto enemies = ReadJson(enemyManifest);
+                    for (const auto& model : VeilModels)
+                    {
+                        try
+                        {
+                            addAsset(veil, enemies.at(model.name), model.name);
+                        }
+                        catch (const std::exception& exception)
+                        {
+                            PerformanceLog::Get().Event(std::string("veil_asset_skipped name=") +
+                                                        model.name + " reason=" + exception.what());
+                        }
+                    }
+                }
+                catch (const std::exception& exception)
+                {
+                    PerformanceLog::Get().Event(std::string("veil_catalog_skipped reason=") +
+                                                exception.what());
+                }
             }
             const auto characterData = useStylized ? stylized : useAnimated ? animated : base;
             const bool skinned = useStylized || useAnimated;
@@ -529,6 +568,39 @@ namespace prototype
         if (species < 0 || species >= 7)
             return nullptr;
         return Object(std::string("SM_ER_MOB_") + names[species] + "_01");
+    }
+
+    const ArtAppearance* ArtLibrary::VeilEnemy(bool ranged)
+    {
+        if (!state)
+            return nullptr;
+        const auto& entry = VeilModels[ranged ? 1 : 0];
+        const auto cached = state->objects.find(entry.name);
+        if (cached != state->objects.end())
+            return &cached->second;
+        const auto model = Mesh(entry.name);
+        if (!model)
+            return nullptr;
+        const int attack = FindModelClip(*model, entry.attack);
+        if (model->skins.empty() || FindModelClip(*model, "Idle") < 0 ||
+            FindModelClip(*model, "Walk") < 0 || FindModelClip(*model, "Run") < 0 ||
+            attack < 0 || model->clips[attack].duration <= entry.impactTime)
+        {
+            state->failed[entry.name] = "veil_rig_or_clips_missing";
+            PerformanceLog::Get().Event(std::string("veil_rig_or_clips_missing name=") + entry.name);
+            return nullptr;
+        }
+
+        ArtAppearance appearance;
+        appearance.parts.push_back({model, ModelIdentity()});
+        appearance.skeleton = model;
+        // These in-place clips switch to a run at the existing enemy chase speeds.
+        appearance.walkSpeed = 2.6f;
+        appearance.runSpeed = 4.6f;
+        appearance.runThreshold = 1.65f;
+        appearance.attackClip = entry.attack;
+        appearance.attackImpact = entry.impactTime;
+        return &state->objects.emplace(entry.name, std::move(appearance)).first->second;
     }
 
     std::filesystem::path ArtLibrary::Root() const

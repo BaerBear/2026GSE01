@@ -17,8 +17,9 @@ namespace prototype
         std::shared_ptr<const ModelAsset> skeleton; // One animation driver for all modular parts.
         float scale = 1;
         float walkSpeed = .31641f, runSpeed = 1.29825f; // Authored nominal meters/second.
+        float runThreshold = 0; // World units per second. Zero uses the shared default.
         std::string attackClip;
-        float attackStart = 0;
+        float attackStart = 0, attackImpact = 0;
     };
 
     class ArtLibrary
@@ -31,6 +32,7 @@ namespace prototype
         const ArtAppearance* Player(bool melee);
         const ArtAppearance* Building(int town);
         const ArtAppearance* Creature(int species);
+        const ArtAppearance* VeilEnemy(bool ranged);
         const ArtAppearance* Object(const std::string& mesh);
         std::size_t CatalogSize() const;
         std::filesystem::path Root() const;

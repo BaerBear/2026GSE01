@@ -209,6 +209,21 @@ int RunArtChecks()
                       geometry.driver->clips.size() == 12,
                   "v2 creature GPU preparation " + std::to_string(species) + " " + error);
         }
+        if (std::filesystem::is_regular_file(library.Root() /
+                                             "Erdia_Veil_Enemies_v1/Data/enemy_catalog.json"))
+        {
+            for (bool ranged : {false, true})
+            {
+                const std::string attack = ranged ? "EmberCast" : "RelicStrike";
+                const auto appearance = library.VeilEnemy(ranged);
+                SkinGeometry geometry;
+                check(appearance && appearance == library.VeilEnemy(ranged) &&
+                          appearance->attackClip == attack && appearance->attackImpact > 0 &&
+                          BuildSkinGeometry(*appearance, geometry, error) && geometry.driver &&
+                          FindModelClip(*geometry.driver, attack) >= 0,
+                      "cached Veil enemy skin and attack: " + attack + " " + error);
+            }
+        }
         for (int town = 0; town < 7; ++town)
         {
             const auto house = library.Building(town);
