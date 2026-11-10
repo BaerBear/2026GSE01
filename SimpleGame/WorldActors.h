@@ -28,7 +28,17 @@ namespace prototype
         Gate,
         TownLandmark,
         TownDetail,
-        Water
+        Water,
+        WaysideRuin,
+        WaysideSupplies
+    };
+
+    enum class GroundCover : std::uint8_t
+    {
+        None,
+        Flowers,
+        Fern,
+        Mushrooms
     };
 
     class SceneryActor : public Actor
@@ -39,6 +49,7 @@ namespace prototype
         bool road = false;
         int town = -1;
         SurfaceStyle surface = SurfaceStyle::Wilderness;
+        GroundCover cover = GroundCover::None;
         bool boundary = false;
         std::uint64_t variation = 0;
         std::size_t record = 0;

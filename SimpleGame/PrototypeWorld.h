@@ -42,6 +42,7 @@ namespace prototype
         Prop prop = Prop::None;
         float tone = 1.f;
         SurfaceStyle surface = SurfaceStyle::Wilderness;
+        GroundCover cover = GroundCover::None;
         bool boundary = false;
         int town = -1;
         bool road = false;
@@ -50,6 +51,8 @@ namespace prototype
     struct Chunk
     {
         bool refuge = false;
+        int waysideTile = -1;
+        bool waysideCamp = false;
         std::array<Tile, ChunkSize * ChunkSize> tiles;
     };
 

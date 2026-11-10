@@ -115,23 +115,19 @@ namespace prototype
     {
         if (enemies.size() >= RegularEnemyLimit + (bossActive ? 1 : 0))
             return;
-        constexpr int townHabitatCount = SettlementWorld::TownCount * 2;
+        constexpr int approachesPerTown = 4;
+        constexpr int townHabitatCount = SettlementWorld::TownCount * approachesPerTown;
         constexpr int habitatCount = townHabitatCount + 3;
         std::array<Position, habitatCount> anchors{};
         for (int town = 0; town < SettlementWorld::TownCount; ++town)
         {
             const auto center = SettlementWorld::Center(town);
             const auto origin = SettlementWorld::Origin(town);
-            if (town % 2 == 0)
-            {
-                anchors[town * 2] = At(X(origin) - 3.5f, Y(center));
-                anchors[town * 2 + 1] = At(X(origin) + TownSize + 3.5f, Y(center));
-            }
-            else
-            {
-                anchors[town * 2] = At(X(center), Y(origin) - 3.5f);
-                anchors[town * 2 + 1] = At(X(center), Y(origin) + TownSize + 3.5f);
-            }
+            const int first = town * approachesPerTown;
+            anchors[first] = At(X(origin) - 5.5f, Y(center));
+            anchors[first + 1] = At(X(origin) + TownSize + 5.5f, Y(center));
+            anchors[first + 2] = At(X(center), Y(origin) - 5.5f);
+            anchors[first + 3] = At(X(center), Y(origin) + TownSize + 5.5f);
         }
         for (int site = 0; site < 3; ++site)
             anchors[townHabitatCount + site] = SettlementWorld::HuntingSite(site);
@@ -144,9 +140,16 @@ namespace prototype
                 continue;
             const auto home = enemy.brainReady ? enemy.home : enemy.WorldPosition();
             int closest = 0;
+            float nearest = Distance(home, anchors[0]);
             for (int site = 1; site < habitatCount; ++site)
-                if (Distance(home, anchors[site]) < Distance(home, anchors[closest]))
+            {
+                const float distance = Distance(home, anchors[site]);
+                if (distance < nearest)
+                {
                     closest = site;
+                    nearest = distance;
+                }
+            }
             ++population[closest];
             ++total;
         }
@@ -167,19 +170,20 @@ namespace prototype
         for (int site : order)
         {
             const auto anchor = anchors[site];
+            const int spread = site < townHabitatCount ? 4 : 7;
             for (int attempt = 0; attempt < 16; ++attempt)
             {
-                const int spread = site < townHabitatCount ? 2 : 6;
                 const int dx = int(Random() % (spread * 2 + 1)) - spread;
                 const int dy = int(Random() % (spread * 2 + 1)) - spread;
                 const auto p =
                     At(std::floor(X(anchor)) + .5f + dx, std::floor(Y(anchor)) + .5f + dy);
-                if (SettlementWorld::TownAt(p) >= 0 || !world.society.CanStand(p) ||
+                if (SettlementWorld::TownAt(p) >= 0 || Reserved(p) || !world.society.CanStand(p) ||
                     Distance(p, world.Player().WorldPosition()) < 4)
                     continue;
                 bool occupied = false;
                 for (const auto& enemy : enemies)
-                    if (Distance(p, enemy.WorldPosition()) < 2.5f)
+                    if (Distance(p, enemy.WorldPosition()) < 2.5f ||
+                        (!enemy.boss && enemy.brainReady && Distance(p, enemy.home) < 2.5f))
                     {
                         occupied = true;
                         break;
@@ -260,7 +264,7 @@ namespace prototype
         if (spawnTimer <= 0)
         {
             Spawn(world);
-            spawnTimer = enemies.size() < 17 ? .65f : 2.5f;
+            spawnTimer = enemies.size() < 30 ? .45f : 1.8f;
         }
     }
 

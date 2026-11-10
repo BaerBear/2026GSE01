@@ -32,6 +32,9 @@ int RunLevelOneChecks()
     };
     bool connected = true;
     bool outskirtsSpawned = true;
+    bool clearWaysides = true;
+    int waysideCamps = 0, waysideRuins = 0;
+    std::array<bool, 3> covers{};
     for (int seed = 0; seed < 32; ++seed)
     {
         PrototypeWorld world;
@@ -67,6 +70,26 @@ int RunLevelOneChecks()
             connected = connected && (!world.CanOccupy(point(i)) || visited[i]);
         connected = connected && world.CanOccupy(LevelOne::Altar()) &&
                     world.CanOccupy(world.Player().position);
+        for (const auto& entry : world.chunks)
+        {
+            const auto& chunk = entry.second;
+            for (const auto& tile : chunk.tiles)
+            {
+                if (tile.cover == GroundCover::None)
+                    continue;
+                covers[std::size_t(tile.cover) - 1] = true;
+                clearWaysides = clearWaysides && tile.town < 0 && !tile.road && tile.prop == Prop::None;
+            }
+            if (chunk.waysideTile < 0)
+                continue;
+            const auto site = Place(entry.first.first,
+                                    entry.first.second,
+                                    chunk.waysideTile % ChunkSize + .5f,
+                                    chunk.waysideTile / ChunkSize + .5f);
+            clearWaysides = clearWaysides && !SettlementWorld::IsRoad(site) && world.CanOccupy(site);
+            waysideCamps += chunk.waysideCamp;
+            waysideRuins += !chunk.waysideCamp;
+        }
         world.combat.Update(world, .01f);
         outskirtsSpawned = outskirtsSpawned && !world.combat.enemies.empty();
         for (const auto& enemy : world.combat.enemies)
@@ -77,6 +100,8 @@ int RunLevelOneChecks()
     check(connected, "32 seeds: every walkable level-one tile connects to camp and altar");
     check(outskirtsSpawned,
           "32 seeds: regional spawn populates walkable wilderness even when starting in town");
+    check(clearWaysides && waysideCamps > 0 && waysideRuins > 0 && covers[0] && covers[1] && covers[2],
+          "32 seeds: camps, ruins and three ground covers keep routes passable");
 
     {
         PrototypeWorld encounters;
@@ -91,10 +116,19 @@ int RunLevelOneChecks()
             species[static_cast<int>(enemy.species)] = true;
         for (int town = 0; town < SettlementWorld::TownCount; ++town)
         {
-            bool nearby = false;
+            std::array<bool, 4> approaches{};
+            const auto center = SettlementWorld::Center(town);
             for (const auto& enemy : encounters.combat.enemies)
-                nearby = nearby || Distance(enemy.home, SettlementWorld::Center(town)) < 41;
-            everyTown = everyTown && nearby;
+            {
+                if (Distance(enemy.home, center) > 44)
+                    continue;
+                const float dx = float(enemy.home.cx - center.cx) * ChunkSize + enemy.home.x - center.x;
+                const float dy = float(enemy.home.cy - center.cy) * ChunkSize + enemy.home.y - center.y;
+                const int approach = std::abs(dx) > std::abs(dy) ? (dx < 0 ? 0 : 1)
+                                                                : (dy < 0 ? 2 : 3);
+                approaches[approach] = true;
+            }
+            everyTown = everyTown && approaches[0] && approaches[1] && approaches[2] && approaches[3];
         }
         check(
             everyTown && std::all_of(species.begin(),
@@ -103,7 +137,7 @@ int RunLevelOneChecks()
                                      {
                                          return seen;
                                      }),
-            "fixed regional habitats populate every town and all four species without the player");
+            "every town approach and all four enemy profiles populate without the player nearby");
         const auto regular = encounters.combat.enemies.size();
         const auto firstId = encounters.combat.enemies[0].Id();
         const auto firstPosition = encounters.combat.enemies[0].WorldPosition();

@@ -95,7 +95,10 @@ namespace prototype
             }
             for (int i = 0; i < ChunkSize * ChunkSize; ++i)
                 if (!reached[i] && chunk.tiles[i].prop == Prop::None)
+                {
                     chunk.tiles[i].prop = Prop::Rock;
+                    chunk.tiles[i].cover = GroundCover::None;
+                }
         }
     }
 
@@ -117,10 +120,16 @@ namespace prototype
         chunk.refuge = Refuge(cx, cy);
         if (LevelOne::InRegion(Place(cx, cy, 0, 0)))
             chunk.refuge = false;
+        const auto offset = static_cast<std::int64_t>(combat.seed % 1000000007ULL);
+        const auto zone =
+            WorldHash((cx - (cx < 0)) / 2 - offset, (cy - (cy < 0)) / 2 + offset) % 3;
+        constexpr SurfaceStyle surfaces[] = {SurfaceStyle::Wilderness, SurfaceStyle::Moss,
+                                              SurfaceStyle::Ash};
+        constexpr GroundCover covers[] = {GroundCover::Flowers, GroundCover::Fern,
+                                           GroundCover::Mushrooms};
         for (int y = 0; y < ChunkSize; ++y)
             for (int x = 0; x < ChunkSize; ++x)
             {
-                const auto offset = static_cast<std::int64_t>(combat.seed % 1000000007ULL);
                 const auto hash =
                     WorldHash(cx * ChunkSize + x + offset, cy * ChunkSize + y - offset);
                 Tile& tile = chunk.tiles[y * ChunkSize + x];
@@ -128,17 +137,28 @@ namespace prototype
                 const auto location = Place(cx, cy, x + .5f, y + .5f);
                 const int town = SettlementWorld::TownAt(location);
                 const bool road = SettlementWorld::IsRoad(location);
+                const bool reserved = LevelOne::Reserved(location);
                 tile.town = town;
                 tile.road = road;
-                if (!road)
-                    tile.prop =
-                        hash % 11 == 0 ? Prop::Tree : (hash % 17 == 0 ? Prop::Rock : Prop::None);
+                tile.surface = surfaces[zone];
+                if (!road && town < 0)
+                {
+                    // Only thin the old obstacle positions so existing walks remain open.
+                    const auto keep = (hash >> 12) % 5;
+                    if (hash % 11 == 0)
+                    {
+                        if (keep < (zone == 1 ? 3u : 1u))
+                            tile.prop = Prop::Tree;
+                    }
+                    else if (hash % 17 == 0 && keep < (zone == 2 ? 3u : 1u))
+                        tile.prop = Prop::Rock;
+                }
                 if (chunk.refuge && x >= RoadUpper - 3 && x <= RoadUpper + 2 &&
                     y >= RoadUpper - 3 && y <= RoadUpper + 2)
                     tile.prop = Prop::None;
                 if (chunk.refuge && x == RoadUpper + 4 && y == RoadUpper - 4)
                     tile.prop = Prop::Ruin;
-                if (LevelOne::Reserved(Place(cx, cy, x + .5f, y + .5f)) &&
+                if (reserved &&
                     !(cx == 0 && cy == 0 && x == RoadUpper + 4 && y == RoadUpper - 4))
                     tile.prop = Prop::None;
                 if (town >= 0)
@@ -175,8 +195,42 @@ namespace prototype
                 if (road &&
                     !(town >= 0 && Distance(location, SettlementWorld::Landmark(town)) < .1f))
                     tile.prop = Prop::None;
+                if (town < 0 && !road && !reserved && tile.prop == Prop::None &&
+                    (hash >> 24) % 7 == 0)
+                {
+                    const auto variation = (hash >> 35) % 5 == 0 ? 1 : 0;
+                    tile.cover = covers[(zone + variation) % 3];
+                }
             }
         EnsureConnected(chunk);
+
+        const auto wayside = WorldHash(cx + offset + 137, cy - offset - 73);
+        if (!chunk.refuge && wayside % 3 == 0)
+        {
+            // A handful of off-road spots along the two open chunk lanes.
+            constexpr int nearLow = RoadLower - 2, nearHigh = RoadUpper + 2;
+            constexpr int farLow = RoadLower - 4, farHigh = RoadUpper + 4;
+            constexpr int candidates[][2] = {{nearLow, farLow},  {nearHigh, farLow},
+                                               {nearLow, farHigh}, {nearHigh, farHigh},
+                                               {farLow, nearLow},  {farHigh, nearLow},
+                                               {farLow, nearHigh}, {farHigh, nearHigh}};
+            constexpr int count = int(sizeof(candidates) / sizeof(candidates[0]));
+            const int first = int((wayside >> 8) % count);
+            for (int i = 0; i < count; ++i)
+            {
+                const auto& candidate = candidates[(first + i) % count];
+                const int x = candidate[0], y = candidate[1];
+                const int index = y * ChunkSize + x;
+                const auto& tile = chunk.tiles[index];
+                if (tile.town >= 0 || tile.road || tile.prop != Prop::None ||
+                    LevelOne::Reserved(Place(cx, cy, x + .5f, y + .5f)))
+                    continue;
+                chunk.waysideTile = index;
+                chunk.waysideCamp = (wayside >> 16) % 2 == 0;
+                chunk.tiles[index].cover = GroundCover::None;
+                break;
+            }
+        }
         return chunk;
     }
 

@@ -49,6 +49,7 @@ namespace prototype
                     ground.tone = tile.tone;
                     ground.town = town;
                     ground.surface = tile.surface;
+                    ground.cover = tile.cover;
                     ground.boundary = tile.boundary;
                     const bool plaza = town >= 0 && Distance(Place(cx, cy, x + .5f, y + .5f),
                                                              SettlementWorld::Center(town)) < 4;
@@ -70,6 +71,20 @@ namespace prototype
                 }
             if (entry.second.refuge)
                 scenery(chunk.Id(), SceneryKind::Fire, Place(0, 0, TownCenter, TownCenter));
+            const int wayside = entry.second.waysideTile;
+            if (wayside >= 0)
+            {
+                auto local = Place(0, 0, wayside % ChunkSize + .5f, wayside / ChunkSize + .5f);
+                if (entry.second.waysideCamp)
+                {
+                    scenery(chunk.Id(), SceneryKind::Fire, local);
+                    local.x += .35f;
+                    local.y -= .25f;
+                    scenery(chunk.Id(), SceneryKind::WaysideSupplies, local);
+                }
+                else
+                    scenery(chunk.Id(), SceneryKind::WaysideRuin, local);
+            }
             for (int town = 0; town < SettlementWorld::TownCount; ++town)
             {
                 const auto center = SettlementWorld::Center(town);

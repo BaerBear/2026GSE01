@@ -362,9 +362,18 @@ namespace prototype
                 const auto p = Project(position);
                 const bool road = actor.road;
                 const auto& theme = GetTownTheme(actor.town);
-                const auto palette = actor.surface == SurfaceStyle::Water ? TownRgb{36, 68, 78}
-                                     : road                               ? theme.road
-                                                                          : theme.ground;
+                auto palette = actor.surface == SurfaceStyle::Water ? TownRgb{36, 68, 78}
+                               : road                               ? theme.road
+                                                                    : theme.ground;
+                if (!road && actor.town < 0)
+                {
+                    if (actor.surface == SurfaceStyle::Ash)
+                        palette = {65, 54, 51};
+                    else if (actor.surface == SurfaceStyle::Moss)
+                        palette = {46, 60, 44};
+                    else
+                        palette = {58, 66, 47};
+                }
                 const float fade = std::max(
                     .45f, 1.0f - Distance(position, world.Player().WorldPosition()) * .016f);
                 const Color ground = IlluminateGround(
@@ -450,12 +459,44 @@ namespace prototype
                                 {p.x + 7 * zoom, p.y - 2 * zoom},
                                 zoom,
                                 Dim(ground, .75f));
-                if (!road && hash % 4 == 0)
+                if (actor.cover != GroundCover::None)
+                    DrawGroundCover(actor.cover, p, hash);
+                else if (actor.town >= 0 && !road && hash % 4 == 0)
                 {
                     canvas.Line(
                         {p.x, p.y}, {p.x - 3 * zoom, p.y - 5 * zoom}, zoom, Ink(59, 70, 59, .7f));
                     canvas.Line(
                         {p.x, p.y}, {p.x + 2 * zoom, p.y - 7 * zoom}, zoom, Ink(63, 75, 63, .7f));
+                }
+            }
+
+            void DrawGroundCover(GroundCover cover, Vec2 p, std::uint64_t hash)
+            {
+                const float side = hash % 2 == 0 ? -1.f : 1.f;
+                if (cover == GroundCover::Fern)
+                {
+                    for (int blade = -2; blade <= 2; ++blade)
+                    {
+                        const Vec2 tip{p.x + side * blade * 4 * zoom,
+                                       p.y - (10 - std::abs(blade) * 2) * zoom};
+                        canvas.Triangle(p,
+                                        tip,
+                                        {tip.x + 2 * zoom, tip.y + 4 * zoom},
+                                        Ink(91, 121, 71, .86f));
+                    }
+                    return;
+                }
+                const bool flowers = cover == GroundCover::Flowers;
+                for (int stem = -1; stem <= 1; ++stem)
+                {
+                    const Vec2 foot{p.x + side * stem * 5 * zoom, p.y + std::abs(stem) * 2 * zoom};
+                    const Vec2 tip{foot.x + side * zoom,
+                                   foot.y - (7 - std::abs(stem) * 2) * zoom};
+                    canvas.Line(foot, tip, zoom, flowers ? Ink(94, 113, 70) : Ink(145, 117, 92));
+                    if (flowers)
+                        canvas.Oval(tip, 1.8f * zoom, 1.5f * zoom, Ink(198, 169, 118, .9f));
+                    else
+                        canvas.Oval(tip, 3 * zoom, 1.5f * zoom, Ink(154, 102, 89, .95f));
                 }
             }
 
@@ -496,6 +537,14 @@ namespace prototype
                         break;
                     case SceneryKind::Ruin:
                         mesh = "SM_ER_Ruin_Tower_01";
+                        break;
+                    case SceneryKind::WaysideRuin:
+                        mesh = "SM_ER_Ruin_Wall_2m_01";
+                        scale = .5f;
+                        break;
+                    case SceneryKind::WaysideSupplies:
+                        mesh = "SM_ER_LogPile_01";
+                        scale = .65f;
                         break;
                     case SceneryKind::Grave:
                         mesh = "SM_ER_Grave_01";
@@ -549,6 +598,23 @@ namespace prototype
                     break;
                 case SceneryKind::Ruin:
                     Ruin(p);
+                    break;
+                case SceneryKind::WaysideRuin:
+                    canvas.Oval(p, 14 * zoom, 5 * zoom, Ink(35, 36, 34, .65f));
+                    canvas.Quad({p.x - 12 * zoom, p.y - 8 * zoom},
+                                {p.x - 6 * zoom, p.y - 17 * zoom},
+                                {p.x + 10 * zoom, p.y - 7 * zoom},
+                                {p.x + 10 * zoom, p.y + 2 * zoom},
+                                Ink(105, 103, 93));
+                    break;
+                case SceneryKind::WaysideSupplies:
+                    for (int log = 0; log < 3; ++log)
+                    {
+                        const Vec2 end{p.x + (log - 1) * 4 * zoom, p.y - log * 2 * zoom};
+                        canvas.Line({end.x - 10 * zoom, end.y - 4 * zoom}, end, 3 * zoom,
+                                    Ink(104, 79, 56));
+                        canvas.Oval(end, 1.7f * zoom, 1.5f * zoom, Ink(155, 119, 77));
+                    }
                     break;
                 case SceneryKind::Fire:
                     Fire(p);
