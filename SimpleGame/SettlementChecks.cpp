@@ -39,6 +39,74 @@ int RunSettlementChecks()
     }
     check(names.size() == 210 && sim.Name(0) == L"라우" && sim.Name(12) == L"엘다",
           "all authored citizens have distinct stable names");
+    check(sim.Describe(1).substr(0, sim.Describe(1).find(L'\n')) !=
+              sim.Describe(2).substr(0, sim.Describe(2).find(L'\n')),
+          "two named hunters have different opening lines before their names appear");
+    std::set<std::wstring> personalOpenings;
+    for (std::size_t i = 0; i < sim.citizens.size(); ++i)
+    {
+        const auto speech = sim.Describe(i);
+        personalOpenings.insert(speech.substr(0, speech.find(L'\n')));
+    }
+    check(personalOpenings.size() == sim.citizens.size(),
+          "all starting residents have distinct spoken openings without relying on their names");
+    {
+        PrototypeWorld dialogue;
+        dialogue.Stream();
+        auto& residents = dialogue.society;
+        std::set<std::wstring> openings;
+        std::set<std::wstring> goals;
+        for (int role = 0; role < 6; ++role)
+        {
+            auto& witness = residents.citizens[0];
+            witness.position = dialogue.Player().WorldPosition();
+            witness.profession = Profession(role);
+            witness.rosterId = 42;
+            residents.speaker = 0;
+            dialogue.OpenEmberDialogue(0);
+            openings.insert(dialogue.dialogueText);
+            goals.insert(residents.GoalDialogue(0));
+            check(dialogue.dialogueText.find(L"폐탑") != std::wstring::npos,
+                  "each profession still provides the first quest destination");
+            dialogue.Choose(2);
+            check(dialogue.EmberDialogueChoices() == nullptr &&
+                      dialogue.dialogueText == residents.Describe(0),
+                  "ordinary talk leaves quest dialogue and restores this resident's voice");
+            dialogue.CloseDialogue();
+        }
+        check(openings.size() == 6 && goals.size() == 6,
+              "quest openings and personal goals differ across all six professions");
+        auto& witness = residents.citizens[0];
+        const auto healthy = residents.Describe(0);
+        witness.health = 10;
+        check(residents.Describe(0) != healthy &&
+                  residents.Describe(0).find(L"상처") != std::wstring::npos,
+              "injuries change spoken dialogue without dumping numerical stats");
+        const auto distant = residents.GoalDialogue(0);
+        witness.relationship[0] = 8;
+        check(residents.GoalDialogue(0) != distant,
+              "helping a resident changes their personal response");
+        witness.clues = 0;
+        for (std::size_t i = 1; i < residents.citizens.size(); ++i)
+            residents.citizens[i].position = SettlementWorld::Center(1);
+        witness.position = dialogue.Player().WorldPosition();
+        check(residents.Interact(dialogue) && dialogue.EmberDialogueChoices() == nullptr,
+              "greeting a resident does not replace their voice with the shared quest");
+        dialogue.Choose(1);
+        check(dialogue.EmberDialogueChoices() != nullptr,
+              "asking about village clues still provides access to the shared quest");
+        dialogue.CloseDialogue();
+        const auto rumor = residents.ClueDialogue(0);
+        witness.clues = 3;
+        const auto verified = residents.ClueDialogue(0);
+        check(rumor != verified && verified.find(L"직접 본 사실") != std::wstring::npos &&
+                  verified.find(L"확인한 장부") != std::wstring::npos,
+              "rumors and verified evidence remain distinct dialogue topics");
+        const auto stableVoice = residents.Describe(0);
+        std::swap(residents.citizens[0], residents.citizens[1]);
+        check(residents.Describe(1) == stableVoice,
+              "authored voice follows stable identity when actor indices change");
+    }
     for (int town = 0; town < SettlementWorld::TownCount; ++town)
     {
         world.Player().SetWorldPosition(SettlementWorld::Center(town));
@@ -324,12 +392,15 @@ int RunSettlementChecks()
     reporter.position = incidents.Player().WorldPosition();
     reporter.clues = 0;
     const auto initialEvents = records.history.size();
-    check(records.Interact(incidents) && records.history.size() == initialEvents + 1 &&
+    check(records.Interact(incidents) && records.history.size() == initialEvents,
+          "a personal greeting does not log a rumor that was never spoken");
+    incidents.Choose(1);
+    check(records.history.size() == initialEvents + 1 &&
               records.history.back().kind == SocietyEvent::Rumor &&
               records.history.back().actor == 0 && records.history.back().subject == -1,
           "actual unverified dialogue logs its speaker and player recipient");
     reporter.clues = 1;
-    records.Interact(incidents);
+    incidents.Choose(1);
     check(records.history.size() == initialEvents + 1,
           "verified clue dialogue does not fabricate a rumor report");
     incidents.CloseDialogue();

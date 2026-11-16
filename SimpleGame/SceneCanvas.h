@@ -70,6 +70,10 @@ namespace prototype
                           Color color,
                           int maxWidth = 800,
                           bool bold = false);
+        std::vector<std::wstring> TextPages(const std::wstring& text,
+                                           int size,
+                                           int maxWidth,
+                                           int maxHeight) const;
 
         bool TextFailed() const
         {

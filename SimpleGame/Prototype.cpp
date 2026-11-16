@@ -1,4 +1,4 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -59,6 +59,9 @@ namespace prototype
             std::array<bool, GLFW_KEY_LAST + 1> keys{};
             float zoom = 1.0f;
             bool journal = false;
+            std::wstring pagedDialogue;
+            std::vector<std::wstring> dialoguePages;
+            std::size_t dialoguePage = 0;
             bool showRange = false;
             std::wstring activeNotice;
             double noticeUntil = 0;
@@ -1283,7 +1286,7 @@ namespace prototype
                 const auto* objective = world.EmberObjective();
                 if (!objective)
                     return;
-                Panel(978, 24, 278, 56);
+                Panel(978, 24, 278, 80);
                 canvas.Text(992,
                             33,
                             fight.emberStage == EmberStage::Complete ? L"메마른 방앗간"
@@ -1398,20 +1401,24 @@ namespace prototype
 
             void DrawUI()
             {
-                if (world.deathEffect <= 0 && !world.dialogueOpen)
+                if (!world.dialogueOpen)
+                {
+                    pagedDialogue.clear();
+                    dialoguePages.clear();
+                    dialoguePage = 0;
+                }
+                if (world.deathEffect <= 0 && !world.dialogueOpen && !journal)
                 {
                     DrawPlayerStatus();
                     DrawObjective();
-                    if (!journal)
+                    canvas.Text(24, 752, L"J  삶의 기록", 13, Ink(184, 195, 184), 220);
+                    DrawInteractionPrompt();
+                    if (world.Player().health < world.combat.MaximumHealth() &&
+                        world.NearestFire() < 2.5f)
                     {
-                        DrawInteractionPrompt();
-                        if (world.Player().health < world.combat.MaximumHealth() &&
-                            world.NearestFire() < 2.5f)
-                        {
-                            Panel(563, 692, 154, 31);
-                            canvas.TextCentered(
-                                {640, 707}, L"E 길게 · 휴식", 14, Ink(229, 187, 120), 134);
-                        }
+                        Panel(563, 692, 154, 31);
+                        canvas.TextCentered(
+                            {640, 707}, L"E 길게 · 휴식", 14, Ink(229, 187, 120), 134);
                     }
                     if (!activeNotice.empty() && world.clock < noticeUntil)
                     {
@@ -1421,81 +1428,112 @@ namespace prototype
                 }
                 if (journal && !world.dialogueOpen && world.deathEffect <= 0)
                 {
-                    const float y = world.society.playerCrime > 0 ? 218.f : 148.f;
-                    const float offset = y - 148;
-                    Panel(24, y, 380, 358);
-                    canvas.Text(50,
-                                175 + offset,
+                    canvas.Rect(0, 0, 1280, 800, Ink(4, 10, 14, .72f));
+                    Panel(290, 130, 700, 540);
+                    canvas.Text(326,
+                                158,
                                 L"삶의 기록 · " + std::to_wstring(world.echoes.size() + 1) +
                                     L"번째 삶",
                                 23,
                                 Ink(219, 204, 171),
-                                330,
+                                620,
                                 true);
-                    canvas.Text(50,
-                                216 + offset,
+                    canvas.Text(326,
+                                213,
                                 L"걷기 " + std::to_wstring(int(world.life.walking)) +
                                     L"초 / 달리기 " + std::to_wstring(int(world.life.running)) +
                                     L"초",
                                 16,
                                 Ink(176, 192, 184),
-                                330);
-                    canvas.Text(50,
-                                246 + offset,
+                                620);
+                    canvas.Text(326,
+                                250,
                                 L"휴식 " + std::to_wstring(int(world.life.resting)) + L"초 · " +
                                     PatternNames[world.life.Pattern()],
                                 16,
                                 Ink(176, 192, 184),
-                                330);
-                    canvas.Text(50,
-                                278 + offset,
+                                620);
+                    canvas.Text(326,
+                                287,
                                 std::wstring(L"이번 삶의 짙은 감정: ") +
                                     MoodNames[world.life.Mood()],
                                 16,
                                 MoodColor(world.life.Mood()),
-                                330);
-                    canvas.Text(50,
-                                309 + offset,
+                                620);
+                    canvas.Text(326,
+                                324,
                                 L"소지금 " + std::to_wstring(world.society.playerCoins) +
                                     L" · 물품 " + std::to_wstring(world.society.playerGoods),
                                 14,
                                 Ink(139, 158, 154),
-                                330);
+                                620);
+                    canvas.Rect(326, 364, 628, 1, Ink(117, 131, 121, .4f));
                     const std::wstring mystery =
                         world.mysteryStage == 0
                             ? L"계승자를 만나면 이전 삶의 흔적을 들을 수 있습니다."
                         : world.mysteryStage == 1
                             ? L"묘비와 폐탑의 문양이 닮았습니다. 시작 모닥불 오른쪽의 탑에 다가가 F로 조사하세요."
                             : L"폐탑과 묘비에서 같은 문양을 확인했습니다. 누가 먼저 남긴 것일까요?";
-                    canvas.Text(50, 352 + offset, mystery, 17, Ink(198, 185, 153), 330);
+                    canvas.Text(326, 390, mystery, 17, Ink(198, 185, 153), 620);
                     if (!world.echoes.empty())
                     {
                         const auto& last = world.echoes.back();
-                        canvas.Text(50,
-                                    445 + offset,
+                        canvas.Text(326,
+                                    500,
                                     L"마지막 죽음: 지역 (" + std::to_wstring(last.birth.cx) +
                                         L", " + std::to_wstring(last.birth.cy) + L") · 거리 " +
                                         std::to_wstring(int(
                                             Distance(last.birth, world.Player().WorldPosition()))),
                                     14,
                                     Ink(141, 169, 174),
-                                    330);
+                                    620);
                     }
+                    canvas.Text(326, 622, L"J / Esc  기록 닫기", 14, Ink(161, 180, 173), 620);
                 }
                 if (world.dialogueOpen)
                 {
-                    Panel(190, 370, 900, 274);
-                    canvas.Text(215, 389, world.dialogueName, 23, Ink(231, 196, 133), 845, true);
-                    canvas.Text(215, 431, world.dialogueText, 19, Ink(211, 218, 204), 840);
+                    if (pagedDialogue != world.dialogueText)
+                    {
+                        pagedDialogue = world.dialogueText;
+                        dialoguePages = canvas.TextPages(pagedDialogue, 18, 840, 144);
+                        dialoguePage = 0;
+                    }
+                    canvas.Rect(0, 0, 1280, 800, Ink(4, 10, 14, .45f));
+                    Panel(180, 312, 920, 464);
+                    canvas.Text(212, 334, world.dialogueName, 23, Ink(231, 196, 133), 840, true);
+                    if (!dialoguePages.empty())
+                        canvas.Text(
+                            212, 382, dialoguePages[dialoguePage], 18, Ink(220, 226, 214), 840);
+                    canvas.Rect(212, 544, 856, 1, Ink(117, 131, 121, .4f));
                     const auto* choices = world.EmberDialogueChoices();
                     if (!choices)
                         choices =
                             world.society.speaker >= 0
-                                ? L"1 물품 기부 (1개)      2 알려진 단서 / 방앗간 장부      3 삶의 목표 묻기"
-                                : L"1 희망을 믿어요.       2 잃어버린 것이 슬퍼요.       3 이 운명에 분노해요.";
-                    if (*choices)
-                        canvas.Text(215, 563, choices, 16, Ink(228, 197, 147), 850);
-                    canvas.Text(215, 614, L"F / Esc 닫기", 13, Ink(134, 158, 159), 840);
+                                ? L"1 물품 기부 (1개)\n2 마을 소식과 단서 묻기\n3 삶의 목표 묻기"
+                                : L"1 희망을 믿어요.\n2 잃어버린 것이 슬퍼요.\n3 이 운명에 분노해요.";
+                    const std::wstring options = choices;
+                    std::size_t start = 0;
+                    for (int row = 0; start < options.size() && row < 3; ++row)
+                    {
+                        const auto end = options.find(L'\n', start);
+                        const auto option =
+                            options.substr(start, end == std::wstring::npos ? end : end - start);
+                        const float y = 558.f + row * 52;
+                        canvas.Rect(212, y, 856, 44, Ink(29, 44, 47));
+                        canvas.Text(228, y + 10, option, 16, Ink(235, 212, 172), 820);
+                        if (end == std::wstring::npos)
+                            break;
+                        start = end + 1;
+                    }
+                    canvas.Text(212, 744, L"F / Esc  대화 닫기", 13, Ink(161, 180, 173), 280);
+                    if (dialoguePages.size() > 1)
+                        canvas.Text(724,
+                                    744,
+                                    L"← / →  본문 " + std::to_wstring(dialoguePage + 1) + L" / " +
+                                        std::to_wstring(dialoguePages.size()),
+                                    13,
+                                    Ink(207, 192, 151),
+                                    340);
                 }
                 if (world.deathEffect > 0)
                 {
@@ -1576,7 +1614,7 @@ namespace prototype
 
             void Tick(float dt)
             {
-                const bool inputActive = focused && !iconified;
+                const bool inputActive = focused && !iconified && !journal;
                 {
                     ScopedCpuTime time(CpuStage::Update);
                     world.Update(
@@ -1607,6 +1645,8 @@ namespace prototype
                 {
                     if (world.dialogueOpen)
                         world.CloseDialogue();
+                    else if (journal)
+                        journal = false;
                     else if (!world.SaveEnabled() || world.Save())
                     {
                         savedOnExit = true;
@@ -1621,6 +1661,26 @@ namespace prototype
                 }
                 if (world.deathEffect > 0)
                     return;
+                if (world.dialogueOpen)
+                {
+                    if (key == GLFW_KEY_F)
+                        world.CloseDialogue();
+                    else if (key == GLFW_KEY_LEFT && dialoguePage > 0)
+                        --dialoguePage;
+                    else if (key == GLFW_KEY_RIGHT && dialoguePage + 1 < dialoguePages.size())
+                        ++dialoguePage;
+                    else if (key >= GLFW_KEY_1 && key <= GLFW_KEY_3)
+                        world.Choose(key - GLFW_KEY_1);
+                    else if (key >= GLFW_KEY_KP_1 && key <= GLFW_KEY_KP_3)
+                        world.Choose(key - GLFW_KEY_KP_1);
+                    return;
+                }
+                if (journal)
+                {
+                    if (key == GLFW_KEY_J)
+                        journal = false;
+                    return;
+                }
                 if (key == GLFW_KEY_SPACE)
                     world.Player().Dash(world,
                                         float(keys[GLFW_KEY_D]) - float(keys[GLFW_KEY_A]),

@@ -183,6 +183,8 @@ namespace prototype
         static const wchar_t* AmbitionName(Ambition ambition);
         std::wstring Name(std::size_t index) const;
         std::wstring Describe(std::size_t index) const;
+        std::wstring ClueDialogue(std::size_t index) const;
+        std::wstring GoalDialogue(std::size_t index) const;
         std::wstring EventText(const SocietyRecord& event) const;
         int Nearest(const Position& position, float radius, bool alive = true) const;
         int ConversationTarget(const PrototypeWorld& world) const;

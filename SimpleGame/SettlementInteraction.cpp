@@ -7,22 +7,96 @@ namespace prototype
     std::wstring SettlementWorld::Describe(std::size_t index) const
     {
         const auto& c = citizens[index];
-        std::wstring text = std::wstring(JobName(c.profession)) + L" · 목표: " +
-                            AmbitionName(c.ambition) + L"\n지금은 " + ActivityName(c.activity) +
-                            L" 중입니다. 체력 " + std::to_wstring(int(c.health)) + L" / " +
-                            std::to_wstring(int(c.maximumHealth)) + L", 자산 " +
-                            std::to_wstring(c.coins) + L", 물품 " + std::to_wstring(c.goods) +
-                            L", 깨달음 " + std::to_wstring(int(c.insight)) + L".";
+        static const wchar_t* voices[][4] = {
+            {L"불이 작아졌네요. 장작부터 보태고 이야기할까요?",
+             L"추운 손부터 녹여요. 밤을 버티려면 온기가 필요하니까요.",
+             L"불씨를 옮길 때는 서두르면 안 돼요. 작은 불도 오래 지킬 수 있어요.",
+             L"빈자리가 보여도 불은 꺼 두지 않아요. 돌아올 사람이 있을 테니까요."},
+            {L"발소리를 조금 줄여 줘요. 숲에서는 우리가 먼저 들키거든요.",
+             L"바람이 바뀌었어요. 오늘은 짐승의 냄새를 쫓기 어렵겠군요.",
+             L"잡은 것보다 놓친 것을 더 오래 기억해요. 다음 사냥에 도움이 되죠.",
+             L"멀리 가려면 신발 끈부터 살펴요. 숲에서는 사소한 게 목숨을 지켜요."},
+            {L"물건을 보기 전에 필요한 것부터 말해 봐요. 쓸모없는 짐은 무겁기만 하죠.",
+             L"동전 소리보다 손님 발소리가 반갑죠. 오늘은 뭘 찾나요?",
+             L"값에는 이유가 있어요. 여기까지 물건을 가져오는 길도 공짜는 아니거든요.",
+             L"좋은 거래는 다음 만남을 남겨요. 한 번 보고 끝낼 생각은 없어요."},
+            {L"그렇게 가까이 서지 마. 서로 손이 보이는 거리가 좋겠어.",
+             L"길에서 주운 걸 전부 훔친 거라고 부르진 마. 주인이 없는 것도 있으니까.",
+             L"내 주머니 사정은 묻지 마. 네 것도 묻지 않을 테니.",
+             L"약한 모습을 보이면 길이 더 험해져. 적어도 나는 그렇게 배웠어."},
+            {L"잠깐만요. 방금 떠오른 생각을 적고 나면 듣겠습니다.",
+             L"같은 문양이라도 남긴 시기가 다를 수 있어요. 순서가 중요하지요.",
+             L"기록의 빈칸이 마음에 걸려요. 적힌 것만큼 지워진 것도 봐야 합니다.",
+             L"그럴듯한 설명은 많아요. 확인할 수 있는 설명을 찾는 중입니다."},
+            {L"길 한가운데는 비워 두세요. 급히 지나갈 사람이 있을 수 있습니다.",
+             L"마을에 들어올 때 낯선 발자국을 보았습니까? 작은 흔적도 알려 주세요.",
+             L"조용한 순찰이 좋은 순찰이지요. 아무 일 없이 돌아오는 게 목표입니다.",
+             L"무기는 내려 두고 말합시다. 여기서는 다들 잠시 쉬어야 하니까요."}};
+        const std::size_t identity = c.rosterId >= 0 ? std::size_t(c.rosterId) : index;
+        std::wstring text = voices[int(c.profession)][(identity / 6) % 4];
+        static const wchar_t* introductions[] = {
+            L"장작 타는 소리를 들으면 사람들이 잠들었는지 알 수 있어요. 오늘도 불을 지키고 있지요.",
+            L"저는 발자국보다 꺾인 가지를 먼저 봐요. 급히 달아난 짐승은 흔적을 많이 남기거든요.",
+            L"사냥이 끝나면 활시위를 꼭 풀어 둬요. 오래 쓰려면 쉬게 해 줘야 하니까요.",
+            L"물건을 고를 때 손잡이부터 살펴요. 매일 잡는 부분이 튼튼해야 오래 쓰죠.",
+            L"길에서는 모르는 사람의 친절부터 의심해. 덕분에 여기까지 살아왔지.",
+            L"읽을 수 없는 글자도 모양은 남겨 둬요. 나중에 다른 기록과 맞아떨어질 수 있으니까요.",
+            L"순찰을 마치면 문단속을 한 번 더 봅니다. 마지막 확인이 늘 마음에 남더군요.",
+            L"가벼운 짐을 좋아해요. 사냥길이 길어지면 작은 무게도 어깨를 누르니까요.",
+            L"손님에게 산 물건의 쓰임을 물어보곤 해요. 다음에 뭘 들여올지 알 수 있거든요.",
+            L"남들이 지나친 각주를 읽는 게 좋아요. 중요한 말이 구석에 남을 때가 있거든요.",
+            L"빈 주머니로 길을 나서 본 적 있나? 그때는 풍경 같은 건 눈에도 안 들어와.",
+            L"밤 순찰 때는 발소리를 세어 봅니다. 익숙한 길에서도 낯선 소리가 들릴 수 있으니까요."};
+        if (c.rosterId >= 0 && c.rosterId < 12 && c.heir < 0)
+            text = introductions[c.rosterId];
+        static const wchar_t* habits[] = {
+            L" 비 오는 날에는 처마 밑에서 빗소리를 듣는 게 좋아요.",
+            L" 잠들기 전에는 오늘 한 일을 한 가지씩 떠올려요.",
+            L" 새 길보다는 익숙한 길로 돌아오는 편이에요.",
+            L" 해 뜨기 전의 조용한 시간을 좋아해요.",
+            L" 작은 돌을 보면 손에 쥐어 보곤 해요. 모양이 다 다르거든요.",
+            L" 낯선 사람을 만나면 어느 길로 왔는지부터 궁금해져요.",
+            L" 밤하늘을 보면 별자리에 제멋대로 이름을 붙이곤 해요.",
+            L" 쉬는 날에는 아무 목적 없이 천천히 걷고 싶어요.",
+            L" 따뜻한 식사를 할 때가 하루 중 가장 좋아요."};
+        text += habits[(identity / 24) % 9];
+        text += L"\n저는 " + Name(index) + L". " + TownName(c.home) + L"에 살고 있어요.";
+        if (c.health < c.maximumHealth * .4f)
+            text += L" 지금은 상처가 깊어서 오래 이야기하기 어렵겠어요.";
+        else if (c.activity == Activity::Flee || c.activity == Activity::FightMonster)
+            text += L" 가까이에 위험이 있어요. 안전한 곳으로 먼저 움직여요.";
+        else if (c.letter >= 0)
+            text += L" 전할 편지가 있어서 곧 길을 나서야 해요.";
+        else
+        {
+            static const wchar_t* activities[] = {L" 잠깐 쉬면서 끼니를 챙기는 중이에요.",
+                                                  L" 사냥할 곳을 살피고 있어요.",
+                                                  L" 오늘 거래할 물건을 챙기고 있어요.",
+                                                  L" 지금은 길을 살피고 있어요.",
+                                                  L" 조사하던 것을 조금 더 살펴보려 해요.",
+                                                  L" 순찰하던 길로 곧 돌아가야 해요.",
+                                                  L"",
+                                                  L" 전할 편지가 있어요.",
+                                                  L" 새로 살 곳으로 가는 중이에요.",
+                                                  L" 안전한 곳부터 찾아야겠어요.",
+                                                  L" 가까운 위험부터 막아야겠어요."};
+            text += activities[int(c.activity)];
+        }
         if (c.heir >= 0)
             text += L"\n낯익은 습관은 남았지만, 누군가의 삶을 모두 기억하지는 못해요.";
-        text += L"\n살 곳: " + std::wstring(TownName(c.home)) + L" · 개인 주택 #" +
-                std::to_wstring(c.house + 1);
         if (c.moveTown >= 0)
             text += L"\n전해 들은 소식을 따라 " + std::wstring(TownName(c.moveTown)) +
                     L"로 이사하고 있어요.";
+        return text;
+    }
+
+    std::wstring SettlementWorld::ClueDialogue(std::size_t index) const
+    {
+        const auto& c = citizens[index];
+        std::wstring text;
         int newest = -1;
         for (int report : c.knownNews)
-            if (report >= 0 && news[report].town != c.home)
+            if (report >= 0 && std::size_t(report) < news.size() && news[report].town != c.home)
                 newest = (std::max)(newest, report);
         if (newest >= 0)
             text += L"\n전해 들은 소식: " + std::wstring(TownName(news[newest].town)) +
@@ -30,9 +104,62 @@ namespace prototype
         if (c.clues & 1u)
             text += L"\n직접 본 사실: 폐탑에 흰 문 모양의 문양이 있었어요. 뜻은 아직 몰라요.";
         else
-            text += L"\n소문: 먼 곳에서도 같은 자장가를 들었다지만, 저는 확인하지 못했어요.";
+        {
+            static const wchar_t* rumors[] = {
+                L"불 곁에서 자장가 이야기를 들었어요. 먼 곳에서도 들린다지만 직접 확인하지는 못했어요.",
+                L"숲에서도 그 자장가가 들린다는 말이 돌아요. 저는 발자국만 쫓았지, 노래의 출처는 못 봤어요.",
+                L"길을 오가는 손님들이 같은 자장가 이야기를 해요. 전해 들었을 뿐이라 사실인지는 몰라요.",
+                L"그 노래? 먼 길에서도 들린다더군. 내 귀로 들은 건 아니야.",
+                L"같은 자장가를 들었다는 전언은 있어요. 출처가 분명하지 않아 아직 증거로 삼지 않습니다.",
+                L"자장가에 관한 신고는 들었습니다. 제가 직접 확인한 사실은 아닙니다."};
+            text += L"\n" + std::wstring(rumors[int(c.profession)]);
+        }
         if (c.clues & 2u)
             text += L"\n확인한 장부: 사망일과 출생 기록의 연결이 드러났어요.";
+        return text.empty() || text.front() != L'\n' ? text : text.substr(1);
+    }
+
+    std::wstring SettlementWorld::GoalDialogue(std::size_t index) const
+    {
+        const auto& c = citizens[index];
+        static const wchar_t* goals[][3] = {
+            {L"아침까지 모두가 불 곁에서 버틸 수 있으면 좋겠어요.",
+             L"겨울이 오기 전에 장작과 식량을 넉넉히 모으고 싶어요.",
+             L"왜 사람들은 같은 불을 그리워하는지 알고 싶어요."},
+            {L"다치지 않고 돌아오는 사냥꾼이 되고 싶어요.",
+             L"다음 사냥을 걱정하지 않을 만큼 전리품을 모으고 싶어요.",
+             L"짐승들이 피하는 길에 무엇이 있는지 알아보고 싶어요."},
+            {L"물건을 팔고도 건강하게 다음 마을에 닿는 게 우선이에요.",
+             L"언젠가는 제 이름을 건 가게를 열고 싶어요.",
+             L"물건이 오가는 길을 따라 사람들의 이야기도 모으고 싶어요."},
+            {L"내일도 살아 있는 것. 지금 내게는 그게 전부야.",
+             L"남의 눈치를 보지 않아도 될 만큼 챙겨 둘 거야.",
+             L"누가 이 길의 주인을 정했는지, 그 이유를 알고 싶어."},
+            {L"밤새 기록을 읽어도 몸이 버텨 줬으면 해요.",
+             L"연구를 중단하지 않을 만큼 자금을 마련하고 싶어요.",
+             L"흰 문 문양과 생명의 기록 사이에 빠진 연결을 찾고 싶어요."},
+            {L"제 순찰 구역에서 모두가 무사히 아침을 맞는 겁니다.",
+             L"급료를 모아 가족이 머물 안전한 집을 마련하고 싶습니다.",
+             L"위험이 시작되는 이유를 알아야 다음 일을 막을 수 있겠지요."}};
+        std::wstring text = goals[int(c.profession)][int(c.ambition)];
+        static const wchar_t* personal[] = {
+            L"\n아침에 서두르지 않아도 되는 날을 기다려요.",
+            L"\n한 번 정한 약속은 끝까지 지키고 싶어요.",
+            L"\n제가 떠나도 누군가는 제 이름을 기억해 줬으면 해요.",
+            L"\n언젠가는 아직 가 보지 못한 마을에서 살아 보고 싶어요.",
+            L"\n제가 가진 것을 누군가에게 떳떳하게 물려주고 싶어요.",
+            L"\n남의 도움 없이 해낼 수 있는 일을 하나씩 늘리고 있어요.",
+            L"\n좋아하는 일을 그만두지 않아도 될 만큼이면 충분해요.",
+            L"\n멀리 가더라도 돌아올 자리는 남겨 두고 싶어요.",
+            L"\n오늘보다 내일 덜 두려워지는 게 제 작은 바람이에요."};
+        const std::size_t identity = c.rosterId >= 0 ? std::size_t(c.rosterId) : index;
+        text += personal[(identity / 24) % 9];
+        if (c.relationship[0] >= 8)
+            text += L"\n마을을 도와준 일은 기억하고 있어요. 당신에게는 이 이야기를 해도 되겠네요.";
+        else if (c.relationship[3] > 10 || c.relationship[1] > 10)
+            text += L"\n아직 당신을 믿기는 어려워요. 오늘은 여기까지만 이야기하죠.";
+        if (c.heir >= 0)
+            text += L"\n누군가의 흔적이 남아 있어도 이번 삶의 선택은 제가 하고 싶어요.";
         return text;
     }
 
@@ -114,12 +241,7 @@ namespace prototype
         {
             world.dialogueName =
                 Name(std::size_t(speaker)) + L" · " + JobName(citizens[speaker].profession);
-            if (TownAt(citizens[speaker].position) == 0 &&
-                world.OpenEmberDialogue(TownAt(world.Player().WorldPosition())))
-                return true;
             world.dialogueText = Describe(std::size_t(speaker));
-            if (!(citizens[speaker].clues & 1u))
-                Record(world, SocietyEvent::Rumor, speaker, -1, 1, citizens[speaker].home);
             const int heir = citizens[speaker].heir;
             if (heir >= 0 && std::size_t(heir) < world.echoes.size())
             {
@@ -196,6 +318,10 @@ namespace prototype
         }
         else if (choice == 1)
         {
+            // Residents start with their own lives; the shared story is an explicit topic.
+            if (TownAt(c.position) == 0 &&
+                world.OpenEmberDialogue(TownAt(world.Player().WorldPosition())))
+                return;
             // Evidence has a second access route through a resident, never a single-NPC gate.
             if (c.home == 1 && ledger < 2)
             {
@@ -214,7 +340,7 @@ namespace prototype
             }
             else
             {
-                world.dialogueText = Describe(std::size_t(speaker));
+                world.dialogueText = ClueDialogue(std::size_t(speaker));
                 if (!(c.clues & 1u))
                     Record(world, SocietyEvent::Rumor, speaker, -1, 1, c.home);
             }
@@ -223,8 +349,7 @@ namespace prototype
         {
             c.relationship[0] = (std::min)(100.f, c.relationship[0] + 1);
             c.relationship[5] = (std::min)(100.f, c.relationship[5] + 1);
-            world.dialogueText = L"제 목표는 " + std::wstring(AmbitionName(c.ambition)) +
-                                 L"이에요. 잃은 삶의 흔적을 품더라도, 다음 선택은 제 몫이지요.";
+            world.dialogueText = GoalDialogue(std::size_t(speaker));
         }
         world.Save();
     }

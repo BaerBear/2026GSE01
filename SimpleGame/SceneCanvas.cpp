@@ -1,4 +1,4 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #include "SceneCanvas.h"
 #include "FrameProfiler.h"
 #include "PerformanceLog.h"
@@ -399,6 +399,69 @@ namespace prototype
         DeleteObject(font);
         DeleteDC(dc);
         return label;
+    }
+
+    std::vector<std::wstring> SceneCanvas::TextPages(const std::wstring& text,
+                                                   int size,
+                                                   int maxWidth,
+                                                   int maxHeight) const
+    {
+        std::vector<std::wstring> pages;
+        HDC dc = CreateCompatibleDC(nullptr);
+        if (!dc)
+            return pages;
+        HFONT font = CreateFontW(-size,
+                                 0,
+                                 0,
+                                 0,
+                                 FW_NORMAL,
+                                 FALSE,
+                                 FALSE,
+                                 FALSE,
+                                 DEFAULT_CHARSET,
+                                 OUT_DEFAULT_PRECIS,
+                                 CLIP_DEFAULT_PRECIS,
+                                 ANTIALIASED_QUALITY,
+                                 DEFAULT_PITCH,
+                                 L"Malgun Gothic");
+        if (!font)
+        {
+            DeleteDC(dc);
+            return pages;
+        }
+        const auto previous = SelectObject(dc, font);
+        std::size_t start = 0;
+        while (start < text.size())
+        {
+            std::size_t low = 0, high = text.size() - start;
+            while (low < high)
+            {
+                const auto length = low + (high - low + 1) / 2;
+                RECT bounds = {0, 0, maxWidth, 0};
+                DrawTextW(dc,
+                          text.c_str() + start,
+                          int(length),
+                          &bounds,
+                          DT_WORDBREAK | DT_NOPREFIX | DT_EDITCONTROL | DT_CALCRECT);
+                if (bounds.bottom + 2 <= maxHeight)
+                    low = length;
+                else
+                    high = length - 1;
+            }
+            std::size_t length = (std::max)(std::size_t(1), low);
+            if (start + length < text.size())
+            {
+                const auto boundary = text.find_last_of(L" \n", start + length - 1);
+                if (boundary != std::wstring::npos && boundary >= start + length * 3 / 4)
+                    length = boundary - start + 1;
+            }
+            pages.push_back(text.substr(start, length));
+            start += length;
+        }
+        SelectObject(dc, previous);
+        DeleteObject(font);
+        DeleteDC(dc);
+        return pages;
     }
 
     void SceneCanvas::Text(float x, float y, const std::wstring& text, int size, Color color,
