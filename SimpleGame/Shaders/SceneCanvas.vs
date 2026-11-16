@@ -11,6 +11,7 @@ layout(location = 7) in float shape;
 uniform bool unifiedGeometry;
 
 out vec2 texCoord;
+out vec2 screenPoint;
 out vec4 tint;
 out vec2 localPoint;
 flat out vec2 ellipseRadii;
@@ -41,5 +42,6 @@ void main()
     }
     gl_Position = vec4(point.x / 640.0 - 1.0, 1.0 - point.y / 400.0, 0.0, 1.0);
     texCoord = meshPoint.xy;
+    screenPoint = point;
     tint = color;
 }

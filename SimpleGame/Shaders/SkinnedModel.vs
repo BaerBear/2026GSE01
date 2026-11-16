@@ -13,6 +13,7 @@ out vec3 modelPoint;
 out vec4 tint;
 out vec3 glow;
 out vec3 surfaceUv;
+out vec2 screenPoint;
 
 mat4 bone(uint index)
 {
@@ -35,4 +36,5 @@ void main()
     tint = color;
     glow = emission;
     surfaceUv = textureUv;
+    screenPoint = pixel;
 }

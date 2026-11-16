@@ -42,6 +42,7 @@ namespace prototype
 
         GLuint program = 0, paletteBuffer = 0, paletteTexture = 0;
         GLint feet = -1, scale = -1, yaw = -1, linear = -1, flash = -1;
+        GLint reveal = -1;
         std::map<const ArtAppearance*, std::unique_ptr<Mesh>> meshes;
         std::set<const ArtAppearance*> failed;
         std::map<const ModelImage*, GLuint> textures;
@@ -215,6 +216,7 @@ namespace prototype
         state->yaw = glGetUniformLocation(state->program, "yaw");
         state->linear = glGetUniformLocation(state->program, "linearOutput");
         state->flash = glGetUniformLocation(state->program, "damageFlash");
+        state->reveal = glGetUniformLocation(state->program, "playerReveal");
         const bool ready =
             state->paletteBuffer && state->paletteTexture && glGetError() == GL_NO_ERROR;
         glBindTexture(GL_TEXTURE_BUFFER, 0);
@@ -364,6 +366,7 @@ namespace prototype
         glUniform1f(state->yaw, mesh->geometry.driver ? motion.yaw : 0);
         glUniform1i(state->linear, canvas.LinearOutput());
         glUniform1f(state->flash, flash ? .75f : 0);
+        glUniform4fv(state->reveal, 1, canvas.PlayerReveal().data());
         // Actor-to-actor ordering stays painter based. Depth resolves only this model's surfaces.
         glEnable(GL_DEPTH_TEST);
         glDepthFunc(GL_LEQUAL);

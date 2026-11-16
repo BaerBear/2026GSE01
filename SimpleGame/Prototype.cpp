@@ -78,6 +78,15 @@ namespace prototype
 
             std::vector<GroundLight> groundLights;
 
+            struct HealthBar
+            {
+                Vec2 origin;
+                float width, fraction;
+                Color color;
+            };
+
+            std::vector<HealthBar> healthBars;
+
             float LightFlicker() const
             {
                 const float t = float(std::fmod(world.clock, 100.0));
@@ -798,6 +807,21 @@ namespace prototype
                             Light(tint, 2.8f * pulse));
             }
 
+            void QueueHealthBar(Vec2 feet,
+                                float health,
+                                float maximumHealth,
+                                float size,
+                                float height,
+                                Color color)
+            {
+                if (health <= 0 || maximumHealth <= 0)
+                    return;
+                healthBars.push_back({{feet.x - 14 * size, feet.y - height * size},
+                                      28 * size,
+                                      std::clamp(health / maximumHealth, 0.f, 1.f),
+                                      color});
+            }
+
             void DrawCitizen(const CitizenActor& actor, Position position)
             {
                 if (actor.record >= world.society.citizens.size())
@@ -818,7 +842,7 @@ namespace prototype
                 const auto appearance = artPreview ? art.Resident(c.rosterId, c.heir) : nullptr;
                 if (appearance)
                     canvas.Oval(p, 10 * zoom, 4 * zoom, Ink(7, 12, 14, .4f));
-                if (!appearance || !models.Draw(canvas,
+                const bool drawn = appearance && models.Draw(canvas,
                                                 *appearance,
                                                 actor.Id(),
                                                 position,
@@ -827,8 +851,11 @@ namespace prototype
                                                 world.clock,
                                                 1,
                                                 false,
-                                                &c.attackMotion))
+                                                &c.attackMotion);
+                if (!drawn)
                     Person(p, colors[int(c.profession)], false, c.profession == Profession::Keeper);
+                QueueHealthBar(p, c.health, c.maximumHealth, zoom, drawn ? 76.f : 47.f,
+                               Ink(105, 174, 116));
                 if (c.activity == Activity::Raid && c.target == -2)
                     WorldRing(position, .5f, Ink(228, 85, 64, .8f), 2);
             }
@@ -836,6 +863,7 @@ namespace prototype
             void DrawWorld()
             {
                 GatherGroundLights();
+                healthBars.clear();
 
                 struct DrawItem
                 {
@@ -909,6 +937,8 @@ namespace prototype
                                  {
                                      return a.depth < b.depth;
                                  });
+                const auto playerFeet = Project(world.Player().WorldPosition());
+                bool playerDrawn = false;
                 for (const auto& item : objects)
                 {
                     if (auto enemy = dynamic_cast<const EnemyActor*>(item.actor))
@@ -938,13 +968,34 @@ namespace prototype
                             Person(Project(item.position),
                                    flash ? Ink(215, 217, 188) : Ink(98, 128, 128),
                                    true);
+                        playerDrawn = true;
                     }
                     else
-                        DrawScenery(static_cast<const SceneryActor&>(*item.actor), item.position);
+                    {
+                        const auto& scenery = static_cast<const SceneryActor&>(*item.actor);
+                        const bool tree = scenery.kind == SceneryKind::Tree ||
+                            (scenery.kind == SceneryKind::TownLandmark && scenery.town == 2);
+                        // Only trees drawn over the player open up. The fragment mask
+                        // handles actual overlap, including large and overlapping crowns.
+                        if (tree && playerDrawn)
+                            canvas.SetPlayerReveal(playerFeet, zoom);
+                        DrawScenery(scenery, item.position);
+                        if (tree && playerDrawn)
+                            canvas.SetPlayerReveal({}, 0);
+                    }
                 }
                 for (const auto& item : shots)
                     DrawShot(static_cast<const ProjectileActor&>(*item.actor), item.position);
                 DrawScreenLayer(ScreenLayer::Atmosphere);
+                // Draw bars after scenery and effects so trees cannot cover them.
+                for (const auto& bar : healthBars)
+                {
+                    canvas.Rect(bar.origin.x - zoom, bar.origin.y - zoom,
+                                bar.width + 2 * zoom, 5 * zoom, Ink(7, 12, 14));
+                    canvas.Rect(bar.origin.x, bar.origin.y, bar.width, 3 * zoom, Ink(27, 28, 34));
+                    canvas.Rect(bar.origin.x, bar.origin.y, bar.width * bar.fraction,
+                                3 * zoom, bar.color);
+                }
             }
 
             void DrawAtmosphere()
@@ -1135,15 +1186,8 @@ namespace prototype
                                         Ink(179, 183, 170));
                     }
                 }
-                if (enemy.boss || enemy.health >= enemy.maximumHealth)
-                    return;
-                const float barY = p.y - (drawn && veil ? 76 : 47) * size;
-                canvas.Rect(p.x - 14 * size, barY, 28 * size, 3 * zoom, Ink(27, 28, 34));
-                canvas.Rect(p.x - 14 * size,
-                            barY,
-                            28 * size * (std::max)(0.f, enemy.health) / enemy.maximumHealth,
-                            3 * zoom,
-                            Ink(208, 92, 88));
+                QueueHealthBar(p, enemy.health, enemy.maximumHealth, size,
+                               drawn && veil ? 76.f : 47.f, Ink(208, 92, 88));
             }
 
             void DrawPlayerStatus()

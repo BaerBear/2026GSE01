@@ -2,6 +2,7 @@
 
 #include "MeshCache.h"
 #include "FrameProfiler.h"
+#include <array>
 #include <map>
 #include <string>
 #include <tuple>
@@ -41,6 +42,9 @@ namespace prototype
         }
 
         void SetLinearOutput(bool enabled);
+        // A screen-space opening in foreground scenery; zoom == 0 disables it.
+        void SetPlayerReveal(Vec2 feet, float zoom);
+        const std::array<float, 4>& PlayerReveal() const { return playerReveal; }
 
         bool LinearOutput() const
         {
@@ -111,6 +115,8 @@ namespace prototype
         GLuint previousTexture = 0;
         GLint unifiedLocation = -1;
         GLint linearLocation = -1;
+        GLint revealLocation = -1;
+        std::array<float, 4> playerReveal{};
         void Queue(PrimitiveMesh mesh, const Instance& instance, GLuint texture);
         void BindInstanceLayout(std::size_t first);
         Label Rasterize(const std::wstring& text, int size, int width, bool bold);

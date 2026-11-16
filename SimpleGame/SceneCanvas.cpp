@@ -77,6 +77,7 @@ namespace prototype
         glUniform1i(glGetUniformLocation(program, "image"), 0);
         linearLocation = glGetUniformLocation(program, "linearOutput");
         unifiedLocation = glGetUniformLocation(program, "unifiedGeometry");
+        revealLocation = glGetUniformLocation(program, "playerReveal");
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         glDisable(GL_DEPTH_TEST);
@@ -106,6 +107,8 @@ namespace prototype
         instanceCapacity = 0;
         linearLocation = -1;
         unifiedLocation = -1;
+        revealLocation = -1;
+        playerReveal = {};
         hasPreviousCommand = false;
         linearOutput = false;
         textFailed = false;
@@ -125,6 +128,7 @@ namespace prototype
     void SceneCanvas::Begin()
     {
         hasPreviousCommand = false;
+        playerReveal = {};
         glDisable(GL_FRAMEBUFFER_SRGB); // Explicit transfer functions, including sharp SDR UI.
         if (linearOutput)
             glClearColor(.001703f, .002322f, .003096f, 1.f);
@@ -133,6 +137,18 @@ namespace prototype
         glClear(GL_COLOR_BUFFER_BIT);
         instances.clear();
         batches.clear();
+    }
+
+    void SceneCanvas::SetPlayerReveal(Vec2 feet, float zoom)
+    {
+        const std::array<float, 4> next =
+            zoom > 0 ? std::array<float, 4>{feet.x, feet.y - 28 * zoom, 24 * zoom, 42 * zoom}
+                     : std::array<float, 4>{};
+        if (playerReveal == next)
+            return;
+        // Submit queued primitives with their original reveal state before changing it.
+        Flush(FlushReason::Explicit);
+        playerReveal = next;
     }
 
     void SceneCanvas::SetLinearOutput(bool enabled)
@@ -204,6 +220,7 @@ namespace prototype
         glActiveTexture(GL_TEXTURE0);
         glUniform1i(linearLocation, linearOutput ? 1 : 0);
         glUniform1i(unifiedLocation, unifiedBatching ? 1 : 0);
+        glUniform4fv(revealLocation, 1, playerReveal.data());
         glBindVertexArray(vao);
         glBindBuffer(GL_ARRAY_BUFFER, instanceBuffer);
         std::uint64_t growthBytes = 0;
