@@ -252,12 +252,20 @@ int RunAgentAiChecks()
         hunt.Player().SetWorldPosition(point(60.5f, 7.5f));
         tick(hunt, charger);
         const auto locked = charger.strike;
+        check(charger.warning > 0 && Distance(locked, hunt.Player().WorldPosition()) < .01f,
+              "charger locks its telegraphed destination before rushing");
         hunt.Player().SetWorldPosition(point(60.5f, 8.6f));
         for (int step = 0; step < 18; ++step)
             tick(hunt, charger);
         check(Distance(charger.WorldPosition(), locked) < .1f && hunt.Player().health == 100 &&
                   charger.recovery > 0 && charger.DamageMultiplier() == 1.5f,
               "sidestepping a locked charge exposes the attacker for counterplay");
+        const auto stopped = charger.WorldPosition();
+        const float before = charger.health;
+        charger.TakeDamage(hunt, 10);
+        tick(hunt, charger);
+        check(charger.health == before - 15 && Distance(stopped, charger.WorldPosition()) < .001f,
+              "an exposed enemy takes 1.5x damage and stays still during recovery");
         charger.recovery = 0;
         charger.rank = EnemyRank::Champion;
         charger.affix = EnemyAffix::Armored;
@@ -266,6 +274,25 @@ int RunAgentAiChecks()
         charger.recovery = .5f;
         check(charger.DamageMultiplier() == 1.5f,
               "recovery opens armored elites to full weakness damage");
+
+        const auto& home = hunt.society.homes.front();
+        const auto house = SettlementWorld::LotPosition(home.town, home.lot);
+        auto start = house, beyond = house;
+        start.x -= 1;
+        beyond.x += 1;
+        start.Normalize();
+        beyond.Normalize();
+        charger.SetWorldPosition(start);
+        charger.ResetBrain(start);
+        charger.targetKind = EnemyTarget::Player;
+        hunt.Player().SetWorldPosition(beyond);
+        charger.strike = beyond;
+        charger.warning = charger.Profile().windup * .5f;
+        for (int i = 0; i < 10; ++i)
+            tick(hunt, charger);
+        check(hunt.society.CanStand(charger.WorldPosition()) && charger.recovery > 0 &&
+                  Distance(charger.WorldPosition(), beyond) > 1 && hunt.Player().health == 100,
+              "a rush stops at a house without crossing it or damaging prey behind it");
     }
     std::stringstream societySave;
     resident.recovering = true;
