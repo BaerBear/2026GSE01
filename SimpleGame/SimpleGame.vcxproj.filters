@@ -95,6 +95,7 @@
     <ClCompile Include="SettlementPersistence.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="SettlementChecks.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="LevelOne.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="HuntLoot.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="Actor.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="WorldPosition.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="SceneGraph.cpp"><Filter>소스 파일</Filter></ClCompile>

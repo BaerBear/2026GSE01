@@ -262,6 +262,10 @@ namespace prototype
             Location(out, enemy.WorldPosition());
             out << ",\"name\":";
             Text(out, enemy.Profile().name);
+            out << ",\"rank\":" << int(enemy.rank) << ",\"rankName\":";
+            Text(out, EnemyActor::RankName(enemy.rank));
+            out << ",\"affix\":";
+            Text(out, EnemyActor::AffixName(enemy.affix));
             out << ",\"ranged\":" << (enemy.Profile().projectileSpeed > 0 ? "true" : "false");
             out << ",\"behavior\":\"" << EnemyActor::BehaviorName(enemy.behavior)
                 << "\",\"targetKind\":\""
@@ -269,12 +273,26 @@ namespace prototype
                     : enemy.targetKind == EnemyTarget::Citizen ? "npc"
                                                                : "none")
                 << "\",\"targetNpcId\":" << enemy.targetCitizen
-                << ",\"detectionRange\":" << enemy.DetectionRange();
+                << ",\"detectionRange\":" << enemy.DetectionRange()
+                << ",\"recoverySeconds\":" << Number(enemy.recovery)
+                << ",\"damageMultiplier\":" << Number(enemy.DamageMultiplier());
             out << '}';
         }
         out << "],\"player\":{\"position\":";
         Location(out, world.Player().WorldPosition());
-        out << ",\"health\":" << Number(world.Player().health) << '}';
+        out << ",\"health\":" << Number(world.Player().health)
+            << ",\"activeRelic\":" << world.combat.activeRelic << ",\"relics\":[";
+        for (int slot = 0; slot < int(RelicKind::Count); ++slot)
+        {
+            if (slot)
+                out << ',';
+            out << "{\"name\":";
+            Text(out, LevelOne::RelicName(static_cast<RelicKind>(slot)));
+            out << ",\"power\":" << world.combat.relics[slot] << ",\"grade\":";
+            Text(out, LevelOne::RelicGrade(world.combat.relics[slot]));
+            out << '}';
+        }
+        out << "]}";
         out << ",\"homes\":[";
         for (std::size_t i = 0; i < society.homes.size(); ++i)
         {

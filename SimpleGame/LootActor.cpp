@@ -70,6 +70,9 @@ namespace prototype
             fight.magnetTime = (std::min)(60.f, fight.magnetTime + value);
             world.notice = L"자석 활성화! 12칸 안의 드랍을 끌어당깁니다.";
             break;
+        case DropKind::Relic:
+            fight.CollectRelic(world, relic, value);
+            break;
         }
         value = 0;
         fight.collected = (std::min)(1000000, fight.collected + 1);

@@ -23,6 +23,8 @@ namespace prototype
             return "windup";
         case EnemyBehavior::Return:
             return "return";
+        case EnemyBehavior::Recover:
+            return "recover";
         }
         return "unknown";
     }
@@ -45,6 +47,7 @@ namespace prototype
         targetKind = EnemyTarget::None;
         targetCitizen = -1;
         warning = perception = memory = patrolWait = repath = 0;
+        recovery = 0;
         attackMotion = {};
         route.clear();
         waypoint = 0;
@@ -166,6 +169,38 @@ namespace prototype
             kind, now - (windup - warning), WorldPosition(), strike, windup + .25f, windup);
     }
 
+    void EnemyActor::Recover()
+    {
+        warning = 0;
+        recovery = Profile().recovery;
+        cooldown = Profile().cooldown;
+        SetBehavior(EnemyBehavior::Recover);
+    }
+
+    bool EnemyActor::Charge(PrototypeWorld& world, float seconds)
+    {
+        float budget = Profile().chargeSpeed * seconds;
+        while (budget > .0001f)
+        {
+            const auto origin = WorldPosition();
+            const float distance = Distance(origin, strike);
+            if (distance < .05f)
+                break;
+            const float step = (std::min)({distance, budget, .1f});
+            auto next = origin;
+            next.x +=
+                (float(strike.cx - origin.cx) * ChunkSize + strike.x - origin.x) / distance * step;
+            next.y +=
+                (float(strike.cy - origin.cy) * ChunkSize + strike.y - origin.y) / distance * step;
+            next.Normalize();
+            if (!world.society.CanStand(next))
+                return false;
+            SetWorldPosition(next);
+            budget -= step;
+        }
+        return true;
+    }
+
     void EnemyActor::UpdateBrain(const ActorUpdateContext& context)
     {
         if (!context.world || health <= 0)
@@ -179,13 +214,32 @@ namespace prototype
         cooldown = (std::max)(0.f, cooldown - dt);
         memory = (std::max)(0.f, memory - dt);
         perception -= dt;
+        recovery = (std::max)(0.f, recovery - dt);
+        if (recovery > 0)
+        {
+            if (perception <= 0)
+            {
+                Perceive(world);
+                perception = .35f;
+            }
+            SetBehavior(EnemyBehavior::Recover);
+            return;
+        }
         if (warning > 0)
         {
             // A loaded attack already has a saved telegraph but no transient motion.
             if (attackMotion.duration <= 0)
                 StartAttackMotion(world.clock - dt);
             SetBehavior(EnemyBehavior::Windup);
+            const float previousWarning = warning;
             warning = (std::max)(0.f, warning - dt);
+            const float chargeTime = (std::min)(previousWarning, stats.windup * .5f) -
+                                     (std::min)(warning, stats.windup * .5f);
+            if (stats.chargeSpeed > 0 && chargeTime > 0 && !Charge(world, chargeTime))
+            {
+                Recover();
+                return;
+            }
             if (warning <= 0)
             {
                 Position victim;
@@ -196,17 +250,22 @@ namespace prototype
                     if (distance > .05f && distance <= stats.attackRange + 1 &&
                         world.society.CanSee(origin, strike))
                     {
-                        auto& shot = world.Scene().Create<ProjectileActor>(0);
-                        shot.SetWorldPosition(origin);
-                        shot.dx = (float(strike.cx - origin.cx) * ChunkSize + strike.x - origin.x) /
-                                  distance;
-                        shot.dy = (float(strike.cy - origin.cy) * ChunkSize + strike.y - origin.y) /
-                                  distance;
-                        shot.damage = stats.damage;
-                        shot.speed = stats.projectileSpeed;
-                        shot.remaining = stats.attackRange + 1;
-                        shot.enemySource = Id();
-                        shot.targetCitizen = targetCitizen;
+                        const float angle = std::atan2(
+                            float(strike.cy - origin.cy) * ChunkSize + strike.y - origin.y,
+                            float(strike.cx - origin.cx) * ChunkSize + strike.x - origin.x);
+                        for (int i = 0; i < stats.projectileCount; ++i)
+                        {
+                            const float spread = (i - (stats.projectileCount - 1) * .5f) * .2f;
+                            auto& shot = world.Scene().Create<ProjectileActor>(0);
+                            shot.SetWorldPosition(origin);
+                            shot.dx = std::cos(angle + spread);
+                            shot.dy = std::sin(angle + spread);
+                            shot.damage = stats.damage;
+                            shot.speed = stats.projectileSpeed;
+                            shot.remaining = stats.attackRange + 1;
+                            shot.enemySource = Id();
+                            shot.targetCitizen = targetCitizen;
+                        }
                     }
                 }
                 else if (TargetPosition(world, victim) &&
@@ -224,8 +283,7 @@ namespace prototype
                         world.society.MonsterDamage(
                             world, std::size_t(targetCitizen), stats.damage, Id());
                 }
-                cooldown = stats.cooldown;
-                SetBehavior(EnemyBehavior::Chase);
+                Recover();
             }
             return;
         }
@@ -266,6 +324,9 @@ namespace prototype
             {
                 strike = victim;
                 warning = stats.windup;
+                route.clear();
+                waypoint = 0;
+                repath = 0;
                 StartAttackMotion(world.clock);
                 SetBehavior(EnemyBehavior::Windup);
                 return;
@@ -332,7 +393,7 @@ namespace prototype
     {
         if (health <= 0 || !world.Scene().Enabled(Id()) || citizen >= world.society.citizens.size())
             return;
-        health = (std::max)(0.f, health - amount);
+        health = (std::max)(0.f, health - amount * DamageMultiplier());
         flash = .15f;
         if (health <= 0)
         {

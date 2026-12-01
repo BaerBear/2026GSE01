@@ -167,6 +167,116 @@ int RunLevelOneChecks()
               "regional population and species survive combat save reload");
     }
 
+    {
+        PrototypeWorld hunt;
+        hunt.combat.seed = 2026;
+        hunt.combat.autoAttack = false;
+        hunt.Player().SetWorldPosition(Place(3, 0, 4.5f, 7.5f));
+        hunt.Stream();
+        hunt.combat.CollectRelic(hunt, RelicKind::Volley, 4);
+        check(hunt.combat.activeRelic == int(RelicKind::Volley) &&
+                  hunt.combat.WeaponStats().shots == 3,
+              "first magic volley relic equips a three-shot hunting weapon");
+        hunt.combat.CollectRelic(hunt, RelicKind::Piercing, 8);
+        hunt.combat.CycleRelic(hunt);
+        const int experience = hunt.combat.experience;
+        hunt.combat.CollectRelic(hunt, RelicKind::Piercing, 3);
+        check(hunt.combat.activeRelic == int(RelicKind::Piercing) &&
+                  hunt.combat.WeaponStats().pierces == 3 && hunt.combat.relics[1] == 8 &&
+                  hunt.combat.experience == experience + 5,
+              "relic switching preserves the better roll and converts duplicates to experience");
+        hunt.combat.CollectRelic(hunt, RelicKind::Blast, 12);
+        hunt.combat.CycleRelic(hunt);
+        check(hunt.combat.activeRelic == int(RelicKind::Blast) &&
+                  hunt.combat.WeaponStats().blastRadius > 2,
+              "legendary blast relic equips an area-damage weapon");
+
+        std::array<ActorId, 3> victims{};
+        for (std::size_t i = 0; i < victims.size(); ++i)
+        {
+            auto& enemy = hunt.Scene().Create<EnemyActor>(0);
+            enemy.SetWorldPosition(Place(3, 0, 6.5f + float(i) * 2, 7.5f));
+            victims[i] = enemy.Id();
+        }
+        ActorUpdateContext context;
+        context.world = &hunt;
+        context.dt = .05f;
+        auto& piercing = hunt.Scene().Create<ProjectileActor>(0);
+        piercing.SetWorldPosition(hunt.Player().WorldPosition());
+        piercing.dx = 1;
+        piercing.remaining = 10;
+        piercing.damage = 10;
+        piercing.pierces = 2;
+        const auto shotId = piercing.Id();
+        for (int step = 0; step < 30; ++step)
+        {
+            auto shot = static_cast<ProjectileActor*>(hunt.Scene().Find(shotId));
+            if (!shot)
+                break;
+            shot->Update(context);
+        }
+        bool hitOnce = true;
+        for (const auto id : victims)
+        {
+            const auto enemy = static_cast<const EnemyActor*>(hunt.Scene().Find(id));
+            hitOnce = hitOnce && enemy && enemy->health == 22;
+        }
+        check(hitOnce, "piercing hits three distinct enemies once each across collision substeps");
+        hunt.combat.enemies.clear();
+        for (int i = 0; i < 2; ++i)
+        {
+            auto& enemy = hunt.Scene().Create<EnemyActor>(0);
+            enemy.SetWorldPosition(Place(3, 0, 6.5f + i, 7.5f));
+        }
+        auto& blast = hunt.Scene().Create<ProjectileActor>(0);
+        blast.SetWorldPosition(hunt.Player().WorldPosition());
+        blast.dx = 1;
+        blast.remaining = 6;
+        blast.damage = 20;
+        blast.blastRadius = 2;
+        const auto blastId = blast.Id();
+        for (int step = 0; step < 12; ++step)
+        {
+            auto shot = static_cast<ProjectileActor*>(hunt.Scene().Find(blastId));
+            if (!shot)
+                break;
+            shot->Update(context);
+        }
+        check(hunt.combat.enemies[0].health == 12 && hunt.combat.enemies[1].health == 19 &&
+                  !hunt.Scene().OfType(std::type_index(typeid(BlastActor))).empty(),
+              "blast damages its primary target and nearby enemy through a scene-owned effect");
+
+        auto& elite = hunt.Scene().Create<EnemyActor>(0);
+        elite.species = EnemySpecies::ForestBear;
+        elite.rank = EnemyRank::Rare;
+        elite.affix = EnemyAffix::Armored;
+        elite.maximumHealth = elite.Profile().maximumHealth;
+        elite.health = elite.maximumHealth - 7;
+        elite.recovery = .5f;
+        elite.cooldown = 1;
+        std::stringstream huntingSave;
+        hunt.combat.Write(huntingSave);
+        LevelOne loadedHunt;
+        check(loadedHunt.Read(huntingSave) && loadedHunt.relics == hunt.combat.relics &&
+                  loadedHunt.activeRelic == hunt.combat.activeRelic &&
+                  loadedHunt.enemies[2].rank == EnemyRank::Rare &&
+                  loadedHunt.enemies[2].affix == EnemyAffix::Armored &&
+                  loadedHunt.enemies[2].recovery == .5f &&
+                  loadedHunt.enemies[2].maximumHealth == elite.maximumHealth,
+              "loot save preserves relic builds, wounded elite identity and vulnerability");
+        elite.recovery = 0;
+        const int kills = hunt.combat.kills;
+        elite.TakeDamage(hunt, 10000);
+        bool rareLoot = false;
+        for (const auto& drop : hunt.combat.drops)
+            rareLoot = rareLoot || (drop.kind == DropKind::Relic && drop.value >= 7);
+        check(rareLoot && hunt.combat.kills == kills + 1,
+              "a rare elite kill guarantees a rare-or-better relic exactly once");
+        hunt.combat.OnDeath();
+        check(hunt.combat.activeRelic == -1 && hunt.combat.relics == std::array<int, 3>{},
+              "rebirth resets equipped and stored hunting relics with personal growth");
+    }
+
     PrototypeWorld world;
     world.combat.seed = 2026;
     world.Stream();
@@ -324,6 +434,13 @@ int RunLevelOneChecks()
     check(migrated.Read(formerBoss) && migrated.bossDefeated &&
               migrated.emberStage == EmberStage::Return,
           "an older defeated boss loads at the report stage");
+    std::istringstream beforeLoot("LEVEL_ONE_6\n2026 0 1 0 0 0 0 0 0 1 0 0 0 0 0\n1\n"
+                                  "3 0 8.5 7.5 3 0 9.5 7.5 0 32 32 .5 0 "
+                                  "3 0 8.5 7.5 3 0 8.5 7.5 3 0 8.5 7.5 0 -1 0 0 0\n0\n");
+    LevelOne oldLoot;
+    check(oldLoot.Read(beforeLoot) && oldLoot.enemies.size() == 1 &&
+              oldLoot.enemies[0].rank == EnemyRank::Normal && oldLoot.activeRelic == -1,
+          "pre-loot saves preserve their monsters without inventing equipment or elite ranks");
     PrototypeWorld unprepared;
     unprepared.combat.emberStage = EmberStage::Testimony;
     unprepared.OpenEmberDialogue(0);

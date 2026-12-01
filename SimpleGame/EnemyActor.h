@@ -10,7 +10,8 @@ namespace prototype
         Patrol,
         Chase,
         Windup,
-        Return
+        Return,
+        Recover
     };
     enum class EnemyTarget
     {
@@ -25,6 +26,27 @@ namespace prototype
         Boar,
         Bear,
         AshGoat,
+        GraveHound,
+        WildBoar,
+        ForestBear,
+        EmberStag,
+        Count
+    };
+
+    enum class EnemyRank
+    {
+        Normal,
+        Champion,
+        Rare,
+        Count
+    };
+
+    enum class EnemyAffix
+    {
+        None,
+        Swift,
+        Frenzied,
+        Armored,
         Count
     };
 
@@ -34,6 +56,9 @@ namespace prototype
         int art;
         float maximumHealth, detection, speed, attackRange, windup, cooldown, damage, impactRadius;
         float projectileSpeed;
+        float recovery, chargeSpeed;
+        int soulReward, projectileCount;
+        bool creature;
     };
 
     class EnemyActor : public Actor
@@ -42,10 +67,13 @@ namespace prototype
         Position strike;
         bool boss = false;
         EnemySpecies species = EnemySpecies::Wolf;
+        EnemyRank rank = EnemyRank::Normal;
+        EnemyAffix affix = EnemyAffix::None;
         float health = 32;
         float maximumHealth = 32;
         float cooldown = 1;
         float warning = 0;
+        float recovery = 0;
         float flash = 0;
         AttackMotion attackMotion;
         EnemyBehavior behavior = EnemyBehavior::Patrol;
@@ -60,6 +88,9 @@ namespace prototype
 
         float DetectionRange() const;
         const EnemyProfile& Profile() const;
+        float DamageMultiplier() const;
+        static const wchar_t* RankName(EnemyRank rank);
+        static const wchar_t* AffixName(EnemyAffix affix);
         void ResetBrain(Position origin);
         static const char* BehaviorName(EnemyBehavior behavior);
 
@@ -71,6 +102,8 @@ namespace prototype
     private:
         void UpdateBrain(const ActorUpdateContext& context);
         void StartAttackMotion(double now);
+        void Recover();
+        bool Charge(PrototypeWorld& world, float seconds);
         bool TargetPosition(const PrototypeWorld& world, Position& position) const;
         void Perceive(PrototypeWorld& world);
         void SetBehavior(EnemyBehavior value);

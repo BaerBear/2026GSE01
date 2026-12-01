@@ -170,30 +170,51 @@ namespace prototype
         for (int site : order)
         {
             const auto anchor = anchors[site];
-            const int spread = site < townHabitatCount ? 4 : 7;
-            for (int attempt = 0; attempt < 16; ++attempt)
+            auto packCenter = anchor;
+            const int emptyHabitats = int(std::count(population.begin(), population.end(), 0));
+            const int reserved = (std::max)(0, emptyHabitats - 1) * 3;
+            const int available = (std::max)(1, int(RegularEnemyLimit) - total - reserved);
+            const int packSize =
+                (std::min)({3 + int(Random() % 3), int(RegularEnemyLimit) - total, available});
+            int spawned = 0;
+            for (int attempt = 0; attempt < 96; ++attempt)
             {
+                const int spread = spawned > 0 ? 3 : site < townHabitatCount ? 4 : 7;
                 const int dx = int(Random() % (spread * 2 + 1)) - spread;
                 const int dy = int(Random() % (spread * 2 + 1)) - spread;
                 const auto p =
-                    At(std::floor(X(anchor)) + .5f + dx, std::floor(Y(anchor)) + .5f + dy);
+                    At(std::floor(X(packCenter)) + .5f + dx, std::floor(Y(packCenter)) + .5f + dy);
                 if (SettlementWorld::TownAt(p) >= 0 || Reserved(p) || !world.society.CanStand(p) ||
                     Distance(p, world.Player().WorldPosition()) < 4)
                     continue;
                 bool occupied = false;
                 for (const auto& enemy : enemies)
-                    if (Distance(p, enemy.WorldPosition()) < 2.5f ||
-                        (!enemy.boss && enemy.brainReady && Distance(p, enemy.home) < 2.5f))
+                    if (Distance(p, enemy.WorldPosition()) < 1.25f ||
+                        (!enemy.boss && enemy.brainReady && Distance(p, enemy.home) < 1.25f))
                     {
                         occupied = true;
                         break;
                     }
+                for (const auto& citizen : world.society.citizens)
+                    occupied =
+                        occupied || (citizen.health > 0 && Distance(p, citizen.position) < 2);
                 if (occupied)
                     continue;
 
                 auto& enemy = Scene().Create<EnemyActor>(0);
-                enemy.species =
-                    static_cast<EnemySpecies>((site + population[site]) % int(EnemySpecies::Count));
+                enemy.species = static_cast<EnemySpecies>((site + population[site] + spawned) %
+                                                          int(EnemySpecies::Count));
+                if (spawned == 0)
+                {
+                    const auto rarity = Random() % 100;
+                    enemy.rank = rarity < 20   ? EnemyRank::Rare
+                                 : rarity < 65 ? EnemyRank::Champion
+                                               : EnemyRank::Normal;
+                    if (enemy.rank != EnemyRank::Normal)
+                        enemy.affix =
+                            static_cast<EnemyAffix>(1 + Random() % (int(EnemyAffix::Count) - 1));
+                    packCenter = p;
+                }
                 enemy.health = enemy.maximumHealth = enemy.Profile().maximumHealth;
                 enemy.SetWorldPosition(p);
                 enemy.ResetBrain(p);
@@ -202,10 +223,14 @@ namespace prototype
                 PerformanceLog::Get().Event("enemy_spawned id=" + std::to_string(enemy.Id()) +
                                             " habitat=" + std::to_string(site) +
                                             " species=" + std::to_string(int(enemy.species)) +
-                                            " x=" + std::to_string(X(p)) +
-                                            " y=" + std::to_string(Y(p)));
-                return;
+                                            " rank=" + std::to_string(int(enemy.rank)) +
+                                            " affix=" + std::to_string(int(enemy.affix)) + " x=" +
+                                            std::to_string(X(p)) + " y=" + std::to_string(Y(p)));
+                if (++spawned >= packSize)
+                    return;
             }
+            if (spawned > 0)
+                return;
         }
     }
 
@@ -238,20 +263,14 @@ namespace prototype
             AddDrop(enemy.WorldPosition(), DropKind::Soul, 100);
             AddDrop(enemy.WorldPosition(), DropKind::Weapon, 2);
             AddDrop(enemy.WorldPosition(), DropKind::Healing, 100);
+            AddRelic(enemy.WorldPosition(),
+                     static_cast<RelicKind>(Random() % int(RelicKind::Count)),
+                     10 + int(Random() % 3));
             world.notice = L"그라브의 목줄에서 흰 문 문양이 나왔습니다. 모닥불 마을에 전하세요.";
         }
         else if (playerCredit)
         {
-            kills = (std::min)(1000000, kills + 1);
-            world.society.playerGoods = (std::min)(999, world.society.playerGoods + 1);
-            GainExperience(world, 3);
-            AddDrop(enemy.WorldPosition(), DropKind::Soul, 8);
-            if (kills % 4 == 0)
-                AddDrop(enemy.WorldPosition(), DropKind::Weapon, 1);
-            if (kills % 3 == 0)
-                AddDrop(enemy.WorldPosition(), DropKind::Healing, 30);
-            if (kills % 6 == 0)
-                AddDrop(enemy.WorldPosition(), DropKind::Magnet, 10);
+            RewardHunt(world, enemy);
         }
         dirty = true;
     }
@@ -264,7 +283,7 @@ namespace prototype
         if (spawnTimer <= 0)
         {
             Spawn(world);
-            spawnTimer = enemies.size() < 30 ? .45f : 1.8f;
+            spawnTimer = enemies.size() < 100 ? .3f : 1.8f;
         }
     }
 
@@ -308,6 +327,8 @@ namespace prototype
         level = 1;
         experience = 0;
         weapon = 0;
+        relics = {};
+        activeRelic = -1;
         Player().health = MaximumHealth();
         Player().ResetMovement();
         projectiles.RemoveIf(
@@ -327,6 +348,7 @@ namespace prototype
                 enemy.targetKind = EnemyTarget::None;
                 enemy.targetCitizen = -1;
                 enemy.warning = 0;
+                enemy.recovery = 0;
                 enemy.attackMotion = {};
                 enemy.perception = 0;
             }

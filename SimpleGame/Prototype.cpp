@@ -888,6 +888,7 @@ namespace prototype
                             return;
                         }
                         if (dynamic_cast<const LootActor*>(&actor) ||
+                            dynamic_cast<const BlastActor*>(&actor) ||
                             (scenery && (scenery->kind == SceneryKind::Altar ||
                                          scenery->kind == SceneryKind::Camp)))
                         {
@@ -923,6 +924,15 @@ namespace prototype
                 {
                     if (auto drop = dynamic_cast<const LootActor*>(item.actor))
                         DrawDrop(*drop, item.position);
+                    else if (auto blast = dynamic_cast<const BlastActor*>(item.actor))
+                    {
+                        const float progress =
+                            std::clamp(blast->age / BlastActor::Lifetime, 0.f, 1.f);
+                        WorldRing(item.position,
+                                  blast->radius * (.35f + progress * .65f),
+                                  Light(Ink(248, 145, 65, 1 - progress), 1.8f),
+                                  3);
+                    }
                     else
                         DrawLandmark(static_cast<const SceneryActor&>(*item.actor), item.position);
                 }
@@ -1074,12 +1084,23 @@ namespace prototype
                 }
             }
 
+            Color RelicColor(int power) const
+            {
+                const Color colors[] = {
+                    Ink(216, 219, 210), Ink(111, 170, 255), Ink(241, 207, 95), Ink(255, 149, 65)};
+                return colors[std::clamp((power - 1) / 3, 0, 3)];
+            }
+
             void DrawDrop(const LootActor& drop, Position position)
             {
                 const auto p = Project(position);
                 if (!OnScreen(p))
                     return;
                 Color color = Ink(131, 185, 249);
+                if (drop.kind == DropKind::Soul && drop.value >= 20)
+                    color = Ink(223, 193, 112);
+                if (drop.kind == DropKind::Relic)
+                    color = RelicColor(drop.value);
                 if (drop.kind == DropKind::Weapon)
                     color = Ink(249, 193, 86);
                 if (drop.kind == DropKind::Healing)
@@ -1089,6 +1110,20 @@ namespace prototype
                 color = Light(color, 1.5f);
                 const float bob = float(std::sin(world.clock * 3)) * 2;
                 const float y = p.y - (7 + bob) * zoom;
+                if (drop.kind == DropKind::Relic)
+                {
+                    WorldRing(position, .35f, color, 2);
+                    if (drop.value >= 7)
+                    {
+                        canvas.Line({p.x, y}, {p.x, y - 65 * zoom}, 2 * zoom, color);
+                        canvas.TextCentered({p.x, y - 77 * zoom},
+                                            std::wstring(LevelOne::RelicGrade(drop.value)) + L" " +
+                                                LevelOne::RelicName(drop.relic),
+                                            12,
+                                            color,
+                                            150);
+                    }
+                }
                 canvas.Quad({p.x, y - 5 * zoom},
                             {p.x + 4 * zoom, y},
                             {p.x, y + 5 * zoom},
@@ -1123,6 +1158,12 @@ namespace prototype
                                 2 * zoom,
                                 Light(Ink(237, 80, 70, .65f), 1.3f));
                 }
+                if (stats.chargeSpeed > 0)
+                {
+                    const auto origin = Project(enemy.WorldPosition());
+                    canvas.Line(origin, p, 7 * zoom, Ink(215, 54, 61, .25f));
+                    canvas.Line(origin, p, 2 * zoom, Light(Ink(237, 95, 70, .8f), 1.3f));
+                }
                 canvas.Oval(p,
                             radius * TileHalfWidth * 1.41421356f * zoom,
                             radius * TileHalfHeight * 1.41421356f * zoom,
@@ -1136,19 +1177,38 @@ namespace prototype
             void DrawEnemy(const EnemyActor& enemy, Position position)
             {
                 const auto p = Project(position);
-                const float scale = enemy.boss                            ? 2.1f
-                                    : enemy.species == EnemySpecies::Bear ? 1.35f
-                                                                          : 1.f;
+                const auto& stats = enemy.Profile();
+                const float rankScale = enemy.rank == EnemyRank::Rare       ? 1.3f
+                                        : enemy.rank == EnemyRank::Champion ? 1.15f
+                                                                            : 1.f;
+                const float scale = enemy.boss ? 2.1f
+                                    : (enemy.species == EnemySpecies::Bear ||
+                                       enemy.species == EnemySpecies::ForestBear)
+                                        ? 1.35f * rankScale
+                                    : enemy.species == EnemySpecies::GraveHound ? .85f * rankScale
+                                                                                : rankScale;
                 const float size = scale * zoom;
-                const Color speciesColors[] = {
-                    Ink(108, 112, 108), Ink(126, 81, 58), Ink(100, 64, 55), Ink(151, 98, 99)};
+                const Color speciesColors[] = {Ink(108, 112, 108),
+                                               Ink(126, 81, 58),
+                                               Ink(100, 64, 55),
+                                               Ink(151, 98, 99),
+                                               Ink(117, 102, 92),
+                                               Ink(134, 99, 75),
+                                               Ink(99, 89, 74),
+                                               Ink(175, 116, 81)};
                 const Color cloak = enemy.flash > 0 ? Ink(248, 225, 174)
                                     : enemy.boss ? Ink(118, 63, 77)
                                                  : speciesColors[static_cast<int>(enemy.species)];
                 canvas.Oval(p, 13 * size, 5 * size, Ink(7, 12, 14, .65f));
-                const auto& stats = enemy.Profile();
-                const auto veil =
-                    artPreview && !enemy.boss ? art.VeilEnemy(stats.projectileSpeed > 0) : nullptr;
+                const Color rankColor =
+                    enemy.rank == EnemyRank::Rare ? Ink(241, 207, 95) : Ink(111, 170, 255);
+                if (enemy.rank != EnemyRank::Normal)
+                    WorldRing(position, .6f * scale, Light(rankColor, 1.4f), 2);
+                if (enemy.recovery > 0)
+                    WorldRing(position, .45f * scale, Light(Ink(242, 195, 88, .9f), 1.5f), 2);
+                const auto veil = artPreview && !enemy.boss && !stats.creature
+                                      ? art.VeilEnemy(stats.projectileSpeed > 0)
+                                      : nullptr;
                 const auto appearance = veil ? veil : artPreview ? art.Creature(stats.art) : nullptr;
                 const bool drawn = appearance && models.Draw(canvas,
                                                              *appearance,
@@ -1189,8 +1249,21 @@ namespace prototype
                                         Ink(179, 183, 170));
                     }
                 }
-                QueueHealthBar(p, enemy.health, enemy.maximumHealth, size,
-                               drawn && veil ? 76.f : 47.f, Ink(208, 92, 88));
+                QueueHealthBar(p,
+                               enemy.health,
+                               enemy.maximumHealth,
+                               size,
+                               drawn && veil ? 76.f : 47.f,
+                               enemy.recovery > 0                ? Ink(242, 195, 88)
+                               : enemy.rank != EnemyRank::Normal ? rankColor
+                                                                 : Ink(208, 92, 88));
+                if (enemy.rank != EnemyRank::Normal)
+                    canvas.TextCentered({p.x, p.y - (drawn && veil ? 94 : 65) * size},
+                                        std::wstring(EnemyActor::AffixName(enemy.affix)) + L" " +
+                                            EnemyActor::RankName(enemy.rank) + L" " + stats.name,
+                                        12,
+                                        rankColor,
+                                        230);
             }
 
             void DrawPlayerStatus()
@@ -1201,9 +1274,13 @@ namespace prototype
                 Panel(24, 24, 254, 75);
                 canvas.Text(38,
                             33,
-                            L"Lv. " + std::to_wstring(fight.level) + L"   ·   무기 +" +
-                                std::to_wstring(fight.weapon),
-                            15,
+                            L"Lv. " + std::to_wstring(fight.level) + L" · 무기 +" +
+                                std::to_wstring(fight.weapon) +
+                                (fight.activeRelic >= 0
+                                     ? L" · " + std::wstring(LevelOne::RelicName(
+                                                    static_cast<RelicKind>(fight.activeRelic)))
+                                     : L""),
+                            13,
                             Ink(227, 207, 160),
                             width,
                             true);
@@ -1429,6 +1506,29 @@ namespace prototype
                 if (journal && !world.dialogueOpen && world.deathEffect <= 0)
                 {
                     canvas.Rect(0, 0, 1280, 800, Ink(4, 10, 14, .72f));
+                    Panel(1010, 130, 246, 285);
+                    canvas.Text(
+                        1026, 148, L"사냥 유물 · Q 전환", 15, Ink(219, 204, 171), 214, true);
+                    for (int slot = 0; slot < int(RelicKind::Count); ++slot)
+                    {
+                        const int power = world.combat.relics[slot];
+                        const float y = 186.f + slot * 72;
+                        const auto kind = static_cast<RelicKind>(slot);
+                        const wchar_t* descriptions[] = {
+                            L"여러 발의 산탄", L"적을 뚫는 관통탄", L"주변에 피해를 주는 폭발탄"};
+                        const std::wstring name =
+                            std::wstring(world.combat.activeRelic == slot ? L"장착 · " : L"") +
+                            LevelOne::RelicName(kind) + L" +" + std::to_wstring(power);
+                        canvas.Text(1026, y, name, 14, RelicColor(power), 214, true);
+                        canvas.Text(1026,
+                                    y + 23,
+                                    power > 0 ? std::wstring(LevelOne::RelicGrade(power)) + L" · " +
+                                                    descriptions[slot]
+                                              : L"정예 사냥으로 획득",
+                                    12,
+                                    Ink(176, 192, 184),
+                                    214);
+                    }
                     Panel(290, 130, 700, 540);
                     canvas.Text(326,
                                 158,
@@ -1677,6 +1777,8 @@ namespace prototype
                 }
                 if (journal)
                 {
+                    if (key == GLFW_KEY_Q)
+                        world.combat.CycleRelic(world);
                     if (key == GLFW_KEY_J)
                         journal = false;
                     return;
@@ -1713,6 +1815,8 @@ namespace prototype
                     journal = !journal;
                 if (key == GLFW_KEY_T)
                     world.combat.autoAttack = !world.combat.autoAttack;
+                if (key == GLFW_KEY_Q)
+                    world.combat.CycleRelic(world);
                 if (key == GLFW_KEY_R)
                     showRange = !showRange;
                 const bool zoomIn = key == GLFW_KEY_EQUAL || key == GLFW_KEY_KP_ADD;

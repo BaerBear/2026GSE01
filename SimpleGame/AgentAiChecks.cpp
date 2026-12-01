@@ -236,6 +236,37 @@ int RunAgentAiChecks()
         check(invasion.Player().health == 92,
               "hostile projectile can damage the player at the village camp");
     }
+    {
+        PrototypeWorld hunt;
+        hunt.combat.seed = 2026;
+        hunt.combat.autoAttack = false;
+        hunt.Stream();
+        for (auto& citizen : hunt.society.citizens)
+            citizen.position = SettlementWorld::Center(1);
+        auto& charger = hunt.Scene().Create<EnemyActor>(0);
+        charger.species = EnemySpecies::Boar;
+        charger.health = charger.maximumHealth = charger.Profile().maximumHealth;
+        charger.SetWorldPosition(point(56.5f, 7.5f));
+        charger.ResetBrain(charger.WorldPosition());
+        charger.cooldown = 0;
+        hunt.Player().SetWorldPosition(point(60.5f, 7.5f));
+        tick(hunt, charger);
+        const auto locked = charger.strike;
+        hunt.Player().SetWorldPosition(point(60.5f, 8.6f));
+        for (int step = 0; step < 18; ++step)
+            tick(hunt, charger);
+        check(Distance(charger.WorldPosition(), locked) < .1f && hunt.Player().health == 100 &&
+                  charger.recovery > 0 && charger.DamageMultiplier() == 1.5f,
+              "sidestepping a locked charge exposes the attacker for counterplay");
+        charger.recovery = 0;
+        charger.rank = EnemyRank::Champion;
+        charger.affix = EnemyAffix::Armored;
+        check(charger.Profile().maximumHealth > 46 && charger.DamageMultiplier() == .65f,
+              "armored champion has scaled health and reduces incoming damage");
+        charger.recovery = .5f;
+        check(charger.DamageMultiplier() == 1.5f,
+              "recovery opens armored elites to full weakness damage");
+    }
     std::stringstream societySave;
     resident.recovering = true;
     world.society.Write(societySave);

@@ -204,11 +204,17 @@ class WorldOverview
         for (const npc of npcs)
             dot(npc, "npc", "#80d8c0", 3.5, "NPC #" + npc.id + " " + npc.name + " · " + npc.activity);
         for (const enemy of data.enemies)
-            dot(enemy, "enemy", enemy.boss ? "#eaa2ff" : "#ff867e", enemy.boss ? 6 : 4,
+        {
+            const color = enemy.boss ? "#eaa2ff"
+                : enemy.rank === 2 ? "#f1cf5f"
+                : enemy.rank === 1 ? "#6faaff" : "#ff867e";
+            dot(enemy, "enemy", color, enemy.boss || enemy.rank > 0 ? 6 : 4,
+                (enemy.rank > 0 ? enemy.rankName + " " + enemy.affix + " · " : "") +
                 (enemy.name ?? (enemy.boss ? "보스" : "적")) + (enemy.ranged ? " · 원거리" : "") +
                 " #" + enemy.id + " · HP " + Math.ceil(enemy.health) +
-                " · " + ({ patrol: "순찰", chase: "추적", windup: "공격 준비", return: "복귀" }[enemy.behavior] ?? "대기") +
+                " · " + ({ patrol: "순찰", chase: "추적", windup: "공격 준비", return: "복귀", recover: "빈틈" }[enemy.behavior] ?? "대기") +
                 (enemy.targetKind === "npc" ? " → NPC #" + enemy.targetNpcId : enemy.targetKind === "player" ? " → 플레이어" : ""));
+        }
         dot(data.player, "player", "#ffe69d", 5, "플레이어 · HP " + Math.ceil(data.player.health));
         this.status.textContent = "자동 전체 맞춤 · 마을 " + towns.length + "개 · 생존 NPC " + npcs.length +
             "명 · 적 " + data.enemies.length + "개(보스 포함) · 표시 청크 " + chunks.length + "개 · 메시지 #" + data.sequence;

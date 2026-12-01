@@ -177,16 +177,21 @@ namespace prototype
             }
             if (target)
             {
-                ProjectileActor shot;
-                shot.SetWorldPosition(world.Player().WorldPosition());
-                const float distance = (std::max)(.001f, nearest);
-                shot.dx =
-                    (X(target->WorldPosition()) - X(world.Player().WorldPosition())) / distance;
-                shot.dy =
-                    (Y(target->WorldPosition()) - Y(world.Player().WorldPosition())) / distance;
-                shot.remaining = fight.AttackRange();
-                shot.damage = fight.Damage();
-                world.Scene().Create<ProjectileActor>(0, shot);
+                const auto weapon = fight.WeaponStats();
+                const float angle = std::atan2(Y(target->WorldPosition()) - Y(WorldPosition()),
+                                               X(target->WorldPosition()) - X(WorldPosition()));
+                for (int i = 0; i < weapon.shots; ++i)
+                {
+                    auto& shot = world.Scene().Create<ProjectileActor>(0);
+                    shot.SetWorldPosition(WorldPosition());
+                    const float spread = (i - (weapon.shots - 1) * .5f) * .18f;
+                    shot.dx = std::cos(angle + spread);
+                    shot.dy = std::sin(angle + spread);
+                    shot.remaining = fight.AttackRange();
+                    shot.damage = fight.Damage() * weapon.damageMultiplier;
+                    shot.pierces = weapon.pierces;
+                    shot.blastRadius = weapon.blastRadius;
+                }
                 fight.shotCooldown = fight.ShotInterval();
                 if (!attackMotion.Active(world.clock) || attackMotion.kind != AttackKind::Melee)
                     attackMotion.Begin(AttackKind::Ranged,

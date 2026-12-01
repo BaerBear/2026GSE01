@@ -23,6 +23,14 @@ namespace prototype
         Complete
     };
 
+    struct HuntingWeapon
+    {
+        int shots = 1;
+        int pierces = 0;
+        float damageMultiplier = 1;
+        float blastRadius = 0;
+    };
+
     class LevelOne
     {
     private:
@@ -30,7 +38,7 @@ namespace prototype
         ActorId playerId = 0;
 
     public:
-        static constexpr std::size_t RegularEnemyLimit = 44;
+        static constexpr std::size_t RegularEnemyLimit = 132;
         LevelOne();
         LevelOne(const LevelOne&) = delete;
         LevelOne& operator=(const LevelOne&) = delete;
@@ -64,6 +72,8 @@ namespace prototype
         int weapon = 0;
         int kills = 0;
         int collected = 0;
+        std::array<int, int(RelicKind::Count)> relics{};
+        int activeRelic = -1;
         bool bossDefeated = false;
         bool bossActive = false;
         EmberStage emberStage = EmberStage::Rumor;
@@ -87,6 +97,11 @@ namespace prototype
         float AttackRange() const;
         float PickupRange() const;
         int ExperienceNeeded() const;
+        HuntingWeapon WeaponStats() const;
+        static const wchar_t* RelicName(RelicKind kind);
+        static const wchar_t* RelicGrade(int power);
+        void CycleRelic(PrototypeWorld& world);
+        void CollectRelic(PrototypeWorld& world, RelicKind kind, int power);
         void Update(PrototypeWorld& world, float dt);
         bool Interact(PrototypeWorld& world);
         void OnDeath();
@@ -114,5 +129,7 @@ namespace prototype
         std::uint64_t Random();
         void Spawn(const PrototypeWorld& world);
         void AddDrop(Position position, DropKind kind, int value);
+        void AddRelic(Position position, RelicKind kind, int power);
+        void RewardHunt(PrototypeWorld& world, const EnemyActor& enemy);
     };
 }

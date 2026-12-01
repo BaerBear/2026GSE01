@@ -37,11 +37,14 @@ namespace prototype
 
     void LevelOne::Write(std::ostream& out) const
     {
-        out << "LEVEL_ONE_6\n"
+        out << "LEVEL_ONE_8\n"
             << seed << ' ' << sequence << ' ' << level << ' ' << experience << ' ' << weapon << ' '
             << kills << ' ' << collected << ' ' << bossDefeated << ' ' << bossActive << ' '
             << autoAttack << ' ' << shotCooldown << ' ' << invulnerable << ' ' << magnetTime << ' '
-            << int(emberStage) << ' ' << emberTorches << '\n';
+            << int(emberStage) << ' ' << emberTorches << ' ' << activeRelic;
+        for (int power : relics)
+            out << ' ' << power;
+        out << '\n';
         out << enemies.size() << '\n';
         for (const auto& enemy : enemies)
         {
@@ -53,13 +56,14 @@ namespace prototype
             WritePoint(out, enemy.brainReady ? enemy.patrol : enemy.WorldPosition());
             WritePoint(out, enemy.brainReady ? enemy.lastSeen : enemy.WorldPosition());
             out << int(enemy.targetKind) << ' ' << enemy.targetCitizen << ' '
-                << enemy.patrolSequence << ' ' << enemy.memory << ' ' << int(enemy.species) << '\n';
+                << enemy.patrolSequence << ' ' << enemy.memory << ' ' << int(enemy.species) << ' '
+                << int(enemy.rank) << ' ' << int(enemy.affix) << ' ' << enemy.recovery << '\n';
         }
         out << drops.size() << '\n';
         for (const auto& drop : drops)
         {
             WritePoint(out, drop.WorldPosition());
-            out << int(drop.kind) << ' ' << drop.value << '\n';
+            out << int(drop.kind) << ' ' << drop.value << ' ' << int(drop.relic) << '\n';
         }
     }
 
@@ -68,13 +72,16 @@ namespace prototype
         std::string tag;
         if (!(in >> tag) ||
             (tag != "LEVEL_ONE_1" && tag != "LEVEL_ONE_2" && tag != "LEVEL_ONE_3" &&
-             tag != "LEVEL_ONE_4" && tag != "LEVEL_ONE_5" && tag != "LEVEL_ONE_6") ||
+             tag != "LEVEL_ONE_4" && tag != "LEVEL_ONE_5" && tag != "LEVEL_ONE_6" &&
+             tag != "LEVEL_ONE_7" && tag != "LEVEL_ONE_8") ||
             !(in >> seed >> sequence >> level >> experience >> weapon >> kills >> collected >>
               bossDefeated >> bossActive >> autoAttack >> shotCooldown >> invulnerable >>
               magnetTime))
             return false;
         const int storedChunkSize = tag == "LEVEL_ONE_1" ? 8 : ChunkSize;
-        const bool story = tag == "LEVEL_ONE_6";
+        const bool loot = tag == "LEVEL_ONE_8";
+        const bool hunting = loot || tag == "LEVEL_ONE_7";
+        const bool story = hunting || tag == "LEVEL_ONE_6";
         const bool regional = story || tag == "LEVEL_ONE_5";
         const bool advanced = regional || tag == "LEVEL_ONE_4";
         const bool large = advanced || tag == "LEVEL_ONE_3";
@@ -96,6 +103,25 @@ namespace prototype
                          : bossDefeated ? EmberStage::Return
                                         : EmberStage::Rumor;
             emberTorches = false;
+        }
+        relics = {};
+        activeRelic = -1;
+        if (loot)
+        {
+            if (!(in >> activeRelic) || activeRelic < -1 || activeRelic >= int(relics.size()))
+                return false;
+            for (auto& power : relics)
+                if (!(in >> power) || power < 0 || power > 12)
+                    return false;
+            if ((activeRelic >= 0 && relics[activeRelic] == 0) ||
+                (activeRelic < 0 && std::any_of(
+                                        relics.begin(),
+                                        relics.end(),
+                                        [](int power)
+                                        {
+                                            return power > 0;
+                                        })))
+                return false;
         }
         if (level < 1 || level > 30 || weapon < 0 || weapon > 20 || experience < 0 ||
             experience >= ExperienceNeeded() || kills < 0 || kills > 1000000 || collected < 0 ||
@@ -137,8 +163,26 @@ namespace prototype
                         return false;
                     enemy.species = static_cast<EnemySpecies>(species);
                 }
+                if (loot)
+                {
+                    int rank = 0, affix = 0;
+                    if (!(in >> rank >> affix) || rank < 0 || rank >= int(EnemyRank::Count) ||
+                        affix < 0 || affix >= int(EnemyAffix::Count) ||
+                        ((enemy.boss || rank == int(EnemyRank::Normal)) && affix != 0) ||
+                        (enemy.boss && rank != int(EnemyRank::Normal)))
+                        return false;
+                    enemy.rank = static_cast<EnemyRank>(rank);
+                    enemy.affix = static_cast<EnemyAffix>(affix);
+                }
+                if (hunting && (!(in >> enemy.recovery) ||
+                                !Bounded(enemy.recovery, enemy.Profile().recovery + .0001f) ||
+                                enemy.recovery > enemy.cooldown + .0001f ||
+                                (enemy.recovery > 0 && enemy.warning > 0)))
+                    return false;
+                enemy.recovery = (std::min)(enemy.recovery, enemy.Profile().recovery);
                 enemy.brainReady = true;
                 enemy.behavior = enemy.warning > 0                       ? EnemyBehavior::Windup
+                                 : enemy.recovery > 0                    ? EnemyBehavior::Recover
                                  : enemy.targetKind != EnemyTarget::None ? EnemyBehavior::Chase
                                                                          : EnemyBehavior::Patrol;
                 if (enemy.targetKind == EnemyTarget::None)
@@ -173,10 +217,19 @@ namespace prototype
             LootActor drop;
             int kind = 0;
             if (!ReadPoint(in, drop.position, storedChunkSize, large) ||
-                !(in >> kind >> drop.value) || kind < 0 || kind > 3 || drop.value <= 0 ||
-                drop.value > 1000000)
+                !(in >> kind >> drop.value) || kind < 0 ||
+                kind > (loot ? int(DropKind::Relic) : 3) || drop.value <= 0 || drop.value > 1000000)
                 return false;
             drop.kind = static_cast<DropKind>(kind);
+            if (loot)
+            {
+                int relic = 0;
+                if (!(in >> relic) || relic < 0 || relic >= int(RelicKind::Count) ||
+                    (drop.kind == DropKind::Relic && drop.value > 12) ||
+                    (drop.kind != DropKind::Relic && relic != 0))
+                    return false;
+                drop.relic = static_cast<RelicKind>(relic);
+            }
             Scene().Create<LootActor>(0, drop);
         }
         return true;

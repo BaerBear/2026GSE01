@@ -9,7 +9,16 @@ namespace prototype
         Soul,
         Weapon,
         Healing,
-        Magnet
+        Magnet,
+        Relic
+    };
+
+    enum class RelicKind
+    {
+        Volley,
+        Piercing,
+        Blast,
+        Count
     };
 
     class LootActor : public Actor
@@ -17,6 +26,7 @@ namespace prototype
     public:
         DropKind kind = DropKind::Soul;
         int value = 1;
+        RelicKind relic = RelicKind::Volley;
 
         UpdatePhase Phase() const override;
         void Update(const ActorUpdateContext& context) override;

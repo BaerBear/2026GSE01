@@ -5,6 +5,17 @@
 
 namespace prototype
 {
+    UpdatePhase BlastActor::Phase() const
+    {
+        return UpdatePhase::Ambient;
+    }
+
+    void BlastActor::Update(const ActorUpdateContext& context)
+    {
+        age += context.dt;
+        if (context.world && age >= Lifetime)
+            context.world->Scene().Destroy(Id());
+    }
 
     UpdatePhase ProjectileActor::Phase() const
     {
@@ -64,16 +75,50 @@ namespace prototype
                 }
                 continue;
             }
+            EnemyActor* victim = nullptr;
             for (auto& enemy : fight.enemies)
             {
                 if (world.Scene().Enabled(enemy.Id()) && enemy.health > 0 &&
-                    Distance(enemy.WorldPosition(), WorldPosition()) < (enemy.boss ? .65f : .42f))
+                    Distance(enemy.WorldPosition(), WorldPosition()) < (enemy.boss ? .65f : .42f) &&
+                    std::find(hitActors.begin(), hitActors.begin() + hitCount, enemy.Id()) ==
+                        hitActors.begin() + hitCount)
                 {
-                    enemy.TakeDamage(world, damage);
-                    remaining = 0;
+                    victim = &enemy;
                     break;
                 }
             }
+            if (!victim)
+                continue;
+            const auto impact = victim->WorldPosition();
+            const auto victimId = victim->Id();
+            std::array<ActorId, LevelOne::RegularEnemyLimit + 1> splash{};
+            std::size_t splashCount = 0;
+            if (blastRadius > 0)
+            {
+                auto& effect = world.Scene().Create<BlastActor>(0);
+                effect.SetWorldPosition(impact);
+                effect.radius = blastRadius;
+                for (const auto& enemy : fight.enemies)
+                    if (enemy.Id() != victimId && enemy.health > 0 &&
+                        world.Scene().Enabled(enemy.Id()) &&
+                        Distance(enemy.WorldPosition(), impact) <= blastRadius &&
+                        fight.Visible(world, impact, enemy.WorldPosition()) &&
+                        splashCount < splash.size())
+                        splash[splashCount++] = enemy.Id();
+            }
+            // Resolve through IDs after traversal so kills can safely remove scene actors.
+            victim->TakeDamage(world, damage);
+            for (std::size_t j = 0; j < splashCount; ++j)
+            {
+                auto enemy = static_cast<EnemyActor*>(world.Scene().Find(splash[j]));
+                if (enemy)
+                    enemy->TakeDamage(world, damage * .65f);
+            }
+            hitActors[hitCount++] = victimId;
+            if (pierces <= 0 || hitCount == hitActors.size())
+                remaining = 0;
+            else
+                --pierces;
         }
 
         if (remaining <= .0001f)
