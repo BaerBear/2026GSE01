@@ -32,6 +32,22 @@ namespace prototype
 
     }
 
+    EnemyActor* LevelOne::NearestEnemy(const PrototypeWorld& world, float range)
+    {
+        EnemyActor* target = nullptr;
+        for (auto& enemy : enemies)
+        {
+            const float distance = Distance(world.Player().WorldPosition(), enemy.WorldPosition());
+            if (world.Scene().Enabled(enemy.Id()) && enemy.health > 0 && distance <= range &&
+                Visible(world, world.Player().WorldPosition(), enemy.WorldPosition()))
+            {
+                range = distance;
+                target = &enemy;
+            }
+        }
+        return target;
+    }
+
     bool LevelOne::Visible(const PrototypeWorld& world, Position from, Position to) const
     {
         float distance = Distance(from, to);

@@ -306,6 +306,8 @@ namespace prototype
             return;
         RefreshCollision();
         clock += dt;
+        combat.skills.Tick(dt);
+        combat.RefreshSkillDiscoveries(*this);
         society.BeginTick(*this, dt);
         const bool active = !dialogueOpen && deathEffect <= 0;
         combat.Update(*this, dt); // Regional encounters continue independently of player input.
@@ -551,6 +553,7 @@ namespace prototype
 
     bool PrototypeWorld::Save()
     {
+        combat.RefreshSkillDiscoveries(*this);
         if (!saveEnabled)
             return false;
         if (echoes.size() > 1000000 || society.history.size() > 1000000 ||
@@ -667,7 +670,12 @@ namespace prototype
         if (ok)
         {
             if (version != "GSE_KO_PROTO_1")
-                ok = loadedCombat.Read(in) && hp <= loadedCombat.MaximumHealth();
+            {
+                float savedMaximumHealth = 100;
+                ok = loadedCombat.Read(in, &savedMaximumHealth) && hp <= savedMaximumHealth;
+                if (ok)
+                    hp = hp / savedMaximumHealth * loadedCombat.MaximumHealth();
+            }
             else
             {
                 loadedCombat.seed = 0;
@@ -747,5 +755,6 @@ namespace prototype
         guideChoice = choice;
         clock = time;
         notice = L"삶과 월드 기록을 불러왔습니다. 마을과 주민들의 이야기가 계속됩니다.";
+        combat.RefreshSkillDiscoveries(*this);
     }
 }

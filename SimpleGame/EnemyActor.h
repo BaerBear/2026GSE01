@@ -75,6 +75,7 @@ namespace prototype
         float warning = 0;
         float recovery = 0;
         float flash = 0;
+        float markTime = 0, markMultiplier = 1;
         AttackMotion attackMotion;
         EnemyBehavior behavior = EnemyBehavior::Patrol;
         EnemyTarget targetKind = EnemyTarget::None;
@@ -98,6 +99,7 @@ namespace prototype
         void Update(const ActorUpdateContext& context) override;
         void TakeDamage(PrototypeWorld& world, float amount);
         void TakeDamageFromNpc(PrototypeWorld& world, float amount, std::size_t citizen);
+        void Interrupt();
 
     private:
         void UpdateBrain(const ActorUpdateContext& context);

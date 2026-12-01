@@ -188,6 +188,7 @@
     <ClInclude Include="ProjectileActor.h" />
     <ClInclude Include="LootActor.h" />
     <ClInclude Include="PlayerActor.h" />
+    <ClInclude Include="PlayerSkills.h" />
     <ClInclude Include="EchoActor.h" />
     <ClInclude Include="SceneCanvas.h" />
     <ClInclude Include="FrameProfiler.h" />
@@ -251,6 +252,10 @@
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <ClCompile Include="HuntLoot.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="PlayerSkills.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>

@@ -4,6 +4,7 @@
 #include "SceneGraph.h"
 #include "WorldActors.h"
 #include "GameplayActors.h"
+#include "PlayerSkills.h"
 #include <iosfwd>
 #include <array>
 #include <string>
@@ -74,6 +75,7 @@ namespace prototype
         int collected = 0;
         std::array<int, int(RelicKind::Count)> relics{};
         int activeRelic = -1;
+        PlayerSkills skills;
         bool bossDefeated = false;
         bool bossActive = false;
         EmberStage emberStage = EmberStage::Rumor;
@@ -97,6 +99,8 @@ namespace prototype
         float AttackRange() const;
         float PickupRange() const;
         int ExperienceNeeded() const;
+        EnemyActor* NearestEnemy(const PrototypeWorld& world, float range);
+        void RefreshSkillDiscoveries(PrototypeWorld& world);
         HuntingWeapon WeaponStats() const;
         static const wchar_t* RelicName(RelicKind kind);
         static const wchar_t* RelicGrade(int power);
@@ -107,7 +111,7 @@ namespace prototype
         void OnDeath();
         void RestoreActors(const PrototypeWorld& world);
         void Write(std::ostream& out) const;
-        bool Read(std::istream& in);
+        bool Read(std::istream& in, float* savedMaximumHealth = nullptr);
 
         // Services/events used by polymorphic actors, not actor update entry points.
         void SaveChanges(PrototypeWorld& world);

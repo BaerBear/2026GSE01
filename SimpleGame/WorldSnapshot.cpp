@@ -275,6 +275,8 @@ namespace prototype
                 << "\",\"targetNpcId\":" << enemy.targetCitizen
                 << ",\"detectionRange\":" << enemy.DetectionRange()
                 << ",\"recoverySeconds\":" << Number(enemy.recovery)
+                << ",\"markSeconds\":" << Number(enemy.markTime)
+                << ",\"markMultiplier\":" << Number(enemy.markMultiplier)
                 << ",\"damageMultiplier\":" << Number(enemy.DamageMultiplier());
             out << '}';
         }
@@ -291,6 +293,19 @@ namespace prototype
             out << ",\"power\":" << world.combat.relics[slot] << ",\"grade\":";
             Text(out, LevelOne::RelicGrade(world.combat.relics[slot]));
             out << '}';
+        }
+        out << "],\"skillPoints\":" << world.combat.skills.points << ",\"skills\":[";
+        for (int i = 0; i < PlayerSkills::Count; ++i)
+        {
+            if (i)
+                out << ',';
+            const auto skill = static_cast<SkillId>(i);
+            const auto& progress = world.combat.skills.learned[i];
+            out << "{\"name\":";
+            Text(out, PlayerSkills::Name(skill));
+            out << ",\"known\":" << (world.combat.skills.Known(skill) ? "true" : "false")
+                << ",\"rank\":" << progress.rank << ",\"branch\":" << progress.branch
+                << ",\"cooldown\":" << Number(world.combat.skills.cooldowns[i]) << '}';
         }
         out << "]}";
         out << ",\"homes\":[";

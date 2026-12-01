@@ -101,7 +101,7 @@ namespace prototype
     {
         if (health <= 0 || !world.Scene().Enabled(Id()))
             return;
-        health -= amount * DamageMultiplier();
+        health -= amount * DamageMultiplier() * (markTime > 0 ? markMultiplier : 1.f);
         flash = .15f;
         if (health <= 0)
         {

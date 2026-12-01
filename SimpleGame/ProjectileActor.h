@@ -31,6 +31,7 @@ namespace prototype
     public:
         float radius = 1;
         float age = 0;
+        bool soul = false;
         static constexpr float Lifetime = .3f;
         UpdatePhase Phase() const override;
         void Update(const ActorUpdateContext& context) override;

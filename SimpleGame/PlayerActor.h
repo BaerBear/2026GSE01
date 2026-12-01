@@ -36,6 +36,7 @@ namespace prototype
     private:
         float facingX = .70710678f, facingY = .70710678f;
         float dashX = 0, dashY = 0, dashRemaining = 0, dashCooldown = 0;
+        bool dashSkillTriggered = false;
         void AutoAttack(PrototypeWorld& world, float dt);
     };
 }

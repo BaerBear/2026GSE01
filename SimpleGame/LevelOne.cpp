@@ -75,28 +75,27 @@ namespace prototype
 
     float LevelOne::MaximumHealth() const
     {
-        return 100.f + (level - 1) * 12;
+        return 100.f + (level - 1) * 4;
     }
 
     float LevelOne::Damage() const
     {
-        return 12.f + (level - 1) * 4 + weapon * 5;
+        return 12.f + weapon * 5;
     }
 
     float LevelOne::ShotInterval() const
     {
-        return (std::max)(.18f,
-                          .95f * std::pow(.93f, float(level - 1)) * std::pow(.96f, float(weapon)));
+        return (std::max)(.18f, .95f * std::pow(.96f, float(weapon)));
     }
 
     float LevelOne::AttackRange() const
     {
-        return 5.5f + (std::min)(level - 1, 10) * .08f;
+        return 5.5f + (std::min)(weapon, 10) * .08f;
     }
 
     float LevelOne::PickupRange() const
     {
-        return magnetTime > 0 ? 12.f : 2.4f + (std::min)(level - 1, 10) * .08f;
+        return magnetTime > 0 ? 12.f : 2.4f;
     }
 
     int LevelOne::ExperienceNeeded() const
@@ -329,6 +328,7 @@ namespace prototype
         weapon = 0;
         relics = {};
         activeRelic = -1;
+        skills.ResetLife();
         Player().health = MaximumHealth();
         Player().ResetMovement();
         projectiles.RemoveIf(
@@ -342,6 +342,8 @@ namespace prototype
         // World completion and uncollected rewards survive; personal growth starts over.
         for (auto& enemy : enemies)
         {
+            enemy.markTime = 0;
+            enemy.markMultiplier = 1;
             // Player rebirth must not heal or teleport enemies fighting independent NPCs.
             if (enemy.targetKind == EnemyTarget::Player)
             {

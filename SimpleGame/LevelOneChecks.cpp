@@ -277,6 +277,64 @@ int RunLevelOneChecks()
               "rebirth resets equipped and stored hunting relics with personal growth");
     }
 
+    {
+        PrototypeWorld growth;
+        growth.combat.seed = 2026;
+        growth.combat.autoAttack = false;
+        growth.Player().SetWorldPosition(Place(3, 0, 4.5f, 7.5f));
+        growth.Stream();
+        auto& fight = growth.combat;
+        fight.emberStage = EmberStage::Complete;
+        fight.bossDefeated = true;
+        growth.society.ledger = 2;
+        fight.RefreshSkillDiscoveries(growth);
+        fight.level = 7;
+        fight.skills.points = 6;
+        for (int i = 0; i < PlayerSkills::Count; ++i)
+        {
+            const auto skill = static_cast<SkillId>(i);
+            check(fight.skills.Train(growth, skill, 0) && fight.skills.Train(growth, skill, 2),
+                  "quest discovery and points permit learning a skill and choosing its branch");
+        }
+        check(fight.skills.points == 0 && !fight.skills.Train(growth, SkillId::SoulWave, 2),
+              "skill training cannot spend points twice");
+        fight.skills.OnDash(growth);
+        check(fight.skills.ShotMultiplier() > 1 && fight.invulnerable > 0 &&
+                  fight.skills.cooldowns[int(SkillId::DashShot)] > 0,
+              "guarded dash prepares a timed empowered shot and brief protection");
+        for (int i = 0; i < 3; ++i)
+        {
+            auto& enemy = growth.Scene().Create<EnemyActor>(0);
+            enemy.SetWorldPosition(Place(3, 0, 6.5f + i, 7.5f));
+        }
+        check(fight.skills.Use(growth, SkillId::HunterMark) &&
+                  !fight.skills.Use(growth, SkillId::HunterMark) && fight.enemies[0].markTime > 0 &&
+                  fight.enemies[2].markTime > 0,
+              "linked mark reaches nearby targets and enforces its cooldown");
+        const float before = fight.enemies[0].health;
+        const float multiplier = fight.enemies[0].markMultiplier;
+        fight.enemies[0].TakeDamage(growth, 10);
+        check(std::abs(fight.enemies[0].health - (before - 10 * multiplier)) < .0001f,
+              "marked targets receive the advertised player damage bonus");
+        growth.Player().health = 80;
+        check(fight.skills.Use(growth, SkillId::SoulWave) && growth.Player().health == 88 &&
+                  !fight.skills.Use(growth, SkillId::SoulWave),
+              "soul recovery wave heals for actual targets and cannot bypass its cooldown");
+        std::stringstream skillSave;
+        fight.Write(skillSave);
+        LevelOne loadedSkills;
+        check(loadedSkills.Read(skillSave) && loadedSkills.skills.discovered == 7 &&
+                  loadedSkills.skills.learned[int(SkillId::SoulWave)].branch == 2 &&
+                  loadedSkills.skills.cooldowns[int(SkillId::HunterMark)] > 0 &&
+                  loadedSkills.skills.dashShotTime == 3 && loadedSkills.enemies[0].markTime > 0,
+              "skill branches, cooldowns, prepared shots and enemy marks survive reload");
+        fight.OnDeath();
+        check(fight.skills.discovered == 7 && fight.skills.points == 0 &&
+                  fight.skills.learned[0].rank == 0 && fight.skills.cooldowns[2] == 0 &&
+                  fight.skills.dashShotTime == 0 && fight.enemies[0].markTime == 0,
+              "death resets invested skills and effects while preserving discovered techniques");
+    }
+
     PrototypeWorld world;
     world.combat.seed = 2026;
     world.Stream();
@@ -293,11 +351,13 @@ int RunLevelOneChecks()
     const float initialInterval = world.combat.ShotInterval();
     collect(DropKind::Soul, 20);
     check(world.combat.level == 2 && world.combat.experience == 0 &&
-              world.combat.MaximumHealth() == 112 && world.combat.Damage() == 16 &&
-              world.combat.ShotInterval() < initialInterval,
-          "soul pickup increases level and all growth stats");
+              world.combat.MaximumHealth() == 104 && world.combat.Damage() == 12 &&
+              world.combat.ShotInterval() == initialInterval && world.combat.skills.points == 1,
+          "level growth grants a skill point and modest health without automatic attack bonuses");
     collect(DropKind::Weapon, 1);
-    check(world.combat.weapon == 1 && world.combat.Damage() == 21, "weapon pickup improves damage");
+    check(world.combat.weapon == 1 && world.combat.Damage() == 17 &&
+              world.combat.ShotInterval() < initialInterval && world.combat.AttackRange() > 5.5f,
+          "equipment growth improves damage, firing speed and range");
     world.Player().health = 50;
     collect(DropKind::Healing, 30);
     check(world.Player().health == 80, "healing pickup restores health");
@@ -441,6 +501,14 @@ int RunLevelOneChecks()
     check(oldLoot.Read(beforeLoot) && oldLoot.enemies.size() == 1 &&
               oldLoot.enemies[0].rank == EnemyRank::Normal && oldLoot.activeRelic == -1,
           "pre-loot saves preserve their monsters without inventing equipment or elite ranks");
+    std::istringstream oldGrowth("LEVEL_ONE_8\n2026 0 10 0 0 0 0 0 0 1 0 0 0 0 0 -1 0 0 0\n0\n0\n");
+    float previousHealthLimit = 0;
+    LevelOne migratedGrowth;
+    check(
+        migratedGrowth.Read(oldGrowth, &previousHealthLimit) && previousHealthLimit == 208 &&
+            migratedGrowth.MaximumHealth() == 136 && migratedGrowth.skills.points == 9 &&
+            migratedGrowth.Damage() == 12,
+        "old levels refund skill points and retain their original health limit for safe migration");
     PrototypeWorld unprepared;
     unprepared.combat.emberStage = EmberStage::Testimony;
     unprepared.OpenEmberDialogue(0);

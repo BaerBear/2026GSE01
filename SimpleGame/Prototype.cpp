@@ -59,6 +59,8 @@ namespace prototype
             std::array<bool, GLFW_KEY_LAST + 1> keys{};
             float zoom = 1.0f;
             bool journal = false;
+            bool skillsOpen = false;
+            int selectedSkill = 0, selectedBranch = 1;
             std::wstring pagedDialogue;
             std::vector<std::wstring> dialoguePages;
             std::size_t dialoguePage = 0;
@@ -928,9 +930,11 @@ namespace prototype
                     {
                         const float progress =
                             std::clamp(blast->age / BlastActor::Lifetime, 0.f, 1.f);
+                        const auto color = blast->soul ? Ink(110, 185, 255, 1 - progress)
+                                                       : Ink(248, 145, 65, 1 - progress);
                         WorldRing(item.position,
                                   blast->radius * (.35f + progress * .65f),
-                                  Light(Ink(248, 145, 65, 1 - progress), 1.8f),
+                                  Light(color, 1.8f),
                                   3);
                     }
                     else
@@ -1206,6 +1210,8 @@ namespace prototype
                     WorldRing(position, .6f * scale, Light(rankColor, 1.4f), 2);
                 if (enemy.recovery > 0)
                     WorldRing(position, .45f * scale, Light(Ink(242, 195, 88, .9f), 1.5f), 2);
+                if (enemy.markTime > 0)
+                    WorldRing(position, .8f * scale, Light(Ink(106, 183, 255, .85f), 1.4f), 2);
                 const auto veil = artPreview && !enemy.boss && !stats.creature
                                       ? art.VeilEnemy(stats.projectileSpeed > 0)
                                       : nullptr;
@@ -1476,6 +1482,124 @@ namespace prototype
                 canvas.Rect(x + 3, y, w - 3, 1, Ink(100, 112, 105, .4f));
             }
 
+            void DrawSkills()
+            {
+                const auto& skills = world.combat.skills;
+                canvas.Rect(0, 0, 1280, 800, Ink(4, 10, 14, .78f));
+                Panel(170, 80, 940, 640);
+                canvas.Text(206,
+                            106,
+                            L"기술 · 남은 포인트 " + std::to_wstring(skills.points),
+                            24,
+                            Ink(231, 209, 164),
+                            850,
+                            true);
+                for (int i = 0; i < PlayerSkills::Count; ++i)
+                {
+                    const auto skill = static_cast<SkillId>(i);
+                    const float y = 174.f + i * 108;
+                    const auto color = selectedSkill == i ? Ink(234, 202, 137) : Ink(161, 177, 170);
+                    canvas.Rect(
+                        206, y, 274, 86, selectedSkill == i ? Ink(37, 56, 55) : Ink(22, 35, 36));
+                    canvas.Text(220,
+                                y + 12,
+                                std::to_wstring(i + 1) + L"  " + PlayerSkills::Name(skill),
+                                18,
+                                color,
+                                244,
+                                true);
+                    canvas.Text(220,
+                                y + 47,
+                                skills.Known(skill)
+                                    ? std::to_wstring(skills.learned[i].rank) + L" / " +
+                                          std::to_wstring(PlayerSkills::MaxRank) + L"단계"
+                                    : L"마을 퀘스트에서 발견",
+                                14,
+                                Ink(161, 177, 170),
+                                244);
+                }
+                const auto skill = static_cast<SkillId>(selectedSkill);
+                const auto& progress = skills.learned[selectedSkill];
+                canvas.Text(514, 174, PlayerSkills::Name(skill), 23, Ink(231, 209, 164), 548, true);
+                canvas.Text(
+                    514, 216, PlayerSkills::Description(skill), 16, Ink(196, 208, 201), 548);
+                canvas.Text(514,
+                            278,
+                            PlayerSkills::DiscoveryHint(skill),
+                            14,
+                            skills.Known(skill) ? Ink(144, 196, 164) : Ink(214, 160, 119),
+                            548);
+                for (int branch = 1; branch <= 2; ++branch)
+                {
+                    const float y = 324.f + (branch - 1) * 99;
+                    const bool selected =
+                        progress.branch > 0 ? progress.branch == branch : selectedBranch == branch;
+                    canvas.Rect(514, y, 556, 86, selected ? Ink(46, 53, 43) : Ink(22, 35, 36));
+                    canvas.Text(528,
+                                y + 10,
+                                PlayerSkills::BranchName(skill, branch),
+                                17,
+                                selected ? Ink(234, 202, 137) : Ink(161, 177, 170),
+                                526,
+                                true);
+                    canvas.Text(528,
+                                y + 38,
+                                PlayerSkills::BranchDescription(skill, branch),
+                                14,
+                                Ink(183, 199, 188),
+                                526);
+                }
+                canvas.Text(514,
+                            538,
+                            progress.rank == 0   ? L"Enter · 포인트 1로 습득"
+                            : progress.rank == 1 ? L"← / → 분기 선택 · Enter로 강화"
+                                                 : L"Enter · 선택한 분기 강화 (포인트 1)",
+                            16,
+                            Ink(234, 202, 137),
+                            548);
+                if (!activeNotice.empty() && world.clock < noticeUntil)
+                    canvas.Text(514, 574, activeNotice, 13, Ink(214, 170, 126), 548);
+                canvas.Text(206,
+                            610,
+                            L"1~3 기술 선택 · 2단계에서 분기 확정 · U / Esc 닫기",
+                            15,
+                            Ink(163, 184, 177),
+                            860);
+                canvas.Text(
+                    206,
+                    649,
+                    L"레벨마다 포인트 1 · 사망 시 투자 초기화 · 발견한 기술은 세계에 남습니다.",
+                    14,
+                    Ink(147, 168, 164),
+                    860);
+            }
+
+            void DrawSkillBar()
+            {
+                const auto& skills = world.combat.skills;
+                const wchar_t* keys[] = {L"Space", L"2", L"3"};
+                int row = 0;
+                for (int i = 0; i < PlayerSkills::Count; ++i)
+                {
+                    if (skills.learned[i].rank == 0)
+                        continue;
+                    const float y = 637.f + row++ * 30;
+                    Panel(978, y, 278, 27);
+                    const int seconds = int(std::ceil(skills.cooldowns[i]));
+                    const std::wstring state =
+                        i == int(SkillId::DashShot) && skills.dashShotTime > 0 ? L"강화 대기"
+                        : seconds > 0 ? std::to_wstring(seconds) + L"초"
+                                      : L"준비";
+                    canvas.Text(991,
+                                y + 5,
+                                std::wstring(keys[i]) + L"  " +
+                                    PlayerSkills::Name(static_cast<SkillId>(i)) + L" · " + state,
+                                12,
+                                Ink(174, 202, 214),
+                                252);
+                }
+            }
+
             void DrawUI()
             {
                 if (!world.dialogueOpen)
@@ -1484,11 +1608,21 @@ namespace prototype
                     dialoguePages.clear();
                     dialoguePage = 0;
                 }
-                if (world.deathEffect <= 0 && !world.dialogueOpen && !journal)
+                if (world.deathEffect <= 0 && !world.dialogueOpen && !journal && !skillsOpen)
                 {
                     DrawPlayerStatus();
                     DrawObjective();
-                    canvas.Text(24, 752, L"J  삶의 기록", 13, Ink(184, 195, 184), 220);
+                    DrawSkillBar();
+                    canvas.Text(
+                        24,
+                        752,
+                        L"J 기록 · U 기술" +
+                            (world.combat.skills.points > 0
+                                 ? L" (" + std::to_wstring(world.combat.skills.points) + L")"
+                                 : L""),
+                        13,
+                        Ink(184, 195, 184),
+                        280);
                     DrawInteractionPrompt();
                     if (world.Player().health < world.combat.MaximumHealth() &&
                         world.NearestFire() < 2.5f)
@@ -1503,6 +1637,8 @@ namespace prototype
                         canvas.TextCentered({640, 761}, activeNotice, 14, Ink(232, 222, 193), 656);
                     }
                 }
+                if (skillsOpen && !world.dialogueOpen && world.deathEffect <= 0)
+                    DrawSkills();
                 if (journal && !world.dialogueOpen && world.deathEffect <= 0)
                 {
                     canvas.Rect(0, 0, 1280, 800, Ink(4, 10, 14, .72f));
@@ -1714,7 +1850,7 @@ namespace prototype
 
             void Tick(float dt)
             {
-                const bool inputActive = focused && !iconified && !journal;
+                const bool inputActive = focused && !iconified && !journal && !skillsOpen;
                 {
                     ScopedCpuTime time(CpuStage::Update);
                     world.Update(
@@ -1725,6 +1861,8 @@ namespace prototype
                         inputActive && keys[GLFW_KEY_E]);
                 }
                 monitor.Update(world);
+                if (world.deathEffect > 0)
+                    skillsOpen = false;
                 if (!world.notice.empty())
                 {
                     activeNotice = std::move(world.notice);
@@ -1745,6 +1883,8 @@ namespace prototype
                 {
                     if (world.dialogueOpen)
                         world.CloseDialogue();
+                    else if (skillsOpen)
+                        skillsOpen = false;
                     else if (journal)
                         journal = false;
                     else if (!world.SaveEnabled() || world.Save())
@@ -1775,8 +1915,31 @@ namespace prototype
                         world.Choose(key - GLFW_KEY_KP_1);
                     return;
                 }
+                if (skillsOpen)
+                {
+                    if (key == GLFW_KEY_U)
+                        skillsOpen = false;
+                    if (key >= GLFW_KEY_1 && key <= GLFW_KEY_3)
+                    {
+                        selectedSkill = key - GLFW_KEY_1;
+                        selectedBranch =
+                            (std::max)(1, world.combat.skills.learned[selectedSkill].branch);
+                    }
+                    if ((key == GLFW_KEY_LEFT || key == GLFW_KEY_RIGHT) &&
+                        world.combat.skills.learned[selectedSkill].rank <= 1)
+                        selectedBranch = key == GLFW_KEY_LEFT ? 1 : 2;
+                    if (key == GLFW_KEY_ENTER || key == GLFW_KEY_KP_ENTER)
+                        world.combat.skills.Train(
+                            world, static_cast<SkillId>(selectedSkill), selectedBranch);
+                    return;
+                }
                 if (journal)
                 {
+                    if (key == GLFW_KEY_U)
+                    {
+                        journal = false;
+                        skillsOpen = true;
+                    }
                     if (key == GLFW_KEY_Q)
                         world.combat.CycleRelic(world);
                     if (key == GLFW_KEY_J)
@@ -1805,14 +1968,16 @@ namespace prototype
                     world.society.PlayerRest(world);
                 if (key == GLFW_KEY_F)
                     world.Interact();
-                if (key >= GLFW_KEY_1 && key <= GLFW_KEY_3)
-                    world.Choose(key - GLFW_KEY_1);
-                if (key >= GLFW_KEY_KP_1 && key <= GLFW_KEY_KP_3)
-                    world.Choose(key - GLFW_KEY_KP_1);
+                if (key == GLFW_KEY_2 || key == GLFW_KEY_KP_2)
+                    world.combat.skills.Use(world, SkillId::HunterMark);
+                if (key == GLFW_KEY_3 || key == GLFW_KEY_KP_3)
+                    world.combat.skills.Use(world, SkillId::SoulWave);
                 if (key == GLFW_KEY_K)
                     world.Die();
                 if (key == GLFW_KEY_J)
                     journal = !journal;
+                if (key == GLFW_KEY_U)
+                    skillsOpen = true;
                 if (key == GLFW_KEY_T)
                     world.combat.autoAttack = !world.combat.autoAttack;
                 if (key == GLFW_KEY_Q)

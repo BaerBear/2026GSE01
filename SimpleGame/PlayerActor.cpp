@@ -44,6 +44,7 @@ namespace prototype
         dashY = facingY;
         dashRemaining = DashDistance;
         dashCooldown = DashInterval;
+        dashSkillTriggered = false;
         return true;
     }
 
@@ -55,6 +56,7 @@ namespace prototype
     void PlayerActor::ResetMovement()
     {
         attackMotion = {};
+        dashSkillTriggered = false;
         CancelDash();
         dashCooldown = 0;
         facingX = facingY = .70710678f;
@@ -105,7 +107,14 @@ namespace prototype
                 moved = true;
             }
             if (moved)
+            {
                 world.life.running += dt;
+                if (!dashSkillTriggered)
+                {
+                    fight.skills.OnDash(world);
+                    dashSkillTriggered = true;
+                }
+            }
         }
         else if (sx != 0 || sy != 0)
         {
@@ -162,19 +171,7 @@ namespace prototype
         fight.shotCooldown = (std::max)(0.f, fight.shotCooldown - dt);
         if (fight.autoAttack && fight.shotCooldown <= 0)
         {
-            const EnemyActor* target = nullptr;
-            float nearest = fight.AttackRange();
-            for (const auto& enemy : fight.enemies)
-            {
-                const float distance =
-                    Distance(world.Player().WorldPosition(), enemy.WorldPosition());
-                if (world.Scene().Enabled(enemy.Id()) && enemy.health > 0 && distance <= nearest &&
-                    fight.Visible(world, world.Player().WorldPosition(), enemy.WorldPosition()))
-                {
-                    nearest = distance;
-                    target = &enemy;
-                }
-            }
+            const auto target = fight.NearestEnemy(world, fight.AttackRange());
             if (target)
             {
                 const auto weapon = fight.WeaponStats();
@@ -188,11 +185,13 @@ namespace prototype
                     shot.dx = std::cos(angle + spread);
                     shot.dy = std::sin(angle + spread);
                     shot.remaining = fight.AttackRange();
-                    shot.damage = fight.Damage() * weapon.damageMultiplier;
+                    shot.damage =
+                        fight.Damage() * weapon.damageMultiplier * fight.skills.ShotMultiplier();
                     shot.pierces = weapon.pierces;
                     shot.blastRadius = weapon.blastRadius;
                 }
                 fight.shotCooldown = fight.ShotInterval();
+                fight.skills.dashShotTime = 0;
                 if (!attackMotion.Active(world.clock) || attackMotion.kind != AttackKind::Melee)
                     attackMotion.Begin(AttackKind::Ranged,
                                        world.clock,

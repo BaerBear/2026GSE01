@@ -54,6 +54,7 @@
     <ClInclude Include="ProjectileActor.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="LootActor.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="PlayerActor.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="PlayerSkills.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="EchoActor.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="SceneCanvas.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="FrameProfiler.h"><Filter>헤더 파일</Filter></ClInclude>
@@ -96,6 +97,7 @@
     <ClCompile Include="SettlementChecks.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="LevelOne.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="HuntLoot.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="PlayerSkills.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="Actor.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="WorldPosition.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="SceneGraph.cpp"><Filter>소스 파일</Filter></ClCompile>

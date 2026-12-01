@@ -37,7 +37,7 @@ namespace prototype
 
     void LevelOne::Write(std::ostream& out) const
     {
-        out << "LEVEL_ONE_8\n"
+        out << "LEVEL_ONE_9\n"
             << seed << ' ' << sequence << ' ' << level << ' ' << experience << ' ' << weapon << ' '
             << kills << ' ' << collected << ' ' << bossDefeated << ' ' << bossActive << ' '
             << autoAttack << ' ' << shotCooldown << ' ' << invulnerable << ' ' << magnetTime << ' '
@@ -45,6 +45,7 @@ namespace prototype
         for (int power : relics)
             out << ' ' << power;
         out << '\n';
+        skills.Write(out);
         out << enemies.size() << '\n';
         for (const auto& enemy : enemies)
         {
@@ -57,7 +58,8 @@ namespace prototype
             WritePoint(out, enemy.brainReady ? enemy.lastSeen : enemy.WorldPosition());
             out << int(enemy.targetKind) << ' ' << enemy.targetCitizen << ' '
                 << enemy.patrolSequence << ' ' << enemy.memory << ' ' << int(enemy.species) << ' '
-                << int(enemy.rank) << ' ' << int(enemy.affix) << ' ' << enemy.recovery << '\n';
+                << int(enemy.rank) << ' ' << int(enemy.affix) << ' ' << enemy.recovery << ' '
+                << enemy.markTime << ' ' << enemy.markMultiplier << '\n';
         }
         out << drops.size() << '\n';
         for (const auto& drop : drops)
@@ -67,19 +69,20 @@ namespace prototype
         }
     }
 
-    bool LevelOne::Read(std::istream& in)
+    bool LevelOne::Read(std::istream& in, float* savedMaximumHealth)
     {
         std::string tag;
         if (!(in >> tag) ||
             (tag != "LEVEL_ONE_1" && tag != "LEVEL_ONE_2" && tag != "LEVEL_ONE_3" &&
              tag != "LEVEL_ONE_4" && tag != "LEVEL_ONE_5" && tag != "LEVEL_ONE_6" &&
-             tag != "LEVEL_ONE_7" && tag != "LEVEL_ONE_8") ||
+             tag != "LEVEL_ONE_7" && tag != "LEVEL_ONE_8" && tag != "LEVEL_ONE_9") ||
             !(in >> seed >> sequence >> level >> experience >> weapon >> kills >> collected >>
               bossDefeated >> bossActive >> autoAttack >> shotCooldown >> invulnerable >>
               magnetTime))
             return false;
         const int storedChunkSize = tag == "LEVEL_ONE_1" ? 8 : ChunkSize;
-        const bool loot = tag == "LEVEL_ONE_8";
+        const bool skillFormat = tag == "LEVEL_ONE_9";
+        const bool loot = skillFormat || tag == "LEVEL_ONE_8";
         const bool hunting = loot || tag == "LEVEL_ONE_7";
         const bool story = hunting || tag == "LEVEL_ONE_6";
         const bool regional = story || tag == "LEVEL_ONE_5";
@@ -128,6 +131,20 @@ namespace prototype
             collected > 1000000 || !Bounded(shotCooldown, 2) || !Bounded(invulnerable, 2) ||
             !Bounded(magnetTime, 60))
             return false;
+        skills = {};
+        if (skillFormat)
+        {
+            if (!skills.Read(in, level))
+                return false;
+        }
+        else
+        {
+            skills.points = level - 1;
+            if (emberStage >= EmberStage::Ruin)
+                skills.discovered |= 1u << int(SkillId::DashShot);
+            if (emberStage == EmberStage::Complete)
+                skills.discovered |= 1u << int(SkillId::HunterMark);
+        }
         std::size_t count = 0;
         int bosses = 0;
         if (!(in >> count) || count > (regional ? RegularEnemyLimit + 1 : 11))
@@ -180,6 +197,10 @@ namespace prototype
                                 (enemy.recovery > 0 && enemy.warning > 0)))
                     return false;
                 enemy.recovery = (std::min)(enemy.recovery, enemy.Profile().recovery);
+                if (skillFormat && (!(in >> enemy.markTime >> enemy.markMultiplier) ||
+                                    !Bounded(enemy.markTime, 7) ||
+                                    !Bounded(enemy.markMultiplier, 2) || enemy.markMultiplier < 1))
+                    return false;
                 enemy.brainReady = true;
                 enemy.behavior = enemy.warning > 0                       ? EnemyBehavior::Windup
                                  : enemy.recovery > 0                    ? EnemyBehavior::Recover
@@ -232,6 +253,8 @@ namespace prototype
             }
             Scene().Create<LootActor>(0, drop);
         }
+        if (savedMaximumHealth)
+            *savedMaximumHealth = skillFormat ? MaximumHealth() : 100.f + (level - 1) * 12;
         return true;
     }
 }

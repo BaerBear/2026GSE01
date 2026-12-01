@@ -177,6 +177,12 @@ namespace prototype
         SetBehavior(EnemyBehavior::Recover);
     }
 
+    void EnemyActor::Interrupt()
+    {
+        if (health > 0 && warning > 0)
+            Recover();
+    }
+
     bool EnemyActor::Charge(PrototypeWorld& world, float seconds)
     {
         float budget = Profile().chargeSpeed * seconds;
@@ -211,6 +217,7 @@ namespace prototype
         if (!brainReady)
             ResetBrain(WorldPosition());
         flash = (std::max)(0.f, flash - dt);
+        markTime = (std::max)(0.f, markTime - dt);
         cooldown = (std::max)(0.f, cooldown - dt);
         memory = (std::max)(0.f, memory - dt);
         perception -= dt;
